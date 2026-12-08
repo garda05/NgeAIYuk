@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>NgeAI Yuk | Navigator Karier</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#profil">Ke profil belajar</a>
+  <header class="site-header">
+    <div class="header-inner shell">
+      <a class="brand" href="/" aria-label="NgeAI Yuk, beranda">
+        <span class="brand-mark" aria-hidden="true">N</span>
+        <span>NgeAI Yuk<span class="brand-period">.</span></span>
+      </a>
+      <nav aria-label="Navigasi utama">
+        <a href="#profil" aria-current="location">Rencana belajar</a>
+        <a href="#alur-agen" id="link-alur">Alur agen</a>
+      </nav>
+      <span class="local-status"><span aria-hidden="true"></span> Model lokal</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <h1>Susun rencana <em>belajarmu.</em></h1>
+      <p>Mulai dari satu skill atau peran yang ingin kamu tuju. Susun jadwal dari kursus Coursera yang sesuai.</p>
+    </div>
+
+    <div class="workspace">
+      <section class="card profile-card" id="profil" tabindex="-1" aria-labelledby="profil-title">
+        <div class="panel-heading">
+          <h2 id="profil-title">Profil belajar</h2>
+          <button class="sample-button" type="button" id="isi-contoh">Isi contoh</button>
+        </div>
+
+        <form id="profile-form">
+          <fieldset class="goal-options">
+            <legend>Apa tujuan belajarmu?</legend>
+            <div class="field-pair">
+              <label><input name="preferensi" type="radio" value="skill" checked>Satu skill</label>
+              <label><input name="preferensi" type="radio" value="karier">Target karier</label>
+            </div>
+          </fieldset>
+
+          <label><span id="target-label">Skill yang ingin dipelajari</span>
+            <input name="target" type="text" value="SQL" maxlength="100" aria-describedby="target-hint" required>
+            <span class="hint" id="target-hint">Masukkan satu skill, misalnya SQL atau Python.</span>
+          </label>
+
+          <label id="known-skills" hidden>Skill yang sudah kamu kuasai <span class="optional">opsional</span>
+            <textarea name="skill" rows="2" maxlength="500" aria-describedby="hint-skill" placeholder="Misalnya Excel, SQL" disabled>Excel</textarea>
+            <span class="hint" id="hint-skill">Pisahkan tiap skill dengan koma.</span>
+          </label>
+
+          <div class="field-pair">
+            <label>Jam per minggu
+              <span class="number-field"><input name="jam" type="number" value="4" min="1" max="168" required><span aria-hidden="true">jam</span></span>
+            </label>
+            <label>Durasi rencana
+              <span class="number-field"><input name="minggu" type="number" value="5" min="1" max="520" required><span aria-hidden="true">minggu</span></span>
+            </label>
+          </div>
+
+          <label>Pertanyaan tentang kursus <span class="optional">opsional</span>
+            <textarea name="pertanyaan" rows="2" maxlength="300" placeholder="Kursus mana yang membahas SQL?"></textarea>
+          </label>
+
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+          <button class="submit-button" type="submit" id="submit-profile">
+            <span>Buat rencana belajar</span><span class="arrow" aria-hidden="true"></span>
+          </button>
+        </form>
+      </section>
+
+      <section class="card result-card" id="rencana" aria-labelledby="rencana-title">
+        <div class="panel-heading result-heading">
+          <h2 id="rencana-title">Rencana belajar</h2>
+          <span class="result-label" id="result-label">Belum dibuat</span>
+        </div>
+        <p class="sr-only" id="pengumuman" role="status"></p>
+
+        <div class="empty-state" id="empty-state">
+          <ol class="route" aria-label="Tahapan pembuatan rencana">
+            <li><span class="route-point" aria-hidden="true">1</span><span>Pemetaan<br>skill</span></li>
+            <li><span class="route-point" aria-hidden="true">2</span><span>Pencarian<br>kursus</span></li>
+            <li><span class="route-point" aria-hidden="true">3</span><span>Jadwal<br>mingguan</span></li>
+          </ol>
+          <div class="empty-message">
+            <h3 id="empty-title">Rencanamu akan muncul di sini.</h3>
+            <p id="empty-copy">Pilih tujuan untuk melihat draft tujuan, rekomendasi kursus, dan pembagian jam belajar.</p>
+          </div>
+        </div>
+
+        <div class="result-content" id="result-content" hidden>
+          <div class="tabs" role="tablist" aria-label="Bagian rencana belajar">
+            <button id="tab-ringkasan" type="button" role="tab" aria-controls="panel-ringkasan" aria-selected="true">Ringkasan</button>
+            <button id="tab-kursus" type="button" role="tab" aria-controls="panel-kursus" aria-selected="false" tabindex="-1">Kursus</button>
+            <button id="tab-jadwal" type="button" role="tab" aria-controls="panel-jadwal" aria-selected="false" tabindex="-1">Jadwal</button>
+            <button id="tab-jejak" type="button" role="tab" aria-controls="panel-jejak" aria-selected="false" tabindex="-1">Jejak agen</button>
+          </div>
+          <div id="panel-ringkasan" class="tab-panel" role="tabpanel" aria-labelledby="tab-ringkasan" tabindex="0"></div>
+          <div id="panel-kursus" class="tab-panel" role="tabpanel" aria-labelledby="tab-kursus" tabindex="0" hidden></div>
+          <div id="panel-jadwal" class="tab-panel" role="tabpanel" aria-labelledby="tab-jadwal" tabindex="0" hidden></div>
+          <div id="panel-jejak" class="tab-panel" role="tabpanel" aria-labelledby="tab-jejak" tabindex="0" hidden></div>
+        </div>
+      </section>
+    </div>
+
+    <details class="workflow" id="alur-agen">
+      <summary><span>Alur agen LangGraph</span><span class="expand" aria-hidden="true"></span></summary>
+      <div class="workflow-body">
+        <img src="/graf.png" width="416" height="960" alt="Tiga node LangGraph. Dari pemetaan skill ke pencarian kursus RAG, lalu ke penyusun roadmap. Jalur revisi kembali ke pencarian kursus." loading="lazy">
+        <ol>
+          <li><strong>Pemetaan skill</strong><p>Cocokkan satu skill langsung ke katalog atau susun titik awal belajar dari kursus yang terkait dengan peran tujuan.</p></li>
+          <li><strong>Pencarian kursus RAG</strong><p>Cari kursus sesuai skill dan jawab pertanyaan dari kandidat yang masuk jadwal.</p></li>
+          <li><strong>Penyusun roadmap</strong><p>Bagi jam belajar ke dalam jadwal mingguan. Jika bebannya terlalu besar, minta kursus yang lebih singkat hingga dua kali.</p></li>
+        </ol>
+      </div>
+    </details>
+  </main>
+
+  <footer class="shell site-footer">
+    <span>NgeAI Yuk · Navigator Skill &amp; Karier di Era AI</span>
+    <div aria-label="Sumber dataset">
+      <a href="https://www.kaggle.com/datasets/elvinrustam/coursera-dataset" target="_blank" rel="noopener">Katalog Coursera</a>
+    </div>
+  </footer>
+</body>
+</html>
