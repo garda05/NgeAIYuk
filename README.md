@@ -1,12 +1,12 @@
 # NgeAIYuk
 
-**Navigator Skill & Karier di Era AI** membantu mahasiswa memilih kursus Coursera berdasarkan skill yang ingin dipelajari dan waktu yang tersedia. Pengguna bisa mulai dari satu skill, seperti SQL, atau dari peran yang ingin dituju, seperti Data Analyst. Aplikasi menampilkan draft tujuan, kursus dengan tautan sumber, dan jadwal mingguan.
+**Navigator Skill & Karier di Era AI** membantu mahasiswa menemukan satu kursus Coursera untuk satu skill prioritas. Pengguna bisa mulai dari satu skill, seperti SQL, atau dari peran yang ingin dituju, seperti Data Analyst. Rekomendasi dilengkapi tautan sumber dan pembagian jam belajar.
 
 ## Dataset
 
 Versi ini memakai satu-satunya dataset [Coursera Dataset oleh Elvin Rustamov](https://www.kaggle.com/datasets/elvinrustam/coursera-dataset), berlisensi CC0. Dari 9.595 baris pada `CourseraDataset-Unclean.csv`, kami memilih kursus individual pada empat bidang dengan judul, skill, capaian belajar, level, dan estimasi total jam. Setelah duplikat URL dihapus, tersisa 838 kursus. Kami mengambil sampel 400 kursus secara proporsional menurut bidang dan level dengan seed `42`. [CSV yang dipakai aplikasi](dataset/coursera_sample_400.csv)
 
-Kolom skill dan capaian belajar mendukung pencarian kursus. Level Beginner dan Intermediate dipakai untuk rencana awal, sedangkan estimasi total jam menentukan apakah kursus muat dalam waktu yang tersedia. Untuk target karier, judul dan capaian belajar kursus memberi dasar untuk menyarankan hingga tiga skill awal. Penilaian kesiapan kerja memerlukan asesmen terpisah.
+Kolom skill dan capaian belajar mendukung pencarian kursus. Level Beginner dan Intermediate dipakai untuk rencana awal, sedangkan estimasi total jam menentukan apakah kursus muat dalam waktu yang tersedia. Untuk target karier, judul dan capaian belajar kursus memberi dasar untuk menyarankan satu skill awal. Penilaian kesiapan kerja memerlukan asesmen terpisah.
 
 ## Jalankan di Windows x64
 
@@ -17,7 +17,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
 .\.venv\Scripts\python.exe -X utf8 app.py
 ```
 
-Buka [UI Navigator Karier](http://127.0.0.1:8765). Pilih **Satu skill** atau **Target karier**, lalu klik **Isi contoh** dan **Buat rencana belajar**. Ringkasan menampilkan draft tujuan dan kursus acuan. Tab **Jejak agen** memperlihatkan hasil setiap pencarian. Menu **Alur agen** menampilkan graf LangGraph. Tekan `Ctrl+C` di terminal untuk menghentikan server.
+Buka [UI Navigator Karier](http://127.0.0.1:8765). Pada **Satu skill** atau **Target karier**, pilih contoh yang ditampilkan atau ketik untuk mencari. Jika tujuan belum tercakup, aplikasi menjelaskan batas katalog dan menawarkan pilihan yang didukung. Jika waktunya kurang, aplikasi menunjukkan durasi minimum kursus yang cocok. Menu **Alur agen** menampilkan graf LangGraph. Tekan `Ctrl+C` di terminal untuk menghentikan server.
 
 Setup menyimpan model dan indeks di `%LOCALAPPDATA%\NgeAI Yuk`. `llama-server` memproses jawaban secara lokal tanpa API key. Di UI, proses model ditutup setelah setiap jawaban selesai.
 
@@ -27,7 +27,7 @@ Setup menyimpan model dan indeks di `%LOCALAPPDATA%\NgeAI Yuk`. `llama-server` m
 .\.venv\Scripts\python.exe -X utf8 main.py --demo
 ```
 
-Demo menjalankan contoh belajar SQL dan rencana awal menuju Data Analyst. [Hasil demo terminal](hasil_demo.txt)
+Demo menjalankan contoh belajar SQL dan rencana awal menuju Data Analyst. [Hasil demo terminal](hasil_demo.txt) · [Naskah presentasi Word](Naskah%20Presentasi%20NgeAIYuk.docx)
 
 ## Coba profil sendiri
 
@@ -42,13 +42,13 @@ Demo menjalankan contoh belajar SQL dan rencana awal menuju Data Analyst. [Hasil
 
 | Agen | Input dan hasil |
 | --- | --- |
-| Pemetaan Skill | Mengecek satu skill dalam katalog atau menemukan hingga delapan kursus dengan bukti di judul atau capaian belajar untuk target karier. Mode karier mengurutkan skill berdasarkan frekuensi di kursus acuan dan menyisihkan skill yang sudah dikuasai. |
-| Pencarian Kursus RAG | Mencari kemiripan semantik dengan BGE dan FAISS, lalu memeriksa kecocokan dengan skill yang tercatat. Mode karier memakai kelompok kursus acuan yang sama. Qwen menjawab dari kandidat yang masuk jadwal. |
-| Penyusun Roadmap | Membagi jam kursus ke minggu yang tersedia. Jika total melebihi anggaran, percobaan berikutnya memilih kursus lebih singkat. Percobaan terakhir menjadwalkan prioritas yang muat dan menunjukkan sisanya. |
+| Pemetaan Skill | Mengecek satu skill dalam katalog. Untuk target karier, agen mencari hingga delapan kursus acuan dari judul atau capaian belajar, menyisihkan skill yang sudah dikuasai, lalu memilih satu skill berdasarkan frekuensinya. |
+| Pencarian Kursus RAG | Memastikan skill tercatat dan memakai BGE serta FAISS untuk memilih satu kursus berdasarkan relevansi. Qwen menjawab menggunakan bukti dari kursus yang lolos pemeriksaan waktu. |
+| Penyusun Roadmap | Membagi jam kursus ke minggu yang tersedia. Jika kursus melebihi anggaran, agen mengirim satu permintaan pencarian ulang. Pencarian ulang memilih kursus paling relevan dari kandidat yang muat. |
 
 ![Graf tiga agen dengan jalur revisi dari penyusun roadmap ke pencarian kursus](graf.png)
 
-Katalog memuat beberapa bahasa. Buka tautan kursus untuk memeriksa bahasa, prasyarat, dan perkiraan durasi terbaru. Ide portofolio merupakan kegiatan lanjutan di luar alokasi jam kursus.
+Katalog memuat beberapa bahasa. Buka tautan kursus untuk memeriksa bahasa, prasyarat, dan perkiraan durasi terbaru.
 
 ## Model lokal
 

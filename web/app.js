@@ -7,12 +7,86 @@ const statusLabel = document.querySelector("#result-label");
 const emptyState = document.querySelector("#empty-state");
 const emptyTitle = document.querySelector("#empty-title");
 const emptyCopy = document.querySelector("#empty-copy");
+const noPlan = document.querySelector("#no-plan");
+const noPlanActions = document.querySelector("#no-plan-actions");
 const results = document.querySelector("#result-content");
 const tabs = Array.from(results.querySelectorAll('[role="tab"]'));
+const skillOptions = document.querySelector("#skill-options");
+const targetHint = document.querySelector("#target-hint");
 let hasResult = false;
 let working = false;
-const targets = { skill: "SQL", karier: "Data Analyst" };
+let skillCatalog = [];
+let roleCatalog = [];
+const targets = { skill: "", karier: "" };
 let activePreference = "skill";
+
+function searchText(value) {
+  return value.toLowerCase().replace(/[^\p{L}\p{N}_+#.]+/gu, " ").trim();
+}
+
+function targetNames(option) {
+  return [option.skill ?? option.peran, option.label, ...option.alias].map(searchText);
+}
+
+function relatedTargets(catalog, query) {
+  return catalog.filter((item) => [...item.kata_kunci, ...targetNames(item)].some(
+    (word) => word.length > 2 && ` ${query} `.includes(` ${word} `),
+  ));
+}
+
+function chooseTarget(option, preference) {
+  if (activePreference !== preference) {
+    form.elements.preferensi.value = preference;
+    updatePreference();
+  }
+  form.elements.target.value = option.label;
+  renderTargetGuide();
+  form.elements.target.focus();
+}
+
+function renderTargetGuide() {
+  skillOptions.replaceChildren();
+  skillOptions.hidden = true;
+  const preference = activePreference;
+  const career = preference === "karier";
+  const catalog = career ? roleCatalog : skillCatalog;
+  const kind = career ? "peran" : "skill";
+  skillOptions.setAttribute("aria-label", `Pilihan ${kind} dari katalog`);
+  if (!catalog.length) {
+    targetHint.textContent = career ? "Masukkan peran yang ingin kamu jelajahi, misalnya Data Analyst." : "Masukkan satu skill, misalnya Excel, SQL, atau Python.";
+    return;
+  }
+  const query = searchText(form.elements.target.value);
+  const exact = catalog.find((item) => targetNames(item).includes(query));
+  if (exact) {
+    targetHint.textContent = career ? `${exact.kursus} kursus terkait dari katalog. Sistem akan memilih satu skill awal.` : `${exact.kursus} kursus tersedia. Durasi mulai ${exact.jam_minimum} jam.`;
+    return;
+  }
+
+  const matching = query ? catalog.filter((item) => targetNames(item).some((name) => name.includes(query))) : [];
+  const related = query ? relatedTargets(catalog, query) : [];
+  const starters = catalog.filter((item) => item.kegiatan);
+  const options = matching.length ? matching : related.length ? related : starters;
+  if (!query) {
+    targetHint.textContent = career ? "Pilih contoh peran atau ketik nama peran untuk mengecek dukungan katalog." : "Belum tahu mau belajar apa? Pilih kegiatan di bawah, atau cari skill lain.";
+  } else if (matching.length) {
+    targetHint.textContent = `Pilih ${kind} dari hasil pencarian.`;
+  } else if (related.length) {
+    targetHint.textContent = `Belum ada pilihan dengan nama itu. Coba ${kind} terkait dari katalog.`;
+  } else {
+    targetHint.textContent = career ? "Belum ada di daftar contoh. Jalankan pencarian untuk mengecek judul dan capaian kursus." : "Belum ada hasil pencarian. Coba nama skill lain atau pilih dari katalog.";
+  }
+  for (const option of options.slice(0, 4)) {
+    const row = element("li");
+    const button = element("button");
+    button.type = "button";
+    button.append(element("strong", option.label), element("span", option.kegiatan || `Mulai ${option.jam_minimum} jam`));
+    button.addEventListener("click", () => chooseTarget(option, preference));
+    row.append(button);
+    skillOptions.append(row);
+  }
+  skillOptions.hidden = skillOptions.childElementCount === 0;
+}
 
 function updatePreference() {
   const selected = form.elements.preferensi.value;
@@ -21,15 +95,26 @@ function updatePreference() {
   form.elements.target.value = targets[selected];
   const career = selected === "karier";
   document.querySelector("#target-label").textContent = career ? "Peran yang dituju" : "Skill yang ingin dipelajari";
-  document.querySelector("#target-hint").textContent = career ? "Misalnya Data Analyst atau Data Engineer." : "Masukkan satu skill, misalnya SQL atau Python.";
+  form.elements.target.placeholder = career ? "Cari peran, misalnya Data Analyst" : "Cari skill atau kegiatan yang ingin dicoba";
   document.querySelector("#known-skills").hidden = !career;
   form.elements.skill.disabled = !career;
+  renderTargetGuide();
 }
 
 for (const choice of form.querySelectorAll('[name="preferensi"]')) {
   choice.addEventListener("change", updatePreference);
 }
 updatePreference();
+form.elements.target.addEventListener("input", renderTargetGuide);
+for (const [route, save] of [["/api/skill", (items) => { skillCatalog = items; }], ["/api/peran", (items) => { roleCatalog = items; }]]) {
+  fetch(route)
+    .then((response) => response.ok ? response.json() : [])
+    .then((items) => {
+      save(items);
+      renderTargetGuide();
+    })
+    .catch(() => renderTargetGuide());
+}
 
 function element(tag, text = "", name = "") {
   const item = document.createElement(tag);
@@ -91,6 +176,11 @@ function renderSummary(data) {
     element("h3", profil.target),
     element("p", `${profil.preferensi === "skill" ? "Satu skill" : "Target karier"} · ${profil.jam} jam per minggu · ${profil.minggu} minggu`, "result-context"),
   );
+  const course = data.kursus[0];
+  const recommendation = element("div", "", "recommendation");
+  recommendation.append(element("h4", "Rekomendasi kursus"), courseLink(course.judul, course.url),
+    element("p", `${course.level} · ${course.jam} jam`));
+  panel.append(recommendation);
   const tujuan = element("div", "", "goal-draft");
   tujuan.append(element("h4", "Draft tujuan"), element("p", data.draft_tujuan));
   if (data.catatan_tujuan) tujuan.append(element("p", data.catatan_tujuan, "detail-note"));
@@ -121,19 +211,8 @@ function renderSummary(data) {
     panel.append(element("h4", profil.preferensi === "skill" ? "Skill fokus" : "Skill awal dari katalog"),
       skillList(gaps.filter((gap) => priorities.includes(gap.skill))));
   }
-  const otherSkills = gaps.filter((gap) => gap.jumlah_kursus && !priorities.includes(gap.skill));
-  if (otherSkills.length) {
-    const rest = element("details", "", "all-skills");
-    rest.append(element("summary", "Lihat skill lainnya"), skillList(otherSkills));
-    panel.append(rest);
-  }
   if (data.belum_dijadwalkan.length) {
     panel.append(element("p", `Belum muat di jadwal: ${data.belum_dijadwalkan.join(", ")}.`, "detail-note"));
-  }
-  if (data.portofolio) {
-    const portfolio = element("div", "", "portfolio");
-    portfolio.append(element("h4", "Ide portofolio lanjutan"), element("p", data.portofolio));
-    panel.append(portfolio);
   }
 }
 
@@ -157,6 +236,7 @@ function renderCourses(data) {
     if (data.jawaban.status === "ditemukan") {
       answer.append(courseLink(data.jawaban.kursus, data.jawaban.url),
         element("p", `Membahas ${data.jawaban.skill}. Estimasi ${data.jawaban.jam} jam, level ${data.jawaban.level}.`));
+      if (data.jawaban.capaian) answer.append(element("h4", "Capaian belajar dari katalog"), element("p", data.jawaban.capaian, "detail-note"));
     } else {
       answer.append(element("p", "Informasi yang ditanyakan belum tersedia dalam kandidat kursus."));
     }
@@ -215,6 +295,61 @@ function renderResult(data) {
   selectTab(tabs[0]);
 }
 
+function action(text, onClick) {
+  const button = element("button", text);
+  button.type = "button";
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function renderNoPlan(data) {
+  const { profil, status_rencana: status, jam_kursus_terpendek: minimum } = data;
+  const career = profil.preferensi === "karier";
+  const title = document.querySelector("#no-plan-title");
+  const copy = document.querySelector("#no-plan-copy");
+  const editTarget = () => {
+    form.elements.target.focus();
+    form.elements.target.select();
+  };
+  noPlanActions.replaceChildren();
+
+  if (status === "waktu_kurang") {
+    const weeks = Math.ceil(minimum / profil.jam);
+    title.textContent = "Waktu belajarmu belum cukup";
+    copy.textContent = `Kursus terpendek yang cocok memerlukan ${minimum} jam. Kamu punya ${profil.jam * profil.minggu} jam. Dengan ${profil.jam} jam per minggu, siapkan setidaknya ${weeks} minggu.`;
+    noPlanActions.append(action(`Atur ${weeks} minggu`, () => {
+      form.elements.jam.value = profil.jam;
+      form.elements.minggu.value = weeks;
+      form.elements.minggu.focus();
+    }));
+  } else if (status === "skill_sudah_dikuasai") {
+    title.textContent = "Skill dari kursus acuan sudah tercakup";
+    copy.textContent = "Untuk menyusun rencana baru, pilih satu skill yang masih ingin kamu dalami atau coba target lain.";
+  } else {
+    title.textContent = career ? "Peran belum tercakup di katalog" : "Skill belum tercakup di katalog";
+    copy.textContent = career
+      ? `Belum ada bukti yang cukup di judul atau capaian kursus untuk “${profil.target}”. Pilih contoh peran yang didukung katalog atau mulai dari satu skill.`
+      : `Katalog proyek belum mencantumkan “${profil.target}” sebagai skill kursus. Katalog mencakup bidang data, komputer, TI, dan bisnis.`;
+    const catalog = career ? roleCatalog : skillCatalog;
+    const related = relatedTargets(catalog, searchText(profil.target));
+    const options = (related.length ? related : catalog.filter((item) => item.kegiatan)).slice(0, 2);
+    for (const option of options) {
+      noPlanActions.append(action(career ? `Coba ${option.label}` : `Coba ${option.label} · mulai ${option.jam_minimum} jam`,
+        () => chooseTarget(option, profil.preferensi)));
+    }
+  }
+  if (career && status !== "waktu_kurang") {
+    noPlanActions.append(action("Mulai dari satu skill", () => {
+      form.elements.preferensi.value = "skill";
+      updatePreference();
+      editTarget();
+    }));
+  }
+  noPlanActions.append(action(career ? "Ubah target karier" : "Cari skill lain", editTarget));
+  noPlan.hidden = false;
+  return title.textContent;
+}
+
 function setResultStatus(text, state) {
   statusLabel.textContent = text;
   statusLabel.dataset.status = state;
@@ -225,8 +360,9 @@ sample.addEventListener("click", () => {
   form.elements.target.value = career ? "Data Analyst" : "SQL";
   form.elements.skill.value = "Excel";
   form.elements.jam.value = "4";
-  form.elements.minggu.value = career ? "8" : "5";
+  form.elements.minggu.value = career ? "4" : "5";
   form.elements.pertanyaan.value = career ? "Kursus mana yang cocok untuk memulai?" : "Kursus mana yang membahas SQL?";
+  renderTargetGuide();
   errorMessage.hidden = true;
   announcement.textContent = `Contoh ${form.elements.target.value} sudah diisi.`;
 });
@@ -260,6 +396,7 @@ form.addEventListener("submit", async (event) => {
   submit.firstElementChild.textContent = "Sedang menyusun rencana…";
   errorMessage.hidden = true;
   results.hidden = true;
+  noPlan.hidden = true;
   emptyState.hidden = false;
   emptyState.dataset.busy = "true";
   emptyTitle.textContent = "Menyusun rencana belajarmu…";
@@ -275,13 +412,19 @@ form.addEventListener("submit", async (event) => {
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error);
-    renderResult(result);
-    results.hidden = false;
     emptyState.hidden = true;
-    hasResult = true;
-    setResultStatus("Siap dilihat", "ready");
-    announcement.textContent = `Rencana siap. ${result.kursus.length} kursus dengan total ${result.total_jam} jam.`;
-    tabs[0].focus();
+    hasResult = result.kursus.length > 0;
+    if (hasResult) {
+      renderResult(result);
+      results.hidden = false;
+      setResultStatus("Siap dilihat", "ready");
+      announcement.textContent = `Rencana siap. ${result.kursus.length} kursus dengan total ${result.total_jam} jam.`;
+      tabs[0].focus();
+    } else {
+      announcement.textContent = renderNoPlan(result);
+      setResultStatus("Perlu disesuaikan", "empty");
+      noPlan.focus();
+    }
   } catch (error) {
     errorMessage.textContent = error.message === "Failed to fetch" ? "Server lokal tidak dapat dihubungi. Pastikan app.py masih berjalan, lalu coba lagi." : error.message;
     errorMessage.hidden = false;

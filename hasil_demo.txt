@@ -11,38 +11,27 @@ Draft tujuan: Mempelajari SQL melalui kursus Coursera dengan waktu 4 jam per min
    https://www.coursera.org/learn/foundations-data-japanese
 
 2. Pencarian kursus dan revisi
-   Pencarian awal: 1 kursus, 11/20 jam (dalam batas)
-   SQL para el desarrollo web | SQL | Beginner | 11 jam
-   https://www.coursera.org/learn/sql-para-desarrollo-web
+   Pencarian awal: 1 kursus, 15/20 jam (dalam batas)
+   Data Wrangling, Analysis and AB Testing with SQL | SQL | Intermediate | 15 jam
+   https://www.coursera.org/learn/data-wrangling-analysis-abtesting
 
-   Jawaban RAG: SQL para el desarrollo web untuk sql, sekitar 11 jam (Beginner).
-   Sumber: https://www.coursera.org/learn/sql-para-desarrollo-web
+   Jawaban RAG: Data Wrangling, Analysis and AB Testing with SQL untuk sql, sekitar 15 jam (Intermediate).
+   Sumber: https://www.coursera.org/learn/data-wrangling-analysis-abtesting
 
 3. Roadmap
-   Minggu 1: SQL para el desarrollo web (4 jam)
-   Minggu 2: SQL para el desarrollo web (4 jam)
-   Minggu 3: SQL para el desarrollo web (3 jam)
-   Ide proyek lanjutan: Buat satu contoh penerapan SQL dari latihan kursus, lalu dokumentasikan proses dan hasilnya.
+   Minggu 1: Data Wrangling, Analysis and AB Testing with SQL (4 jam)
+   Minggu 2: Data Wrangling, Analysis and AB Testing with SQL (4 jam)
+   Minggu 3: Data Wrangling, Analysis and AB Testing with SQL (4 jam)
+   Minggu 4: Data Wrangling, Analysis and AB Testing with SQL (3 jam)
 
 ================================================
 
-Target karier | Data Analyst | 4 jam/minggu selama 8 minggu
-Draft tujuan: Menyusun jalur belajar awal menuju peran Data Analyst dengan waktu 4 jam per minggu selama 8 minggu. Mulai dari data analysis, data science, data visualization berdasarkan kursus yang relevan.
+Target karier | Data Analyst | 4 jam/minggu selama 4 minggu
+Draft tujuan: Menyusun jalur belajar awal menuju peran Data Analyst dengan waktu 4 jam per minggu selama 4 minggu. Mulai dari data analysis berdasarkan kursus yang relevan.
 Skill diambil dari kursus acuan. Gunakan jalur ini sebagai titik awal untuk menjelajahi peran.
 
 1. Pemetaan skill
    data analysis (4/8 kursus)
-   data science (4/8 kursus)
-   data visualization (2/8 kursus)
-   machine learning (2/8 kursus)
-   spreadsheet (2/8 kursus)
-   SQL (2/8 kursus)
-   applied mathematics (1/8 kursus)
-   computer science (1/8 kursus)
-   data cleansing (1/8 kursus)
-   data science methodology (1/8 kursus)
-   databricks (1/8 kursus)
-   decision making (1/8 kursus)
    Acuan: Foundations: Data, Data, Everywhere · capaian belajar memuat data analyst
    https://www.coursera.org/learn/foundations-data
    Acuan: Applied Data Science for Data Analysts · judul memuat data analysts
@@ -51,20 +40,16 @@ Skill diambil dari kursus acuan. Gunakan jalur ini sebagai titik awal untuk menj
    https://www.coursera.org/learn/ask-questions-make-decisions
 
 2. Pencarian kursus dan revisi
-   Pencarian awal: 2 kursus, 41/32 jam (perlu revisi)
-   Revisi 1: 2 kursus, 35/32 jam (perlu revisi)
-   Revisi 2: 1 kursus, 18/32 jam (dalam batas)
-   Data Science Fundamentals for Data Analysts | data analysis, data science | Intermediate | 18 jam
-   https://www.coursera.org/learn/data-science-fundamentals-for-data-analysts
+   Pencarian awal: 1 kursus, 25/16 jam (perlu revisi)
+   Revisi 1: 1 kursus, 13/16 jam (dalam batas)
+   Apache Spark (TM) SQL for Data Analysts | data analysis | Intermediate | 13 jam
+   https://www.coursera.org/learn/apache-spark-sql-for-data-analysts
 
-   Jawaban RAG: Data Science Fundamentals for Data Analysts untuk data analysis, sekitar 18 jam (Intermediate).
-   Sumber: https://www.coursera.org/learn/data-science-fundamentals-for-data-analysts
+   Jawaban RAG: Apache Spark (TM) SQL for Data Analysts untuk data analysis, sekitar 13 jam (Intermediate).
+   Sumber: https://www.coursera.org/learn/apache-spark-sql-for-data-analysts
 
 3. Roadmap
-   Minggu 1: Data Science Fundamentals for Data Analysts (4 jam)
-   Minggu 2: Data Science Fundamentals for Data Analysts (4 jam)
-   Minggu 3: Data Science Fundamentals for Data Analysts (4 jam)
-   Minggu 4: Data Science Fundamentals for Data Analysts (4 jam)
-   Minggu 5: Data Science Fundamentals for Data Analysts (2 jam)
-   Prioritas yang belum muat: data visualization
-   Ide proyek lanjutan: Buat satu contoh penerapan data analysis, data science dari latihan kursus, lalu dokumentasikan proses dan hasilnya.
+   Minggu 1: Apache Spark (TM) SQL for Data Analysts (4 jam)
+   Minggu 2: Apache Spark (TM) SQL for Data Analysts (4 jam)
+   Minggu 3: Apache Spark (TM) SQL for Data Analysts (4 jam)
+   Minggu 4: Apache Spark (TM) SQL for Data Analysts (1 jam)

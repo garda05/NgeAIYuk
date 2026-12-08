@@ -46,10 +46,12 @@
             </div>
           </fieldset>
 
-          <label><span id="target-label">Skill yang ingin dipelajari</span>
-            <input name="target" type="text" value="SQL" maxlength="100" aria-describedby="target-hint" required>
-            <span class="hint" id="target-hint">Masukkan satu skill, misalnya SQL atau Python.</span>
-          </label>
+          <div>
+            <label for="target"><span id="target-label">Skill yang ingin dipelajari</span></label>
+            <input id="target" name="target" type="text" maxlength="100" aria-describedby="target-hint" placeholder="Cari skill atau kegiatan yang ingin dicoba" autocomplete="off" required>
+            <p class="hint" id="target-hint" aria-live="polite">Pilih skill yang tersedia di katalog atau mulai dengan mengetik.</p>
+            <ul class="skill-options" id="skill-options" aria-label="Pilihan skill dari katalog" hidden></ul>
+          </div>
 
           <label id="known-skills" hidden>Skill yang sudah kamu kuasai <span class="optional">opsional</span>
             <textarea name="skill" rows="2" maxlength="500" aria-describedby="hint-skill" placeholder="Misalnya Excel, SQL" disabled>Excel</textarea>
@@ -66,7 +68,7 @@
           </div>
 
           <label>Pertanyaan tentang kursus <span class="optional">opsional</span>
-            <textarea name="pertanyaan" rows="2" maxlength="300" placeholder="Kursus mana yang membahas SQL?"></textarea>
+            <textarea name="pertanyaan" rows="2" maxlength="300" placeholder="Apa yang akan saya pelajari di kursus ini?"></textarea>
           </label>
 
           <p class="form-error" id="form-error" role="alert" hidden></p>
@@ -91,9 +93,15 @@
           </ol>
           <div class="empty-message">
             <h3 id="empty-title">Rencanamu akan muncul di sini.</h3>
-            <p id="empty-copy">Pilih tujuan untuk melihat draft tujuan, rekomendasi kursus, dan pembagian jam belajar.</p>
+            <p id="empty-copy">Pilih tujuan untuk mendapatkan satu rekomendasi kursus beserta pembagian jam belajarnya.</p>
           </div>
         </div>
+
+        <section class="no-plan" id="no-plan" tabindex="-1" aria-labelledby="no-plan-title" hidden>
+          <h3 id="no-plan-title"></h3>
+          <p id="no-plan-copy"></p>
+          <div class="no-plan-actions" id="no-plan-actions"></div>
+        </section>
 
         <div class="result-content" id="result-content" hidden>
           <div class="tabs" role="tablist" aria-label="Bagian rencana belajar">
@@ -117,7 +125,7 @@
         <ol>
           <li><strong>Pemetaan skill</strong><p>Cocokkan satu skill langsung ke katalog atau susun titik awal belajar dari kursus yang terkait dengan peran tujuan.</p></li>
           <li><strong>Pencarian kursus RAG</strong><p>Cari kursus sesuai skill dan jawab pertanyaan dari kandidat yang masuk jadwal.</p></li>
-          <li><strong>Penyusun roadmap</strong><p>Bagi jam belajar ke dalam jadwal mingguan. Jika bebannya terlalu besar, minta kursus yang lebih singkat hingga dua kali.</p></li>
+          <li><strong>Penyusun roadmap</strong><p>Bagi jam belajar ke dalam jadwal mingguan. Jika kursus melewati batas waktu, minta satu pencarian ulang dengan batas durasi.</p></li>
         </ol>
       </div>
     </details>

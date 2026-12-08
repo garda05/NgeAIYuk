@@ -19,6 +19,7 @@ ALIASES = {
     "data visualisation": "data visualization",
     "analisis data": "data analysis",
     "visualisasi data": "data visualization",
+    "desain grafis": "graphic design",
     "microsoft excel": "excel",
     "ms excel": "excel",
     "microsoft power bi": "power bi",
@@ -33,6 +34,18 @@ ROLE_TERMS = {
     "data scientist": ("data scientist", "data science"),
 }
 ROLE_ALIASES = {"analis data": "data analyst", "insinyur data": "data engineer", "ilmuwan data": "data scientist"}
+PANDUAN_PERAN = {
+    "Data Analyst": "Menganalisis data dan menyampaikan temuan",
+    "Data Engineer": "Membangun alur pemrosesan data",
+    "Data Scientist": "Membuat model dari data",
+}
+PANDUAN_SKILL = {
+    "excel": ("Excel", "Mengolah angka di spreadsheet", ("tabel", "olah angka")),
+    "python": ("Python", "Mulai belajar pemrograman", ("coding", "programming")),
+    "sql": ("SQL", "Mengambil data dari database", ("basis data", "database")),
+    "data visualization": ("Visualisasi data", "Menyajikan data dalam grafik", ("grafik", "diagram")),
+    "graphic design": ("Desain grafis", "Mencoba ide visual dan tipografi", ("desain", "menggambar", "gambar", "ilustrasi")),
+}
 
 
 def normalisasi(teks):
@@ -48,23 +61,82 @@ def tampil_skill(skill):
     return {"sql": "SQL", "power bi": "Power BI", "python": "Python", "excel": "Excel", "r": "R"}.get(skill, skill)
 
 
+@lru_cache(maxsize=1)
+def baris_katalog():
+    with DATASET.open(encoding="utf-8-sig", newline="") as file:
+        return tuple(csv.DictReader(file))
+
+
+def pola_peran(target):
+    nama = normalisasi(target)
+    peran = ROLE_ALIASES.get(nama, nama)
+    istilah = ROLE_TERMS.get(peran, (peran,))
+    tepat = re.compile(r"(?<!\w)" + re.escape(peran) + r"s?(?!\w)")
+    terkait = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(i) for i in istilah) + r")s?(?!\w)")
+    return peran, (tepat, terkait)
+
+
+def bukti_peran(judul, capaian, pola):
+    bidang = (("judul", normalisasi(judul)), ("capaian belajar", normalisasi(capaian)))
+    for peringkat, tipe in enumerate(pola):
+        for label, teks in bidang:
+            if match := tipe.search(teks):
+                return peringkat, {"atribut": label, "istilah": match[0]}
+    return None
+
+
+@lru_cache(maxsize=1)
+def daftar_peran():
+    hasil = []
+    for label, kegiatan in PANDUAN_PERAN.items():
+        peran, pola = pola_peran(label)
+        jumlah = sum(
+            bukti_peran(row["title"], row["learning_outcomes"], pola) is not None
+            for row in baris_katalog() if row["level"] != "Advanced"
+        )
+        if jumlah:
+            hasil.append({"peran": peran, "label": label, "kegiatan": kegiatan, "kursus": jumlah,
+                          "alias": [alias for alias, utama in ROLE_ALIASES.items() if utama == peran],
+                          "kata_kunci": list(ROLE_TERMS[peran])})
+    return hasil
+
+
+@lru_cache(maxsize=1)
+def daftar_skill():
+    hasil = {}
+    for row in baris_katalog():
+        if row["level"] == "Advanced":
+            continue
+        jam = int(row["duration_hours"])
+        for skill in {canonical_skill(tag) for tag in row["skills"].split(" | ")} - {""}:
+            info = hasil.setdefault(skill, {"skill": skill, "kursus": 0, "jam_minimum": jam})
+            info["kursus"] += 1
+            info["jam_minimum"] = min(info["jam_minimum"], jam)
+
+    for skill, info in hasil.items():
+        panduan = PANDUAN_SKILL.get(skill)
+        label, kegiatan, kata_kunci = panduan or (tampil_skill(skill), "", ())
+        info.update(label=label, kegiatan=kegiatan, kata_kunci=kata_kunci,
+                    alias=[alias for alias, utama in ALIASES.items() if utama == skill])
+    return dict(sorted(hasil.items(), key=lambda item: (-item[1]["kursus"], item[0])))
+
+
 class KatalogKursus:
     def __init__(self, cache: Path):
-        with DATASET.open(encoding="utf-8-sig", newline="") as file:
-            self.documents = [
-                Document(
-                    page_content=f"{row['title']}. Skills: {row['skills']}. {row['learning_outcomes'][:420]}",
-                    metadata={
-                        "judul": row["title"],
-                        "level": row["level"],
-                        "jam": int(row["duration_hours"]),
-                        "skill": row["skills"].split(" | "),
-                        "capaian": row["learning_outcomes"],
-                        "url": row["course_url"],
-                    },
-                )
-                for row in csv.DictReader(file)
-            ]
+        self.documents = [
+            Document(
+                page_content=f"{row['title']}. Skills: {row['skills']}. {row['learning_outcomes'][:420]}",
+                metadata={
+                    "judul": row["title"],
+                    "level": row["level"],
+                    "jam": int(row["duration_hours"]),
+                    "skill": row["skills"].split(" | "),
+                    "capaian": row["learning_outcomes"],
+                    "url": row["course_url"],
+                },
+            )
+            for row in baris_katalog()
+        ]
         self.embedding = TextEmbedding(model_name=EMBEDDING_MODEL, cache_dir=str(cache / "embeddings"), threads=2)
         digest = sha256("\n".join(doc.page_content for doc in self.documents).encode("utf-8")).hexdigest()[:20]
         vectors = self.vektor_katalog(cache / f"bge-small-v1.5-{digest}.npy")
@@ -90,27 +162,16 @@ class KatalogKursus:
 
     @lru_cache(maxsize=64)
     def cari_peran(self, target):
-        peran = normalisasi(target)
+        peran, pola = pola_peran(target)
         if not any(huruf.isalnum() for huruf in peran):
             return ()
-        peran = ROLE_ALIASES.get(peran, peran)
-        istilah = ROLE_TERMS.get(peran, (peran,))
-        pola_peran = re.compile(r"(?<!\w)" + re.escape(peran) + r"s?(?!\w)")
-        pola_rumpun = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(i) for i in istilah) + r")s?(?!\w)")
         hasil = []
         for kursus, skor in self.urutkan_kursus(f"{peran} beginner career learning path"):
             if kursus["level"] == "Advanced":
                 continue
-            bidang = (("judul", normalisasi(kursus["judul"])), ("capaian belajar", normalisasi(kursus["capaian"])))
-            matches = (
-                (peringkat, label, match[0])
-                for peringkat, pola in enumerate((pola_peran, pola_rumpun))
-                for label, teks in bidang
-                if (match := pola.search(teks))
-            )
-            if bukti := next(matches, None):
-                peringkat, label, term = bukti
-                hasil.append((peringkat, -skor, {**kursus, "bukti": {"atribut": label, "istilah": term}}))
+            if bukti := bukti_peran(kursus["judul"], kursus["capaian"], pola):
+                peringkat, data_bukti = bukti
+                hasil.append((peringkat, -skor, {**kursus, "bukti": data_bukti}))
         hasil.sort(key=lambda item: (item[0], item[1]))
         return tuple(item[2] for item in hasil[:JUMLAH_KURSUS_ACUAN])
 

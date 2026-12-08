@@ -13,7 +13,7 @@ MODEL_FILE = "qwen2.5-0.5b-instruct-q4_k_m.gguf"
 RUNTIME = "llama-b12753"
 PROMPT = ChatPromptTemplate.from_messages([
     ("system", "You are a Coursera catalog assistant. Answer by returning the ID of the option that best "
-     "answers the question. Use only the provided options. Return 'tidak_tersedia' for questions the catalog "
+     "answers the question. Use only the provided title, skills, and learning outcomes. Return 'tidak_tersedia' for questions the catalog "
      "cannot answer, such as prices or unrelated topics. For a general recommendation, choose a listed option."),
     ("human", "Question: {question}\nCatalog options: {options}"),
 ])
@@ -77,6 +77,7 @@ class ModelLokal:
                 opsi[f"K{i}S{j}"] = {
                     "kursus": course["judul"], "skill": skill, "jam": course["jam"],
                     "level": course["level"], "url": course["url"],
+                    "capaian": course["capaian"][:420],
                 }
         konteks = [{"id": key, **{k: v for k, v in val.items() if k != "url"}} for key, val in opsi.items()]
         pesan = PROMPT.format_messages(question=pertanyaan, options=json.dumps(konteks, ensure_ascii=False))

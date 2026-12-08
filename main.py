@@ -66,8 +66,6 @@ def tampilkan(hasil):
         print("   Prioritas yang belum muat: " + ", ".join(hasil["belum_dijadwalkan"]))
     if hasil["di_luar_katalog"]:
         print("   Skill tanpa kecocokan di katalog: " + ", ".join(hasil["di_luar_katalog"]))
-    if hasil["portofolio"]:
-        print(f"   Ide proyek lanjutan: {hasil['portofolio']}")
 
 
 def jam_positif(value):
@@ -115,7 +113,7 @@ def main():
             contoh = [
                 {**pengguna, "preferensi": "skill", "target": "SQL", "minggu": 5,
                  "pertanyaan": "Kursus mana yang membahas SQL?"},
-                {**pengguna, "preferensi": "karier", "target": "Data Analyst", "minggu": 8},
+                {**pengguna, "preferensi": "karier", "target": "Data Analyst", "minggu": 4},
             ]
             hasil = [graph.invoke({"profil": item}) for item in contoh]
         else:

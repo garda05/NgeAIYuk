@@ -105,6 +105,11 @@ input, textarea, select {
 textarea { min-height: 62px; resize: vertical; }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .hint { display: block; margin-top: .27rem; color: var(--muted); font-weight: 500; font-size: .79rem; }
+.skill-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; padding: 0; margin-top: .55rem; list-style: none; }
+.skill-options button { display: grid; gap: .15rem; align-content: start; min-height: 54px; width: 100%; padding: .45rem .6rem; border: 1px solid var(--control); border-radius: 8px; background: var(--white); color: var(--forest); text-align: left; overflow-wrap: anywhere; }
+.skill-options button:hover { background: var(--tint); }
+.skill-options button strong { font-size: .85rem; }
+.skill-options button span { color: var(--muted); font-size: .76rem; }
 .optional { color: var(--muted); font-size: .76rem; font-weight: 500; margin-left: .3rem; }
 .number-field { position: relative; display: block; }
 .number-field > span { position: absolute; top: 50%; right: 1.9rem; translate: 0 -50%; font-size: .76rem; color: var(--muted); font-weight: 500; pointer-events: none; }
@@ -121,6 +126,12 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .result-heading { padding-bottom: 1.15rem; }
 .result-label { padding: .33rem .66rem; background: #eef2ea; color: var(--muted); }
 .result-label[data-status="ready"] { color: var(--forest); background: var(--mint); }
+.no-plan { padding: 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--tint); overflow-wrap: anywhere; }
+.no-plan h3 { font-size: clamp(1.3rem, 2vw, 1.62rem); }
+.no-plan p { margin-top: .55rem; color: var(--muted); }
+.no-plan-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .95rem; }
+.no-plan-actions button { min-height: 44px; padding: .45rem .7rem; border: 1px solid var(--control); border-radius: 8px; background: var(--white); color: var(--forest); font-size: .86rem; font-weight: 700; text-align: left; }
+.no-plan-actions button:hover { background: var(--mint); }
 .empty-state { flex: 1; padding: 2.5rem 1.3rem 2.4rem; border: 1px solid #dce7d9; border-radius: 12px; min-height: 23rem; display: grid; align-content: center; gap: 2.35rem; background: #f2f6ed; }
 .route { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 29rem); margin-inline: auto; padding: 1.3rem 0 1.2rem; list-style: none; text-align: center; }
 .route::before { content: ""; position: absolute; z-index: -1; top: 2.8rem; height: 2px; left: 16.66%; right: 16.66%; background: #a9c5a7; }
@@ -161,15 +172,13 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .all-skills summary { width: fit-content; color: var(--green); font-size: .86rem; padding-block: .45rem; font-weight: 680; cursor: pointer; }
 .evidence-list { padding-left: 1.15rem; font-size: .87rem; }
 .evidence-list li + li { margin-top: .5rem; }
-.portfolio { margin-top: 1.1rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 10px; }
-.portfolio p { margin-top: .2rem; }
 .course-list, .week-list, .attempt-list { margin-top: .6rem; }
 .course-list li, .week-list li, .attempt-list li { padding: .7rem 0; border-bottom: 1px solid var(--line); }
 .course-list a { font-weight: 720; display: inline-block; padding: .35rem 0; }
 .course-list p, .attempt-list p, .week-list span { font-size: .88rem; }
-.rag-answer { margin-top: 1rem; padding: .9rem 1rem; border-radius: 10px; background: var(--tint); }
-.rag-answer p { margin-top: .25rem; }
-.rag-answer a { display: inline-block; margin-top: .2rem; font-weight: 700; padding: .35rem 0; }
+.rag-answer, .recommendation { margin-top: 1rem; padding: .9rem 1rem; border-radius: 10px; background: var(--tint); }
+.rag-answer p, .recommendation p { margin-top: .25rem; }
+.rag-answer a, .recommendation a { display: inline-block; margin-top: .2rem; font-weight: 700; padding: .35rem 0; }
 .week-list h4, .attempt-list h4 { display: flex; gap: .75rem; justify-content: space-between; align-items: baseline; }
 .week-list h4 span, .attempt-list h4 span { color: var(--green); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .week-list p { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem 1rem; margin-top: .35rem; font-size: .88rem; }

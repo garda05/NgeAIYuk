@@ -8,6 +8,7 @@ from threading import Lock
 from urllib.parse import urlsplit
 
 from alur import bangun_alur
+from katalog import daftar_peran, daftar_skill
 from main import CACHE, jam_positif
 from model_lokal import ModelLokal
 
@@ -89,6 +90,12 @@ class HalamanNavigator(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == "/":
             self.kirim(HTTPStatus.OK, "text/html; charset=utf-8", (WEB / "index.html").read_bytes())
+            return
+        if path == "/api/skill":
+            self.json(HTTPStatus.OK, list(daftar_skill().values()))
+            return
+        if path == "/api/peran":
+            self.json(HTTPStatus.OK, daftar_peran())
             return
         if path in FILES:
             file, content_type = FILES[path]
