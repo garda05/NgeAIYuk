@@ -27,7 +27,7 @@ Setup menyimpan model dan indeks di `%LOCALAPPDATA%\NgeAI Yuk`. `llama-server` m
 .\.venv\Scripts\python.exe -X utf8 main.py --demo
 ```
 
-Demo menjalankan contoh belajar SQL dan rencana awal menuju Data Analyst. [Hasil demo terminal](hasil_demo.txt) · [Naskah presentasi Word](Naskah%20Presentasi%20NgeAIYuk.docx)
+Demo menjalankan contoh belajar SQL dan rencana awal menuju Data Analyst. [Hasil demo terminal](hasil_demo.txt)
 
 ## Coba profil sendiri
 
