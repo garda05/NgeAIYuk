@@ -186,3 +186,21 @@ class KatalogKursus:
             and (tautan_peran is None or kursus["url"] in tautan_peran)
             and skill in {canonical_skill(s) for s in kursus["skill"]}
         )
+
+
+def ringkasan_katalog(cache: Path) -> dict:
+    """Return real counts and disk sizes for the Coursera CSV, skills, roles, and FAISS vector cache."""
+    rows = baris_katalog()
+    vector_files = sorted(cache.glob("bge-small-v1.5-*.npy")) if cache.exists() else []
+    embeddings_dir = cache / "embeddings"
+    return {
+        "total_courses": len(rows),
+        "total_skills": len(daftar_skill()),
+        "total_roles": len(daftar_peran()),
+        "dataset_exists": DATASET.is_file(),
+        "dataset_bytes": DATASET.stat().st_size if DATASET.is_file() else 0,
+        "vector_cache_exists": bool(vector_files),
+        "vector_cache_bytes": vector_files[0].stat().st_size if vector_files else 0,
+        "embeddings_cached": embeddings_dir.is_dir() and any(embeddings_dir.iterdir()),
+        "embedding_model": EMBEDDING_MODEL,
+    }

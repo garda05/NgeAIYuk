@@ -25,6 +25,7 @@ class ModelLokal:
         self.server = None
         self.log = None
         self.base_url = None
+        self.last_telemetry = None
 
     def __enter__(self):
         return self
@@ -53,7 +54,7 @@ class ModelLokal:
         self.log = log_path.open("wb")
         self.server = subprocess.Popen(
             [str(binary), "--model", str(weights), "--host", "127.0.0.1", "--port", str(port),
-             "--ctx-size", "2048", "--threads", "4", "--parallel", "1", "--no-webui"],
+             "--ctx-size", "2048", "--threads", "4", "--parallel", "1", "--no-webui", "--no-repack"],
             stdout=self.log,
             stderr=subprocess.STDOUT,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
@@ -66,6 +67,13 @@ class ModelLokal:
                         return
             except (URLError, TimeoutError):
                 time.sleep(0.25)
+        try:
+            tail = log_path.read_text(encoding="utf-8", errors="ignore").splitlines()[-12:]
+        except OSError:
+            tail = []
+        detail = next((ln for ln in reversed(tail) if "failed to allocate" in ln or "error:" in ln or "unable to allocate" in ln), "")
+        if "allocate" in detail:
+            raise RuntimeError("Memori/virtual memory penuh saat memuat Qwen lokal. Tutup aplikasi berat atau aktifkan 'Lewati LLM' di panel Gateways.")
         raise RuntimeError(f"Model lokal gagal siap. Lihat {log_path}.")
 
     def jawab(self, kursus: list[dict], pertanyaan: str):
@@ -97,14 +105,48 @@ class ModelLokal:
         }).encode("utf-8")
         request = Request(self.base_url + "/v1/chat/completions", data=payload,
                           headers={"Content-Type": "application/json"})
+        started = time.perf_counter()
         try:
             with urlopen(request, timeout=90) as response:
                 result = json.load(response)
             selected = json.loads(result["choices"][0]["message"]["content"])["pilihan"]
         except (HTTPError, URLError, TimeoutError, KeyError, IndexError, ValueError) as exc:
             raise RuntimeError("Model lokal gagal menjawab dari katalog.") from exc
+        duration_ms = round((time.perf_counter() - started) * 1000, 1)
+        usage = result.get("usage") or {}
+        timings = result.get("timings") or {}
+        prompt_tokens = int(usage.get("prompt_tokens") if usage.get("prompt_tokens") is not None else timings.get("prompt_n") or 0)
+        completion_tokens = int(usage.get("completion_tokens") if usage.get("completion_tokens") is not None else timings.get("predicted_n") or 0)
+        total_tokens = int(usage.get("total_tokens") if usage.get("total_tokens") is not None else prompt_tokens + completion_tokens)
+        self.last_telemetry = {
+            "prompt_tokens": prompt_tokens,
+            "completion_tokens": completion_tokens,
+            "total_tokens": total_tokens,
+            "ctx_size": 2048,
+            "prompt_ms": round(float(timings.get("prompt_ms") or 0.0), 1),
+            "predicted_ms": round(float(timings.get("predicted_ms") or 0.0), 1),
+            "predicted_per_second": round(float(timings.get("predicted_per_second") or 0.0), 2),
+            "duration_ms": duration_ms,
+            "model": MODEL_FILE,
+            "runtime": RUNTIME,
+        }
         if selected == "tidak_tersedia":
             return {"status": "tidak_tersedia"}
         if selected not in opsi:
             raise RuntimeError("ID rekomendasi model tidak ditemukan di kandidat hasil retrieval.")
         return {"status": "ditemukan", **opsi[selected]}
+
+
+def cek_aset_model(cache: Path) -> dict:
+    """Inspect real disk presence and file sizes for the local llama.cpp binary and GGUF weights."""
+    binary = Path(os.environ.get("NGEAI_LLAMA_SERVER", cache / RUNTIME / "llama-server.exe"))
+    weights = Path(os.environ.get("NGEAI_GGUF_MODEL", cache / MODEL_FILE))
+    return {
+        "runtime": RUNTIME,
+        "model": MODEL_FILE,
+        "binary_exists": binary.is_file(),
+        "binary_bytes": binary.stat().st_size if binary.is_file() else 0,
+        "weights_exists": weights.is_file(),
+        "weights_bytes": weights.stat().st_size if weights.is_file() else 0,
+        "ready": binary.is_file() and weights.is_file(),
+    }

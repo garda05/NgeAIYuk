@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1512">
+  <title>NgeAI Yuk · Virtual Office</title>
+  <link rel="stylesheet" href="/office.css">
+  <script type="module" src="/office.js"></script>
+</head>
+<body>
+  <a class="skip" href="#stage-viewport">Ke kantor virtual</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="office-sidebar" aria-label="Navigasi Virtual Office">
+      <div class="sidebar-brand">
+        <a class="brand" href="/office">
+          <span class="brand-mark" aria-hidden="true">N</span>
+          <span>
+            <span class="brand-name">NgeAI Yuk</span>
+            <span class="brand-sub">Virtual Office · Tim AI</span>
+          </span>
+        </a>
+        <button type="button" class="mobile-close-btn" id="close-sidebar-btn" aria-label="Tutup menu">Tutup</button>
+      </div>
+
+      <div class="sidebar-cta-wrap">
+        <button type="button" class="primary-cta full-width" id="open-mission-btn">+ Misi Baru</button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Panel operasional">
+        <button type="button" class="nav-item" data-nav="dashboard" aria-current="page">
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="tasks">
+          <span>Tasks</span>
+          <span class="nav-count" id="nav-count-tasks">0</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="calendar">
+          <span>Calendar</span>
+          <span class="nav-count" id="nav-count-calendar">0m</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="tokens">
+          <span>Tokens</span>
+          <span class="nav-count" id="nav-count-tokens">0</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="crews">
+          <span>Crews</span>
+          <span class="nav-count" id="nav-count-crews">3/3</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="gateways">
+          <span>Gateways</span>
+          <span class="nav-count" id="nav-count-gateways">3</span>
+        </button>
+      </nav>
+
+      <section class="sidebar-roster" aria-labelledby="roster-heading">
+        <div class="roster-head">
+          <h2 id="roster-heading">AGENT AI</h2>
+          <button type="button" class="roster-manage" id="manage-crews-btn">Kelola</button>
+        </div>
+        <ul class="roster-list" id="sidebar-roster-list"></ul>
+      </section>
+
+      <footer class="sidebar-footer">
+        <div class="llm-chip" id="sidebar-llm-chip">
+          <span class="chip-dot" id="sidebar-llm-dot" aria-hidden="true"></span>
+          <span id="sidebar-llm-label">Qwen2.5-0.5B · Siap</span>
+        </div>
+        <a class="back-link" href="/">Kembali ke Navigator Karier</a>
+      </footer>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <main class="viewport-main">
+      <div class="mobile-bar">
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-controls="office-sidebar">Menu</button>
+        <span class="mobile-title">NgeAI Yuk Office</span>
+        <button type="button" class="primary-cta compact-cta" id="mobile-mission-btn">+ Misi</button>
+      </div>
+
+      <section class="stage-viewport" id="stage-viewport" aria-labelledby="hud-mission-title">
+        <div class="stage-canvas-host" id="stage-3d"></div>
+        <div class="stage-canvas-host" id="stage-2d" hidden></div>
+
+        <!-- Top-Left Floating Mission & Token Bar -->
+        <header class="top-hud" id="top-hud">
+          <div class="hud-mission">
+            <h1 id="hud-mission-title">Kantor Virtual NgeAI Yuk</h1>
+            <p class="hud-sub" id="hud-mission-sub">3 agen LangGraph siap menyusun rencana belajar dari katalog Coursera.</p>
+          </div>
+          <div class="hud-metrics">
+            <button type="button" class="hud-token-btn" id="hud-token-btn" title="Buka rincian token Qwen">
+              <span id="hud-token-text">0 / 2048 tok</span>
+              <span class="hud-cost">Rp 0 lokal</span>
+            </button>
+            <button type="button" class="hud-preset-btn" id="hud-quick-demo">Demo Data Analyst</button>
+          </div>
+        </header>
+
+        <!-- Live Stream / Error Pill below Top HUD -->
+        <div class="stream-pill" id="stream-pill" aria-live="polite" hidden>
+          <span class="status-dot" id="stream-dot" data-state="idle" aria-hidden="true"></span>
+          <span id="stream-text"></span>
+          <button type="button" class="stream-retry-btn" id="stream-retry-btn" hidden>Coba Lagi</button>
+        </div>
+
+        <!-- Bottom-Left Hint -->
+        <p class="bottom-hint" id="hover-readout">Mode Watcher: seret untuk putar kamera, klik meja atau rak untuk inspeksi.</p>
+
+        <!-- Bottom-Center Floating Control Dock -->
+        <div class="control-dock" role="toolbar" aria-label="Kontrol tampilan dan mode CEO">
+          <div class="dock-seg" role="group" aria-label="Mode kendali">
+            <button type="button" id="btn-mode-watcher" aria-pressed="true">Watcher</button>
+            <button type="button" id="btn-mode-ceo" aria-pressed="false">CEO</button>
+          </div>
+          <div class="dock-seg" role="group" aria-label="Mode tampilan">
+            <button type="button" id="btn-view-2d" aria-pressed="false">2D</button>
+            <button type="button" id="btn-view-3d" aria-pressed="true">3D</button>
+          </div>
+          <button type="button" class="dock-btn" id="btn-reset-view">Reset</button>
+          <button type="button" class="dock-btn" id="btn-pause-motion" aria-pressed="false">Jeda</button>
+        </div>
+
+        <!-- Bottom-Right Office Clock Pill -->
+        <div class="clock-pill" id="office-clock-pill">
+          <strong>NgeAI Yuk Office</strong>
+          <span id="office-clock-time">Memuat waktu...</span>
+        </div>
+
+        <!-- Right Slide-Over Operational Drawer -->
+        <aside class="console-drawer" id="console-drawer" aria-labelledby="drawer-title" hidden>
+          <div class="drawer-head">
+            <div>
+              <h2 id="drawer-title">Tasks</h2>
+              <p class="drawer-meta" id="catalog-meta">Memuat katalog...</p>
+            </div>
+            <button type="button" class="close-drawer-btn" id="close-drawer-btn" aria-label="Tutup panel">Tutup</button>
+          </div>
+
+          <p class="sr-only" id="live-announcer" role="status" aria-live="polite"></p>
+          <p class="banner-error" id="console-error" role="alert" hidden></p>
+
+          <div class="drawer-body">
+            <div id="panel-tasks" class="drawer-panel" hidden></div>
+            <div id="panel-calendar" class="drawer-panel" hidden></div>
+            <div id="panel-tokens" class="drawer-panel" hidden></div>
+            <div id="panel-crews" class="drawer-panel" hidden></div>
+            <div id="panel-gateways" class="drawer-panel" hidden></div>
+            <div id="panel-inspector" class="drawer-panel" hidden></div>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="mission-dialog" aria-labelledby="mission-dialog-title">
+    <div class="dialog-head">
+      <h2 id="mission-dialog-title">Buat Tugas Agen Baru</h2>
+      <button type="button" class="close-drawer-btn" id="close-dialog-btn" aria-label="Tutup formulir">Tutup</button>
+    </div>
+
+    <form id="mission-form">
+      <fieldset class="radio-group">
+        <legend>Tujuan belajar</legend>
+        <div class="radio-pair">
+          <label><input type="radio" name="preferensi" value="skill" checked> Satu skill</label>
+          <label><input type="radio" name="preferensi" value="karier"> Target karier</label>
+        </div>
+      </fieldset>
+
+      <label for="mission-target">
+        <span id="mission-target-label">Skill yang ingin dipelajari</span>
+        <input id="mission-target" name="target" type="text" maxlength="100" autocomplete="off" placeholder="Misalnya SQL atau Python" required>
+      </label>
+      <p class="field-hint" id="mission-target-hint">Pilih dari saran katalog atau ketik skill yang dicari.</p>
+      <ul class="catalog-chips" id="mission-chips" aria-label="Saran katalog"></ul>
+
+      <label id="mission-known-wrap" hidden>
+        Skill yang sudah dikuasai <span class="optional-tag">opsional</span>
+        <textarea name="skill" rows="2" maxlength="500" placeholder="Misalnya Excel, communication" disabled>Excel</textarea>
+      </label>
+
+      <div class="number-pair">
+        <label>Jam per minggu
+          <input name="jam" type="number" min="1" max="168" value="4" required>
+        </label>
+        <label>Jumlah minggu
+          <input name="minggu" type="number" min="1" max="520" value="5" required>
+        </label>
+      </div>
+
+      <label>Pertanyaan untuk Qwen lokal <span class="optional-tag">opsional</span>
+        <textarea name="pertanyaan" rows="2" maxlength="300" placeholder="Kursus mana yang sesuai dengan skill prioritas saya?"></textarea>
+      </label>
+
+      <p class="banner-error" id="mission-form-error" role="alert" hidden></p>
+
+      <div class="dialog-actions">
+        <button type="button" class="secondary-btn" id="btn-save-queue">Simpan ke Antrean</button>
+        <button type="submit" class="primary-cta" id="btn-run-now">Jalankan Sekarang</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
