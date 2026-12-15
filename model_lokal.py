@@ -17,8 +17,10 @@ NAMA_MODEL_LOKAL = "Qwen2.5-0.5B lokal"
 PROMPT = ChatPromptTemplate.from_messages([
     ("system", "You are a Coursera catalog assistant. Choose the option whose numbered learning outcomes most clearly "
      "teach the listed skill to a beginner, and return its ID plus the number of the learning outcome that proves it. "
-     "Use only the provided title, skills, and learning outcomes. Return 'tidak_tersedia' for questions the catalog "
-     "cannot answer, such as prices or unrelated topics. Use bukti 0 if no outcome mentions the skill."),
+     "Use only the provided title, skills, and learning outcomes. Questions about which option to take or start with "
+     "are always answerable: choose one. Return 'tidak_tersedia' only when the question asks for something the "
+     "options do not contain, such as prices, certificates, or unrelated topics. Use bukti 0 if no outcome mentions "
+     "the skill."),
     ("human", "Question: {question}\nCatalog options: {options}"),
 ])
 
@@ -53,7 +55,8 @@ def hasil_pilihan(opsi: dict, selected: str, nomor_bukti: int, model: str) -> di
     kalimat = pilihan.pop("kalimat")
     # Nomor bukti dari model hanya diterima jika kalimat itu memang ada di capaian kursus terpilih.
     bukti = {"nomor": nomor_bukti, "kalimat": kalimat[nomor_bukti - 1]} if 1 <= nomor_bukti <= len(kalimat) else None
-    return {"status": "ditemukan", "id": selected, "bukti_model": bukti, "model": model, **pilihan}
+    return {"status": "ditemukan", "id": selected, "bukti_model": bukti, "butir_capaian": kalimat, "model": model,
+            **pilihan}
 
 
 class ModelLokal:

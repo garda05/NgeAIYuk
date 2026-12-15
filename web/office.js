@@ -1037,7 +1037,7 @@ function renderTokensPanel() {
     ["Total Prompt Token", String(totalPrompt)],
     ["Total Completion Token", String(totalComp)],
     ["Total Token Sesi", String(totalAll)],
-    ["Biaya Inferensi Lokal", "Rp 0 (GGUF lokal)"],
+    ["Biaya Inferensi", "≈ Rp 0"],
   ]) {
     const box = el("div", "", "kpi-box");
     box.append(el("span", label), el("strong", val));

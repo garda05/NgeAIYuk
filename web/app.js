@@ -116,6 +116,16 @@ for (const [route, save] of [["/api/skill", (items) => { skillCatalog = items; }
     .catch(() => renderTargetGuide());
 }
 
+const modelStatus = document.querySelector(".local-status");
+fetch("/api/model")
+  .then((response) => response.ok ? response.json() : null)
+  .then((info) => {
+    if (!info) return;
+    modelStatus.lastChild.textContent = info.aktif ? " LLM: Groq" : " LLM: lokal";
+    modelStatus.title = info.aktif ? `${info.model} lewat API Groq, Qwen2.5-0.5B lokal sebagai cadangan` : "Qwen2.5-0.5B berjalan lokal";
+  })
+  .catch(() => {});
+
 function element(tag, text = "", name = "") {
   const item = document.createElement(tag);
   item.textContent = text;
@@ -243,9 +253,16 @@ function renderCourses(data) {
     if (data.jawaban.status === "ditemukan") {
       answer.append(courseLink(data.jawaban.kursus, data.jawaban.url),
         element("p", `Membahas ${data.jawaban.skill}. Estimasi ${data.jawaban.jam} jam, level ${data.jawaban.level}.`));
-      if (data.jawaban.capaian) answer.append(element("h4", "Capaian belajar dari katalog"), element("p", data.jawaban.capaian, "detail-note"));
+      if (data.jawaban.butir_capaian?.length) {
+        // Bernomor agar "capaian #n" pada bukti relevansi bisa dicocokkan dengan butir ke-n.
+        const butir = element("ol", "", "detail-note");
+        for (const kalimat of data.jawaban.butir_capaian) butir.append(element("li", kalimat));
+        answer.append(element("h4", "Capaian belajar dari katalog"), butir);
+      } else if (data.jawaban.capaian) {
+        answer.append(element("h4", "Capaian belajar dari katalog"), element("p", data.jawaban.capaian, "detail-note"));
+      }
     } else {
-      answer.append(element("p", "Informasi yang ditanyakan belum tersedia dalam kandidat kursus."));
+      answer.append(element("p", "Katalog tidak memuat informasi untuk menjawab pertanyaan ini, misalnya harga atau sertifikat. Rekomendasi di atas tetap dipilih dari urutan relevansi."));
     }
     panel.append(answer);
   }

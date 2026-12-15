@@ -50,6 +50,7 @@ class UjiGroq(unittest.TestCase):
         self.assertEqual([pesan["role"] for pesan in payload["messages"]], ["user"])
         self.assertEqual(hasil["status"], "ditemukan")
         self.assertEqual(hasil["bukti_model"]["kalimat"], "Write SQL queries.")
+        self.assertEqual(hasil["butir_capaian"], ["Write SQL queries.", "Clean data"])
         self.assertEqual(hasil["model"], "gpt-oss-20b (Groq)")
         self.assertEqual(model.last_telemetry["predicted_per_second"], 800.0)
 
@@ -88,6 +89,13 @@ class UjiPengaturan(unittest.TestCase):
                 self.assertIsNone(baca_pengaturan("GROQ_API_KEY", Path(folder) / "tidak-ada.env"))
             with mock.patch.dict(os.environ, {"GROQ_API_KEY": "dari-env"}, clear=True):
                 self.assertEqual(baca_pengaturan("GROQ_API_KEY", env_file), "dari-env")
+
+    def test_status_untuk_ui_tidak_memuat_api_key(self):
+        # Status ini dikirim ke browser lewat /api/model, jadi API key tidak boleh ikut.
+        with mock.patch.dict(os.environ, {"GROQ_API_KEY": "gsk_rahasia", "GROQ_MODEL": "openai/gpt-oss-120b"}, clear=True):
+            status = model_bahasa.pengaturan_groq()
+        self.assertEqual(status, {"aktif": True, "model": "openai/gpt-oss-120b"})
+        self.assertNotIn("gsk_rahasia", json.dumps(status))
 
 
 if __name__ == "__main__":

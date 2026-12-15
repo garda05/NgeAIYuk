@@ -178,6 +178,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .course-list p, .attempt-list p, .week-list span { font-size: .88rem; }
 .rag-answer, .recommendation { margin-top: 1rem; padding: .9rem 1rem; border-radius: 10px; background: var(--tint); }
 .rag-answer p, .recommendation p { margin-top: .25rem; }
+.rag-answer ol { padding-left: 1.25rem; }
 .rag-answer a, .recommendation a { display: inline-block; margin-top: .2rem; font-weight: 700; padding: .35rem 0; }
 .week-list h4, .attempt-list h4 { display: flex; gap: .75rem; justify-content: space-between; align-items: baseline; }
 .week-list h4 span, .attempt-list h4 span { color: var(--green); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -192,6 +193,8 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .workflow[open] .expand::after { rotate: 0deg; }
 .workflow-body { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); gap: 1.4rem; align-items: center; border-top: 1px solid var(--line); padding: 1rem; }
 .workflow img { margin-inline: auto; display: block; width: min(100%, 180px); height: auto; }
+.workflow-graph { display: grid; justify-items: center; gap: .6rem; }
+.workflow-graph a { font-size: .85rem; font-weight: 700; color: var(--forest); }
 .workflow ol { display: grid; gap: .75rem; padding-left: 1.25rem; }
 .workflow p { color: var(--muted); }
 .site-footer { display: flex; justify-content: space-between; gap: .7rem 1.5rem; flex-wrap: wrap; padding: 1rem 0 1.4rem; color: var(--muted); font-size: .83rem; }

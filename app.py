@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from alur import bangun_alur
 from katalog import KatalogKursus, daftar_peran, daftar_skill
 from main import CACHE, jam_positif
-from model_bahasa import buat_model
+from model_bahasa import buat_model, pengaturan_groq
 from office_state import OfficeStore
 
 BASE = Path(__file__).resolve().parent
@@ -30,7 +30,7 @@ FILES = {
         for name in ("dm-sans", "bricolage-grotesque")
     },
 }
-PERTANYAAN_DEFAULT = "Kursus mana yang sesuai dengan skill prioritas saya?"
+PERTANYAAN_DEFAULT = "Kursus mana yang paling cocok untuk mulai mempelajari skill yang dituju?"
 
 
 def validasi_profil(data):
@@ -145,6 +145,9 @@ class HalamanNavigator(BaseHTTPRequestHandler):
             return
         if path == "/api/peran":
             self.json(HTTPStatus.OK, daftar_peran())
+            return
+        if path == "/api/model":
+            self.json(HTTPStatus.OK, pengaturan_groq())
             return
         if path == "/api/office/state":
             self.json(HTTPStatus.OK, self.server.office.snapshot())

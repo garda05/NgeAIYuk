@@ -21,7 +21,7 @@
         <a href="#alur-agen" id="link-alur">Alur agen</a>
         <a href="/office">3D Office</a>
       </nav>
-      <span class="local-status"><span aria-hidden="true"></span> Model lokal</span>
+      <span class="local-status"><span aria-hidden="true"></span> LLM: Groq / lokal</span>
     </div>
   </header>
 
@@ -122,7 +122,10 @@
     <details class="workflow" id="alur-agen">
       <summary><span>Alur agen LangGraph</span><span class="expand" aria-hidden="true"></span></summary>
       <div class="workflow-body">
-        <img src="/graf.svg" width="420" height="616" alt="Tiga node LangGraph. Pemetaan skill ke pencarian kursus RAG jika skill cocok, atau langsung selesai jika tidak didukung katalog. Pencarian ke penyusun roadmap. Dari penyusun roadmap: selesai jika muat, kembali ke pencarian jika kursus terlalu panjang, atau kembali ke pemetaan skill jika tidak ada kursus yang muat pada mode peran." loading="lazy">
+        <div class="workflow-graph">
+          <img src="/graf.svg" width="420" height="616" alt="Tiga node LangGraph. Pemetaan skill ke pencarian kursus RAG jika skill cocok, atau langsung selesai jika tidak didukung katalog. Pencarian ke penyusun roadmap. Dari penyusun roadmap: selesai jika muat, kembali ke pencarian jika kursus terlalu panjang, atau kembali ke pemetaan skill jika tidak ada kursus yang muat pada mode peran." loading="lazy">
+          <a href="/graf.svg" target="_blank" rel="noopener">Buka graf ukuran penuh</a>
+        </div>
         <ol>
           <li><strong>Pemetaan skill</strong><p>Cocokkan satu skill ke katalog, atau usulkan satu skill dari kursus acuan peran beserta buktinya. Jika katalog tidak punya bukti, alur berhenti dengan penjelasan.</p></li>
           <li><strong>Pencarian kursus RAG</strong><p>Urutkan kandidat: capaian belajar menyebut skill, lalu Beginner, lalu skor BGE. LLM (Groq, atau Qwen lokal sebagai cadangan) memilih satu dari hingga tiga kandidat teratas yang muat dan sama relevannya, lalu menunjuk capaian belajar sebagai bukti.</p></li>
