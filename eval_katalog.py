@@ -3,9 +3,6 @@
 Keluaran (folder eval/):
 - cakupan.csv      : untuk tiap skill/peran uji, jumlah kandidat dan yang muat pada anggaran 8, 16, 20 jam.
 - kestabilan.csv   : skill teratas mode peran dengan batas 5, 8, dan 12 kursus acuan.
-- lembar_nilai.csv : pilihan sistem vs pembanding "kursus bertag sama yang paling pendek", urutan diacak,
-                     untuk dinilai 2-3 orang di luar kelompok (relevan / sebagian / tidak).
-- kunci_nilai.csv  : kunci mana yang pilihan sistem (jangan diberikan ke penilai).
 
 Daftar uji ditetapkan di bawah sebelum melihat hasil. Untuk membandingkan dengan 838 kursus, jalankan ulang dengan
 NGEAI_DATASET menunjuk CSV 838 kursus berkolom sama, lalu bandingkan dua folder hasil.
@@ -16,7 +13,6 @@ NGEAI_DATASET menunjuk CSV 838 kursus berkolom sama, lalu bandingkan dua folder 
 import argparse
 import csv
 import os
-import random
 from pathlib import Path
 
 from alur import urutan_pilihan
@@ -46,7 +42,6 @@ def kandidat_urut(katalog, skill, peran=""):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--keluar", default="eval")
-    parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
     keluar = Path(args.keluar)
     keluar.mkdir(exist_ok=True)
@@ -85,23 +80,6 @@ def main():
         kestabilan.append(baris)
     tulis(keluar / "kestabilan.csv", kestabilan)
 
-    acak = random.Random(args.seed)
-    lembar, kunci = [], []
-    for nomor, skill in enumerate(map(canonical_skill, SKILL_UJI), start=1):
-        kandidat = [c for c in kandidat_urut(katalog, skill) if c["jam"] <= 20]
-        if not kandidat:
-            continue
-        sistem = kandidat[0]
-        pembanding = min(kandidat, key=lambda c: (c["jam"], c["judul"]))
-        pasangan = [("sistem", sistem), ("pembanding", pembanding)]
-        acak.shuffle(pasangan)
-        for huruf, (asal, kursus) in zip("AB", pasangan):
-            lembar.append({"no": nomor, "skill": skill, "opsi": huruf, "judul": kursus["judul"], "level": kursus["level"],
-                           "jam": kursus["jam"], "url": kursus["url"], "capaian": kursus["capaian"][:300],
-                           "nilai (relevan/sebagian/tidak)": ""})
-            kunci.append({"no": nomor, "opsi": huruf, "asal": asal, "sama_dengan_pasangan": sistem is pembanding})
-    tulis(keluar / "lembar_nilai.csv", lembar)
-    tulis(keluar / "kunci_nilai.csv", kunci)
 
     print("\nCakupan (kandidat / muat 8, 16, 20 jam):")
     for b in cakupan:

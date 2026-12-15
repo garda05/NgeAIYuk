@@ -75,7 +75,7 @@ Katalog memuat beberapa bahasa. Buka tautan kursus untuk memeriksa bahasa, prasy
 
 Uji menjalankan tiga skenario: rekomendasi SQL, percabangan karena anggaran (termasuk pembanding tanpa revisi), dan input yang tidak didukung katalog. LLM diganti stub agar hasil bisa diulang, dan panggilan Groq diuji dengan respons server tiruan, jadi uji tidak memerlukan jaringan. `main.py --demo` menjalankan model asli.
 
-`eval_katalog.py` menulis ke folder `eval/`: cakupan kandidat per skill dan peran pada anggaran 8, 16, dan 20 jam; kestabilan skill teratas mode peran dengan batas 5, 8, dan 12 kursus acuan; serta lembar penilaian buta yang membandingkan pilihan sistem dengan kursus bertag sama yang paling pendek, untuk dinilai orang di luar kelompok.
+`eval_katalog.py` menulis ke folder `eval/`: cakupan kandidat per skill dan peran pada anggaran 8, 16, dan 20 jam, serta kestabilan skill teratas mode peran dengan batas 5, 8, dan 12 kursus acuan.
 
 `eval/838/` berisi cakupan dan kestabilan yang sama untuk 838 kursus sebelum sampling. Skill teratas Data Analyst, Data Scientist, dan Data Engineer tidak berubah, dan jumlah kandidat per skill kira-kira dua kali lipat. Tableau, Java, dan Machine Learning Engineer tetap tanpa kursus, jadi kekosongan itu berasal dari dataset, bukan dari sampling.
 
