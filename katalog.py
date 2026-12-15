@@ -1,5 +1,6 @@
 import csv
 import re
+from collections import Counter
 from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
@@ -10,9 +11,16 @@ import numpy as np
 from fastembed import TextEmbedding
 from langchain_core.documents import Document
 
-DATASET = Path(__file__).resolve().parent / "dataset" / "coursera_sample_400.csv"
+import os
+
+# NGEAI_DATASET boleh menunjuk CSV lain dengan kolom yang sama, misalnya 838 kursus sebelum sampling.
+DATASET = Path(os.environ.get("NGEAI_DATASET") or Path(__file__).resolve().parent / "dataset" / "coursera_sample_400.csv")
 EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 JUMLAH_KURSUS_ACUAN = 8
+# Bukti minimum mode peran: peran dianggap didukung katalog jika punya minimal 3 kursus acuan.
+MIN_KURSUS_ACUAN = 3
+# Jika selisih skor dua skill teratas <= 1, usulan ditandai "bukti lemah" dan pembandingnya ditampilkan.
+SELISIH_BUKTI_LEMAH = 1
 ALIASES = {
     "apache spark": "spark",
     "data analytics": "data analysis",
@@ -59,6 +67,70 @@ def canonical_skill(teks):
 
 def tampil_skill(skill):
     return {"sql": "SQL", "power bi": "Power BI", "python": "Python", "excel": "Excel", "r": "R"}.get(skill, skill)
+
+
+def peringkat_skill_peran(acuan, sudah_dikuasai=frozenset()):
+    """Urutkan skill dari kursus acuan peran.
+
+    Skor = jumlah kursus acuan yang memuat skill + jumlah kursus acuan level Beginner yang memuatnya,
+    jadi skill yang diajarkan di kursus Beginner berbobot ganda (lebih dekat ke arti "skill awal").
+    Setiap kursus dihitung sekali per skill; sinonim digabung lewat canonical_skill.
+    """
+    hitung, pemula = Counter(), Counter()
+    for kursus in acuan:
+        for skill in {canonical_skill(tag) for tag in kursus["skill"]} - {""}:
+            hitung[skill] += 1
+            pemula[skill] += kursus["level"] == "Beginner"
+    urut = sorted(hitung.keys() - set(sudah_dikuasai), key=lambda s: (-(hitung[s] + pemula[s]), -hitung[s], s))
+    return [
+        {"skill": s, "label": tampil_skill(s), "jumlah_kursus": hitung[s], "jumlah_beginner": pemula[s],
+         "skor": hitung[s] + pemula[s], "total_kursus": len(acuan)}
+        for s in urut
+    ]
+
+
+KATA_GABUNG = {"javascript", "typescript", "powerpoint", "github", "gitlab", "youtube", "linkedin", "pytorch",
+               "tensorflow", "bigquery", "postgresql", "mysql", "nosql", "dataframe", "dataframes", "powershell",
+               "sharepoint", "onedrive", "wordpress", "scikit", "matplotlib", "openai", "chatgpt", "devops", "mongodb"}
+SAMBUNGAN = re.compile(r"(?<=[a-z0-9)])(?=[A-Z][a-z])|(?<=[A-Z])(?=[A-Z][a-z]{2,} )")
+
+
+def _pecah_sambungan(teks):
+    """CSV sering menyambung butir tanpa tanda baca: "Validate a datasetAssess ..." atau "using SQLBuild ..."."""
+    potong, awal = [], 0
+    for m in SAMBUNGAN.finditer(teks):
+        kiri = re.search(r"[\w+#]*$", teks[:m.start()])[0]
+        kanan = re.match(r"[\w+#]*", teks[m.start():])[0]
+        if (kiri + kanan).casefold() not in KATA_GABUNG:
+            potong.append(teks[awal:m.start()])
+            awal = m.start()
+    return [*potong, teks[awal:]]
+
+
+def _kalimat(teks, pecah_sambungan):
+    bagian = re.split(r"(?<=[.!?。])\s*(?=[A-Z぀-ヿ一-鿿])", teks or "")
+    if pecah_sambungan:
+        bagian = [p for b in bagian for p in _pecah_sambungan(b)]
+    return [b.strip() for b in bagian if len(b.strip()) > 3]
+
+
+def kalimat_capaian(teks):
+    """Pecah teks capaian belajar menjadi butir/kalimat."""
+    return _kalimat(teks, pecah_sambungan=True)
+
+
+def istilah_skill(skill):
+    return {skill, *(alias for alias, utama in ALIASES.items() if utama == skill)}
+
+
+def bukti_capaian(kursus, skill):
+    """Butir capaian belajar pertama yang menyebut skill (atau aliasnya), atau None."""
+    pola = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(i) for i in istilah_skill(skill)) + r")(?!\w)")
+    for pecah in (True, False):  # tanpa pemecahan sambungan untuk kata seperti "JavaScript"
+        for nomor, kalimat in enumerate(_kalimat(kursus["capaian"], pecah), start=1):
+            if pola.search(normalisasi(kalimat)):
+                return {"nomor": nomor, "kalimat": kalimat}
+    return None
 
 
 @lru_cache(maxsize=1)
@@ -161,7 +233,7 @@ class KatalogKursus:
         return ((self.documents[int(index)].metadata, float(score)) for index, score in zip(ids[0], scores[0], strict=True))
 
     @lru_cache(maxsize=64)
-    def cari_peran(self, target):
+    def cari_peran(self, target, batas=JUMLAH_KURSUS_ACUAN):
         peran, pola = pola_peran(target)
         if not any(huruf.isalnum() for huruf in peran):
             return ()
@@ -173,7 +245,7 @@ class KatalogKursus:
                 peringkat, data_bukti = bukti
                 hasil.append((peringkat, -skor, {**kursus, "bukti": data_bukti}))
         hasil.sort(key=lambda item: (item[0], item[1]))
-        return tuple(item[2] for item in hasil[:JUMLAH_KURSUS_ACUAN])
+        return tuple(item[2] for item in hasil[:batas])
 
     @lru_cache(maxsize=128)
     def cari(self, skill, peran=""):

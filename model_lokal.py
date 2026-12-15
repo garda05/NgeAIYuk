@@ -9,14 +9,51 @@ from urllib.request import Request, urlopen
 
 from langchain_core.prompts import ChatPromptTemplate
 
+from katalog import kalimat_capaian
+
 MODEL_FILE = "qwen2.5-0.5b-instruct-q4_k_m.gguf"
 RUNTIME = "llama-b12753"
+NAMA_MODEL_LOKAL = "Qwen2.5-0.5B lokal"
 PROMPT = ChatPromptTemplate.from_messages([
-    ("system", "You are a Coursera catalog assistant. Answer by returning the ID of the option that best "
-     "answers the question. Use only the provided title, skills, and learning outcomes. Return 'tidak_tersedia' for questions the catalog "
-     "cannot answer, such as prices or unrelated topics. For a general recommendation, choose a listed option."),
+    ("system", "You are a Coursera catalog assistant. Choose the option whose numbered learning outcomes most clearly "
+     "teach the listed skill to a beginner, and return its ID plus the number of the learning outcome that proves it. "
+     "Use only the provided title, skills, and learning outcomes. Return 'tidak_tersedia' for questions the catalog "
+     "cannot answer, such as prices or unrelated topics. Use bukti 0 if no outcome mentions the skill."),
     ("human", "Question: {question}\nCatalog options: {options}"),
 ])
+
+
+def susun_opsi(kursus: list[dict]):
+    """Beri ID pada setiap kandidat (K1S1, ...) dan siapkan capaian bernomor yang dikirim ke model."""
+    opsi = {}
+    for i, course in enumerate(kursus, start=1):
+        for j, skill in enumerate(course["skill_dituju"], start=1):
+            opsi[f"K{i}S{j}"] = {
+                "indeks_kursus": i - 1, "kursus": course["judul"], "skill": skill, "jam": course["jam"],
+                "level": course["level"], "url": course["url"],
+                "capaian": course["capaian"][:420],
+                "kalimat": kalimat_capaian(course["capaian"])[:4],
+            }
+    konteks = [
+        {"id": key, "kursus": val["kursus"], "skill": val["skill"], "jam": val["jam"], "level": val["level"],
+         "capaian": {str(n): k[:160] for n, k in enumerate(val["kalimat"], start=1)}}
+        for key, val in opsi.items()
+    ]
+    maks_bukti = max((len(val["kalimat"]) for val in opsi.values()), default=0)
+    return opsi, konteks, maks_bukti
+
+
+def hasil_pilihan(opsi: dict, selected: str, nomor_bukti: int, model: str) -> dict:
+    """Terima jawaban model hanya jika ID-nya berasal dari kandidat retrieval."""
+    if selected == "tidak_tersedia":
+        return {"status": "tidak_tersedia", "model": model}
+    if selected not in opsi:
+        raise RuntimeError("ID rekomendasi model tidak ditemukan di kandidat hasil retrieval.")
+    pilihan = dict(opsi[selected])
+    kalimat = pilihan.pop("kalimat")
+    # Nomor bukti dari model hanya diterima jika kalimat itu memang ada di capaian kursus terpilih.
+    bukti = {"nomor": nomor_bukti, "kalimat": kalimat[nomor_bukti - 1]} if 1 <= nomor_bukti <= len(kalimat) else None
+    return {"status": "ditemukan", "id": selected, "bukti_model": bukti, "model": model, **pilihan}
 
 
 class ModelLokal:
@@ -79,26 +116,21 @@ class ModelLokal:
     def jawab(self, kursus: list[dict], pertanyaan: str):
         if self.server is None:
             self.mulai()
-        opsi = {}
-        for i, course in enumerate(kursus, start=1):
-            for j, skill in enumerate(course["skill_dituju"], start=1):
-                opsi[f"K{i}S{j}"] = {
-                    "kursus": course["judul"], "skill": skill, "jam": course["jam"],
-                    "level": course["level"], "url": course["url"],
-                    "capaian": course["capaian"][:420],
-                }
-        konteks = [{"id": key, **{k: v for k, v in val.items() if k != "url"}} for key, val in opsi.items()]
+        opsi, konteks, maks_bukti = susun_opsi(kursus)
         pesan = PROMPT.format_messages(question=pertanyaan, options=json.dumps(konteks, ensure_ascii=False))
         payload = json.dumps({
             "messages": [{"role": role, "content": msg.content} for role, msg in zip(("system", "user"), pesan, strict=True)],
             "temperature": 0,
-            "max_tokens": 40,
+            "max_tokens": 48,
             "response_format": {
                 "type": "json_schema",
                 "schema": {
                     "type": "object",
-                    "properties": {"pilihan": {"enum": [*opsi, "tidak_tersedia"]}},
-                    "required": ["pilihan"],
+                    "properties": {
+                        "pilihan": {"enum": [*opsi, "tidak_tersedia"]},
+                        "bukti": {"enum": list(range(maks_bukti + 1))},
+                    },
+                    "required": ["pilihan", "bukti"],
                     "additionalProperties": False,
                 },
             },
@@ -109,7 +141,9 @@ class ModelLokal:
         try:
             with urlopen(request, timeout=90) as response:
                 result = json.load(response)
-            selected = json.loads(result["choices"][0]["message"]["content"])["pilihan"]
+            keluaran = json.loads(result["choices"][0]["message"]["content"])
+            selected = keluaran["pilihan"]
+            nomor_bukti = keluaran.get("bukti", 0)
         except (HTTPError, URLError, TimeoutError, KeyError, IndexError, ValueError) as exc:
             raise RuntimeError("Model lokal gagal menjawab dari katalog.") from exc
         duration_ms = round((time.perf_counter() - started) * 1000, 1)
@@ -130,11 +164,7 @@ class ModelLokal:
             "model": MODEL_FILE,
             "runtime": RUNTIME,
         }
-        if selected == "tidak_tersedia":
-            return {"status": "tidak_tersedia"}
-        if selected not in opsi:
-            raise RuntimeError("ID rekomendasi model tidak ditemukan di kandidat hasil retrieval.")
-        return {"status": "ditemukan", **opsi[selected]}
+        return hasil_pilihan(opsi, selected, nomor_bukti, NAMA_MODEL_LOKAL)
 
 
 def cek_aset_model(cache: Path) -> dict:

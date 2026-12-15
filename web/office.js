@@ -6,7 +6,7 @@ const WEEKDAY_NAMES = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
 const ROSTER_META = [
   { id: "Pemetaan_Skill", short: "Pemetaan", role: "Skill Gap & CSV", color: "#257a55", init: "PS" },
-  { id: "Pencarian_Kursus_RAG", short: "Pencarian RAG", role: "FAISS + Qwen 0.5B", color: "#246b7d", init: "PR" },
+  { id: "Pencarian_Kursus_RAG", short: "Pencarian RAG", role: "FAISS + LLM", color: "#246b7d", init: "PR" },
   { id: "Penyusun_Roadmap", short: "Roadmap", role: "Jadwal & Revisi", color: "#9c5f27", init: "RD" },
   { id: "Koordinator", short: "Koordinator", role: "Pengarah LangGraph", color: "#2a7d6d", init: "KO" },
 ];
@@ -405,7 +405,7 @@ function updateHudAndSidebar() {
   const llmLbl = document.querySelector("#sidebar-llm-label");
   if (qwenGw) {
     llmDot.dataset.state = qwenGw.status;
-    llmLbl.textContent = `Qwen2.5-0.5B · ${qwenGw.status_label}`;
+    llmLbl.textContent = `${qwenGw.name} · ${qwenGw.status_label}`;
   }
 
   // Sidebar AGENT AI roster
@@ -637,9 +637,9 @@ function handleStreamEvent(ev, prevAgent) {
     updateHudAndSidebar();
   } else if (ev.type === "edge_revisi") {
     state.revisionActive = true;
-    spawnStagePacket("Penyusun_Roadmap", "Pencarian_Kursus_RAG", "revisi");
+    spawnStagePacket(ev.from || "Penyusun_Roadmap", ev.to || "Pencarian_Kursus_RAG", "revisi");
     streamDot.dataset.state = "revising";
-    streamText.textContent = `Revisi ${ev.revisi}: ${ev.total_jam} jam melebihi batas ${ev.batas} jam`;
+    streamText.textContent = ev.keterangan || `Revisi ${ev.revisi}: ${ev.total_jam} jam melebihi batas ${ev.batas} jam`;
     syncStageState();
   } else if (ev.type === "run_done") {
     if (ev.snapshot) applySnapshot(ev.snapshot);
@@ -800,16 +800,16 @@ function renderTasksPanel() {
           box.append(el("p", `Status rencana: ${res.status_rencana || "belum tersedia"}`));
         }
         if (res.jawaban?.status === "ditemukan") {
-          box.append(el("p", `Jawaban Qwen: ${res.jawaban.kursus} (${res.jawaban.skill}, ${res.jawaban.jam} jam)`));
+          box.append(el("p", `Jawaban ${res.jawaban.model || "LLM"}: ${res.jawaban.kursus} (${res.jawaban.skill}, ${res.jawaban.jam} jam)`));
         } else if (res.jawaban?.status === "bypassed") {
-          box.append(el("p", "Jawaban Qwen: dilewati (mode hemat gateway)."));
+          box.append(el("p", "Jawaban LLM: dilewati (mode hemat gateway)."));
         }
         if (task.trace?.length) {
           const steps = task.trace.filter((e) => e.type === "node_end" || e.type === "edge_revisi");
           const traceUl = el("ul", "", "list-stack");
           for (const st of steps) {
             const label = st.type === "edge_revisi"
-              ? `Revisi ${st.revisi}: ${st.total_jam}/${st.batas} jam`
+              ? (st.keterangan || `Revisi ${st.revisi}: ${st.total_jam}/${st.batas} jam`)
               : `${st.agent}: ${st.summary} (${st.duration_ms} ms)`;
             traceUl.append(el("li", label, "row-sub"));
           }
@@ -1020,8 +1020,8 @@ function renderTokensPanel() {
   if (!tokens.length) {
     const empty = el("div", "", "empty-box");
     empty.append(
-      el("h3", "Belum ada data inferensi Qwen"),
-      el("p", "Jalankan satu misi dengan Qwen LLM aktif untuk mencatat jumlah prompt token, completion token, dan kecepatan lokal."),
+      el("h3", "Belum ada data inferensi LLM"),
+      el("p", "Jalankan satu misi dengan LLM aktif untuk mencatat jumlah prompt token, completion token, dan kecepatan inferensi."),
     );
     panel.append(empty);
     return;
@@ -1065,7 +1065,7 @@ function renderTokensPanel() {
   panel.append(meter);
 
   const chartCard = el("div", "", "chart-card");
-  chartCard.append(el("h3", "Pemakaian token Qwen per eksekusi (Prompt vs Completion)"));
+  chartCard.append(el("h3", "Pemakaian token LLM per eksekusi (Prompt vs Completion)"));
   const recent = tokens.slice(0, 6).reverse();
   const maxVal = Math.max(10, ...recent.map((r) => r.total_tokens));
   const svgNS = "http://www.w3.org/2000/svg";
@@ -1220,8 +1220,8 @@ function renderGatewaysPanel() {
 
   const llmSeg = el("div", "", "segmented");
   llmSeg.setAttribute("role", "group");
-  llmSeg.setAttribute("aria-label", "Mode Gateway Qwen LLM");
-  for (const [val, txt] of [[true, "Qwen LLM Aktif"], [false, "Lewati LLM (Mode Cepat)"]]) {
+  llmSeg.setAttribute("aria-label", "Mode Gateway LLM");
+  for (const [val, txt] of [[true, "LLM Aktif"], [false, "Lewati LLM (Mode Cepat)"]]) {
     const b = el("button", txt);
     b.type = "button";
     b.disabled = state.running;

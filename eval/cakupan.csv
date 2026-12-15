@@ -1,0 +1,29 @@
+﻿kursus_acuan,skill_teratas,jenis,input,kandidat,beginner,capaian_menyebut_skill,muat_8_jam,muat_16_jam,muat_20_jam,jam_terpendek
+,,skill,sql,13,8,6,0,6,8,11
+,,skill,python,22,14,19,1,7,14,7
+,,skill,excel,2,1,2,1,2,2,3
+,,skill,data analysis,33,24,7,8,19,24,1
+,,skill,data visualization,18,14,3,3,8,12,3
+,,skill,machine learning,15,5,9,4,10,12,6
+,,skill,statistics,4,2,1,0,3,4,10
+,,skill,tableau,0,0,0,0,0,0,
+,,skill,power bi,5,5,3,1,1,3,3
+,,skill,r,7,1,3,0,3,4,11
+,,skill,java,0,0,0,0,0,0,
+,,skill,javascript,8,4,4,0,4,4,10
+,,skill,cloud computing,19,15,5,11,15,16,1
+,,skill,project management,9,9,3,1,3,5,8
+,,skill,communication,7,5,2,2,5,6,2
+,,skill,marketing,3,3,3,1,1,2,6
+,,skill,graphic design,1,1,0,0,0,0,29
+,,skill,linux,4,4,2,1,3,3,5
+,,skill,deep learning,4,3,2,2,2,2,6
+,,skill,spark,2,0,2,0,2,2,13
+8,data analysis,peran,Data Analyst,4,2,1,0,1,2,13
+8,data science,peran,Data Scientist,6,2,4,1,4,5,8
+5,information engineering,peran,Data Engineer,3,1,0,1,3,3,6
+0,,peran,Business Analyst,0,0,0,0,0,0,
+0,,peran,Software Engineer,0,0,0,0,0,0,
+3,scrum master,peran,Project Manager,2,2,1,0,2,2,9
+2,authentication,peran,Web Developer,1,1,0,0,1,1,10
+0,,peran,Machine Learning Engineer,0,0,0,0,0,0,

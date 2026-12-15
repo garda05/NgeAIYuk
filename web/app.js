@@ -178,8 +178,15 @@ function renderSummary(data) {
   );
   const course = data.kursus[0];
   const recommendation = element("div", "", "recommendation");
+  const lastAttempt = data.upaya[data.upaya.length - 1];
   recommendation.append(element("h4", "Rekomendasi kursus"), courseLink(course.judul, course.url),
-    element("p", `${course.level} · ${course.jam} jam`));
+    element("p", `${course.level} · ${course.jam} jam · dipilih dari ${lastAttempt.jumlah_muat} kandidat yang muat`));
+  const proof = data.bukti_relevansi;
+  if (proof && proof.terverifikasi) {
+    recommendation.append(element("p", `Bukti relevansi (capaian #${proof.nomor}, ${proof.sumber}): “${proof.kalimat}”`, "detail-note"));
+  } else {
+    recommendation.append(element("p", "Capaian belajar kursus ini tidak menyebut skill secara langsung; relevansi hanya dari tag dan skor kemiripan.", "detail-note"));
+  }
   panel.append(recommendation);
   const tujuan = element("div", "", "goal-draft");
   tujuan.append(element("h4", "Draft tujuan"), element("p", data.draft_tujuan));
@@ -266,6 +273,9 @@ function renderSchedule(data) {
     list.append(week);
   }
   panel.append(list);
+  if (data.minggu_cadangan > 0) {
+    panel.append(element("p", `${data.minggu_cadangan} minggu terakhir menjadi cadangan untuk mengulang atau mengejar ketertinggalan.`, "detail-note"));
+  }
 }
 
 function renderAttempts(data) {
@@ -278,12 +288,16 @@ function renderAttempts(data) {
     const heading = element("h4", attempt.revisi ? `Revisi ${attempt.revisi}` : "Pencarian awal");
     heading.append(element("span", `${attempt.jam} / ${attempt.batas} jam`));
     const action = attempt.jam > attempt.batas ? "Mencari alternatif yang lebih singkat." : "Total durasi masuk anggaran.";
-    row.append(heading, element("p", `${attempt.jumlah_kursus} kursus. ${action}`));
+    const source = attempt.sumber_pilihan === "llm" ? `dipilih ${attempt.model} dari ${attempt.jumlah_opsi} kandidat setara` : "urutan BGE";
+    row.append(heading, element("p", `Skill ${attempt.skill}: ${attempt.jumlah_kandidat} kandidat, ${attempt.jumlah_muat} muat, ${source}. ${action}`));
     list.append(row);
   }
   panel.append(list);
   if (data.di_luar_katalog.length) {
     panel.append(element("p", `Skill tanpa kursus yang cocok: ${data.di_luar_katalog.join(", ")}.`, "detail-note"));
+  }
+  if (data.jalur && data.jalur.length) {
+    panel.append(element("h4", "Jalur keputusan agen"), element("p", data.jalur.map((step) => step.replace(":", " → ")).join(" · "), "detail-note"));
   }
 }
 

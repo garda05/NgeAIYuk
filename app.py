@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from alur import bangun_alur
 from katalog import KatalogKursus, daftar_peran, daftar_skill
 from main import CACHE, jam_positif
-from model_lokal import ModelLokal
+from model_bahasa import buat_model
 from office_state import OfficeStore
 
 BASE = Path(__file__).resolve().parent
@@ -24,7 +24,7 @@ FILES = {
     "/office-3d.js": (WEB / "office-3d.js", "text/javascript; charset=utf-8"),
     "/office-2d.js": (WEB / "office-2d.js", "text/javascript; charset=utf-8"),
     "/vendor/three.module.min.js": (WEB / "vendor" / "three.module.min.js", "text/javascript; charset=utf-8"),
-    "/graf.png": (BASE / "graf.png", "image/png"),
+    "/graf.svg": (BASE / "graf.svg", "image/svg+xml"),
     **{
         f"/fonts/{name}-latin-wght-normal.woff2": (WEB / "fonts" / f"{name}-latin-wght-normal.woff2", "font/woff2")
         for name in ("dm-sans", "bricolage-grotesque")
@@ -72,8 +72,8 @@ def validasi_profil(data):
     }
 
 
-def jawab_lokal(kursus, pertanyaan, collector=None):
-    with ModelLokal(CACHE) as model:
+def jawab_model(kursus, pertanyaan, collector=None):
+    with buat_model(CACHE) as model:
         hasil = model.jawab(kursus, pertanyaan)
         if collector is not None and model.last_telemetry:
             collector.append(model.last_telemetry)
@@ -87,7 +87,7 @@ class ServerNavigator(ThreadingHTTPServer):
         self.telemetry_buffer = []
         self._katalog = None
         self._katalog_lock = Lock()
-        self.alur = bangun_alur(CACHE, lambda k, p: jawab_lokal(k, p, self.telemetry_buffer), katalog=self.get_katalog())
+        self.alur = bangun_alur(CACHE, lambda k, p: jawab_model(k, p, self.telemetry_buffer), katalog=self.get_katalog())
         self.office = OfficeStore(CACHE)
         self.kunci = Lock()
         super().__init__(alamat, HalamanNavigator)
@@ -298,7 +298,7 @@ class HalamanNavigator(BaseHTTPRequestHandler):
         def jawab_office(kursus, pertanyaan):
             if not llm_enabled:
                 return {"status": "bypassed"}
-            with ModelLokal(CACHE) as model:
+            with buat_model(CACHE) as model:
                 ans = model.jawab(kursus, pertanyaan)
                 if model.last_telemetry:
                     telemetry_holder.append(model.last_telemetry)

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from alur import bangun_alur
 from katalog import tampil_skill
-from model_lokal import ModelLokal
+from model_bahasa import buat_model
 
 CACHE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".cache")) / "NgeAI Yuk"
 PERTANYAAN_AWAL = "Which course should I start with to work on my current learning priorities?"
@@ -42,11 +42,20 @@ def tampilkan(hasil):
     for attempt in hasil["upaya"]:
         label = f"Revisi {attempt['revisi']}" if attempt["revisi"] else "Pencarian awal"
         keterangan = "perlu revisi" if attempt["jam"] > attempt["batas"] else "dalam batas"
-        print(f"   {label}: {attempt['jumlah_kursus']} kursus, {attempt['jam']}/{attempt['batas']} jam ({keterangan})")
+        sumber = (f"dipilih {attempt['model']} dari {attempt['jumlah_opsi']} kandidat setara"
+                  if attempt["sumber_pilihan"] == "llm" else "urutan BGE")
+        print(f"   {label} ({attempt['skill']}): {attempt['jumlah_kandidat']} kandidat, {attempt['jumlah_muat']} muat, "
+              f"{attempt['jam']}/{attempt['batas']} jam ({keterangan}, {sumber})")
     for kursus in hasil["kursus"]:
         skill = ", ".join(tampil_skill(s) for s in kursus["skill_dituju"])
         print(f"   {kursus['judul']} | {skill} | {kursus['level']} | {kursus['jam']} jam")
         print(f"   {kursus['url']}")
+
+    bukti = hasil.get("bukti_relevansi")
+    if bukti and bukti["terverifikasi"]:
+        print(f"   Bukti relevansi (capaian #{bukti['nomor']}, {bukti['sumber']}): {bukti['kalimat']}")
+    elif hasil["kursus"]:
+        print("   Bukti relevansi: capaian belajar tidak menyebut skill secara langsung.")
 
     jawaban = hasil["jawaban"]
     if jawaban and jawaban["status"] == "ditemukan":
@@ -60,12 +69,15 @@ def tampilkan(hasil):
     for minggu, bagian in enumerate(hasil["jadwal"], start=1):
         isi = "; ".join(f"{b['kursus']} ({b['jam']} jam)" for b in bagian)
         print(f"   Minggu {minggu}: {isi}")
+    if hasil.get("minggu_cadangan"):
+        print(f"   Cadangan: {hasil['minggu_cadangan']} minggu terakhir")
     if not hasil["jadwal"]:
         print("   Jadwal kursus kosong untuk profil dan batas waktu ini.")
     if hasil["belum_dijadwalkan"]:
         print("   Prioritas yang belum muat: " + ", ".join(hasil["belum_dijadwalkan"]))
     if hasil["di_luar_katalog"]:
         print("   Skill tanpa kecocokan di katalog: " + ", ".join(hasil["di_luar_katalog"]))
+    print("\nJalur keputusan: " + " -> ".join(hasil.get("jalur", [])))
 
 
 def jam_positif(value):
@@ -101,7 +113,7 @@ def main():
         parser.error("Masukkan satu skill yang ingin dipelajari.")
 
     CACHE.mkdir(parents=True, exist_ok=True)
-    with ModelLokal(CACHE) as model:
+    with buat_model(CACHE) as model:
         graph = bangun_alur(CACHE, model.jawab)
         if args.graf:
             print(graph.get_graph().draw_mermaid())

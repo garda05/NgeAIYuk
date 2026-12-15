@@ -1,14 +1,22 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
 graph TD;
 	__start__([<p>__start__</p>]):::first
 	Pemetaan_Skill(Pemetaan_Skill)
 	Pencarian_Kursus_RAG(Pencarian_Kursus_RAG)
 	Penyusun_Roadmap(Penyusun_Roadmap)
 	__end__([<p>__end__</p>]):::last
-	Pemetaan_Skill --> Pencarian_Kursus_RAG;
+	Pemetaan_Skill -. &nbsp;lanjut&nbsp; .-> Pencarian_Kursus_RAG;
+	Pemetaan_Skill -. &nbsp;selesai&nbsp; .-> __end__;
 	Pencarian_Kursus_RAG --> Penyusun_Roadmap;
+	Penyusun_Roadmap -. &nbsp;ganti_skill&nbsp; .-> Pemetaan_Skill;
 	Penyusun_Roadmap -. &nbsp;revisi&nbsp; .-> Pencarian_Kursus_RAG;
 	Penyusun_Roadmap -. &nbsp;selesai&nbsp; .-> __end__;
 	__start__ --> Pemetaan_Skill;
 	classDef default fill:#f2f0ff,line-height:1.2
 	classDef first fill-opacity:0
 	classDef last fill:#bfb6fc
+

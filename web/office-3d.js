@@ -15,14 +15,14 @@ const STATUS_HEX = {
 
 const CREW_POSITIONS = {
   Pemetaan_Skill: { x: 1.4, z: -2.2, title: "Pemetaan Skill", short: "Pemetaan", role: "Skill Gap & CSV", shirt: 0x257a55 },
-  Pencarian_Kursus_RAG: { x: 4.5, z: -2.2, title: "Pencarian RAG", short: "RAG Agent", role: "FAISS + Qwen", shirt: 0x246b7d },
+  Pencarian_Kursus_RAG: { x: 4.5, z: -2.2, title: "Pencarian RAG", short: "RAG Agent", role: "FAISS + LLM", shirt: 0x246b7d },
   Penyusun_Roadmap: { x: 4.5, z: 1.5, title: "Penyusun Roadmap", short: "Roadmap", role: "Jadwal & Revisi", shirt: 0xb06b2c },
 };
 
 const GATEWAY_POSITIONS = {
   "gw-catalog-csv": { x: 6.9, z: -4.2, title: "CSV 400", subtitle: "Dataset Lokal" },
   "gw-faiss-bge": { x: 8.3, z: -4.2, title: "FAISS · BGE", subtitle: "Vektor 384d" },
-  "gw-qwen-llama": { x: 9.7, z: -4.2, title: "QWEN 0.5B", subtitle: "llama-server" },
+  "gw-qwen-llama": { x: 9.7, z: -4.2, title: "LLM", subtitle: "Groq / Qwen" },
 };
 
 const COORDINATOR_HOME = { x: -4.5, z: 2.2 };
@@ -403,7 +403,7 @@ export class Office3D {
       ctx.fillText("NGEAI YUK · VIRTUAL OFFICE", 34, 68);
       ctx.fillStyle = "#bfe8cf";
       ctx.font = "600 22px 'DM Sans', sans-serif";
-      ctx.fillText("LANGGRAPH + FAISS + QWEN2.5 LOKAL", 34, 112);
+      ctx.fillText("LANGGRAPH + FAISS + LLM GROQ/QWEN", 34, 112);
     });
     const signMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(4.4, 1.02),
@@ -734,6 +734,12 @@ export class Office3D {
     addPipe(
       "Penyusun_Roadmap->Pencarian_Kursus_RAG",
       [[5.3, 0.55, 1.3], [6.2, 1.65, -0.4], [5.3, 0.55, -2.0]],
+      0xd48f2a,
+      0.044,
+    );
+    addPipe(
+      "Penyusun_Roadmap->Pemetaan_Skill",
+      [[3.7, 0.55, 1.6], [1.6, 1.45, 0.9], [1.4, 0.55, -1.3]],
       0xd48f2a,
       0.044,
     );

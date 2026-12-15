@@ -7,6 +7,7 @@ import time
 from uuid import uuid4
 
 from katalog import ringkasan_katalog
+from model_bahasa import pengaturan_groq
 from model_lokal import cek_aset_model
 
 MAX_GATEWAY_LOGS = 80
@@ -34,12 +35,12 @@ CREW_METADATA = [
     {
         "id": "Pencarian_Kursus_RAG",
         "name": "Pencarian Kursus RAG",
-        "role": "Retrieval FAISS + BGE & Qwen lokal",
+        "role": "Retrieval FAISS + BGE & LLM (Groq, cadangan Qwen lokal)",
         "station": "Meja Tengah-Utara",
         "gateways": ["gw-faiss-bge", "gw-qwen-llama"],
         "description": (
             "Mengurutkan kandidat kursus Beginner/Intermediate dengan BGE Small English v1.5 dan FAISS, "
-            "lalu menjalankan Qwen2.5-0.5B-Instruct lokal untuk menjawab pertanyaan pengguna."
+            "lalu meminta LLM (Groq gpt-oss-20b, atau Qwen2.5-0.5B lokal sebagai cadangan) memilih satu kursus."
         ),
     },
     {
@@ -57,9 +58,11 @@ CREW_METADATA = [
 
 CREW_EDGES = [
     {"from": "__start__", "to": "Pemetaan_Skill", "kind": "flow", "label": "Mulai alur"},
-    {"from": "Pemetaan_Skill", "to": "Pencarian_Kursus_RAG", "kind": "flow", "label": "Skill gap & bukti"},
+    {"from": "Pemetaan_Skill", "to": "Pencarian_Kursus_RAG", "kind": "flow", "label": "Skill cocok atau bukti lemah"},
+    {"from": "Pemetaan_Skill", "to": "__end__", "kind": "end", "label": "Tidak didukung katalog"},
     {"from": "Pencarian_Kursus_RAG", "to": "Penyusun_Roadmap", "kind": "flow", "label": "Kandidat kursus & RAG"},
-    {"from": "Penyusun_Roadmap", "to": "Pencarian_Kursus_RAG", "kind": "revisi", "label": "Revisi jika jam > batas"},
+    {"from": "Penyusun_Roadmap", "to": "Pencarian_Kursus_RAG", "kind": "revisi", "label": "Terlalu panjang: cari kandidat lain"},
+    {"from": "Penyusun_Roadmap", "to": "Pemetaan_Skill", "kind": "revisi", "label": "Tidak ada yang muat: skill berikutnya"},
     {"from": "Penyusun_Roadmap", "to": "__end__", "kind": "end", "label": "Selesai"},
 ]
 
@@ -121,9 +124,13 @@ class OfficeStore:
         probe_ms = round((time.perf_counter() - started) * 1000, 1)
 
         llm_enabled = bool(config.get("llm_enabled", True))
+        groq = pengaturan_groq()
         if not llm_enabled:
             qwen_status = "bypassed"
             qwen_status_label = "Dilewati"
+        elif groq["aktif"]:
+            qwen_status = "ready"
+            qwen_status_label = "Groq siap, cadangan lokal " + ("siap" if model["ready"] else "belum ada")
         elif model["ready"]:
             qwen_status = "standby"
             qwen_status_label = "Siap (on-demand)"
@@ -164,17 +171,20 @@ class OfficeStore:
             },
             {
                 "id": "gw-qwen-llama",
-                "name": "Qwen2.5-0.5B llama-server",
-                "kind": "Inferensi LLM Lokal",
+                "name": f"Groq {groq['model'].split('/')[-1]}" if groq["aktif"] else "Qwen2.5-0.5B llama-server",
+                "kind": "Inferensi LLM via API, cadangan lokal" if groq["aktif"] else "Inferensi LLM Lokal",
                 "status": qwen_status,
                 "status_label": qwen_status_label,
                 "agents": ["Pencarian_Kursus_RAG"],
                 "latency_ms": probe_ms,
                 "detail": (
-                    f"{model['model']} · {round(model['weights_bytes'] / (1024 * 1024), 1)} MB · "
-                    f"ctx 2048 ({model['runtime']})"
-                    if model["ready"]
-                    else "Jalankan setup.ps1 untuk mengunduh llama-server & Qwen GGUF"
+                    (f"{groq['model']} via api.groq.com · cadangan " if groq["aktif"] else "")
+                    + (
+                        f"{model['model']} · {round(model['weights_bytes'] / (1024 * 1024), 1)} MB · "
+                        f"ctx 2048 ({model['runtime']})"
+                        if model["ready"]
+                        else "Jalankan setup.ps1 untuk mengunduh llama-server & Qwen GGUF"
+                    )
                 ),
                 "bytes": model["weights_bytes"],
                 "llm_enabled": llm_enabled,
@@ -242,7 +252,7 @@ class OfficeStore:
                 self._state["config"]["maks_revisi"] = maks_revisi
             if llm_enabled is not None:
                 if type(llm_enabled) is not bool:
-                    raise ValueError("Status Qwen LLM harus berupa boolean.")
+                    raise ValueError("Status LLM harus berupa boolean.")
                 self._state["config"]["llm_enabled"] = llm_enabled
             config = dict(self._state["config"])
             self._append_log_locked(

@@ -17,13 +17,14 @@ const NODES_2D = [
   { id: "Penyusun_Roadmap", type: "crew", x: 4.8, y: 1.5, w: 2.35, h: 1.45, label: "Roadmap" },
   { id: "gw-catalog-csv", type: "gateway", x: 6.7, y: -4.2, w: 1.75, h: 1.25, label: "CSV 400" },
   { id: "gw-faiss-bge", type: "gateway", x: 8.65, y: -4.2, w: 1.75, h: 1.25, label: "FAISS · BGE" },
-  { id: "gw-qwen-llama", type: "gateway", x: 10.6, y: -4.2, w: 1.95, h: 1.25, label: "QWEN 0.5B" },
+  { id: "gw-qwen-llama", type: "gateway", x: 10.6, y: -4.2, w: 1.95, h: 1.25, label: "LLM" },
 ];
 
 const EDGES_2D = [
   { from: "Pemetaan_Skill", to: "Pencarian_Kursus_RAG", kind: "flow" },
   { from: "Pencarian_Kursus_RAG", to: "Penyusun_Roadmap", kind: "flow" },
   { from: "Penyusun_Roadmap", to: "Pencarian_Kursus_RAG", kind: "revisi" },
+  { from: "Penyusun_Roadmap", to: "Pemetaan_Skill", kind: "revisi" },
   { from: "Pemetaan_Skill", to: "gw-catalog-csv", kind: "gateway" },
   { from: "Pencarian_Kursus_RAG", to: "gw-faiss-bge", kind: "gateway" },
   { from: "Pencarian_Kursus_RAG", to: "gw-qwen-llama", kind: "gateway" },

@@ -4,9 +4,11 @@
 
 ## Dataset
 
-Versi ini memakai satu-satunya dataset [Coursera Dataset oleh Elvin Rustamov](https://www.kaggle.com/datasets/elvinrustam/coursera-dataset), berlisensi CC0. Dari 9.595 baris pada `CourseraDataset-Unclean.csv`, kami memilih kursus individual pada empat bidang dengan judul, skill, capaian belajar, level, dan estimasi total jam. Setelah duplikat URL dihapus, tersisa 838 kursus. Kami mengambil sampel 400 kursus secara proporsional menurut bidang dan level dengan seed `42`. [CSV yang dipakai aplikasi](dataset/coursera_sample_400.csv)
+Versi ini memakai satu-satunya dataset [Coursera Dataset oleh Elvin Rustamov](https://www.kaggle.com/datasets/elvinrustam/coursera-dataset), berlisensi CC0. Dari 9.595 baris pada `CourseraDataset-Unclean.csv`, kami memilih kursus individual pada empat bidang dengan judul, skill, capaian belajar, level, dan estimasi total jam. Setelah duplikat URL dihapus, tersisa 838 kursus. Dari situ diambil 400 kursus secara acak berstrata menurut bidang dan level dengan seed `42` (270 Beginner, 113 Intermediate, 17 Advanced). [CSV yang dipakai aplikasi](dataset/coursera_sample_400.csv)
 
-Kolom skill dan capaian belajar mendukung pencarian kursus. Level Beginner dan Intermediate dipakai untuk rencana awal, sedangkan estimasi total jam menentukan apakah kursus muat dalam waktu yang tersedia. Untuk target karier, judul dan capaian belajar kursus memberi dasar untuk menyarankan satu skill awal. Penilaian kesiapan kerja memerlukan asesmen terpisah.
+Skrip penyaringan 9.595 → 838 dan skrip sampling belum ada di repo, jadi proporsi sampel belum bisa diperiksa ulang. Aplikasi bisa memakai CSV lain berkolom sama lewat variabel `NGEAI_DATASET`, misalnya 838 kursus sebelum sampling.
+
+Kolom skill dan capaian belajar mendukung pencarian kursus. Level Beginner dan Intermediate dipakai untuk rencana awal, sedangkan estimasi total jam menentukan apakah kursus muat dalam waktu yang tersedia. Untuk target karier, judul dan capaian belajar kursus memberi dasar untuk mengusulkan satu skill. Dataset tidak punya data prasyarat atau kebutuhan kerja, jadi usulan itu berasal dari frekuensi di katalog, bukan urutan belajar baku dan bukan panduan karier.
 
 ## Jalankan di Windows x64
 
@@ -19,7 +21,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
 
 Buka [UI Navigator Karier](http://127.0.0.1:8765). Pada **Satu skill** atau **Target karier**, pilih contoh yang ditampilkan atau ketik untuk mencari. Jika tujuan belum tercakup, aplikasi menjelaskan batas katalog dan menawarkan pilihan yang didukung. Jika waktunya kurang, aplikasi menunjukkan durasi minimum kursus yang cocok. Menu **Alur agen** menampilkan graf LangGraph. Tekan `Ctrl+C` di terminal untuk menghentikan server.
 
-Setup menyimpan model dan indeks di `%LOCALAPPDATA%\NgeAI Yuk`. `llama-server` memproses jawaban secara lokal tanpa API key. Di UI, proses model ditutup setelah setiap jawaban selesai.
+Agen Pencarian memakai Groq jika API key tersedia. Buat file `.env` di folder `NgeAI Yuk` berisi satu baris `GROQ_API_KEY=...`; file ini tidak ikut commit. Tanpa key, atau jika Groq gagal karena tidak ada internet, batas pemakaian habis, atau key salah, aplikasi otomatis memakai Qwen lokal dan menuliskan alasannya di hasil.
+
+Setup menyimpan model dan indeks di `%LOCALAPPDATA%\NgeAI Yuk`. Saat Groq tidak dipakai, `llama-server` memproses jawaban secara lokal tanpa API key, dan prosesnya ditutup setelah setiap jawaban selesai.
 
 ## Demo terminal
 
@@ -40,16 +44,33 @@ Demo menjalankan contoh belajar SQL dan rencana awal menuju Data Analyst. [Hasil
 
 ## Cara kerja
 
-| Agen | Input dan hasil |
-| --- | --- |
-| Pemetaan Skill | Mengecek satu skill dalam katalog. Untuk target karier, agen mencari hingga delapan kursus acuan dari judul atau capaian belajar, menyisihkan skill yang sudah dikuasai, lalu memilih satu skill berdasarkan frekuensinya. |
-| Pencarian Kursus RAG | Memastikan skill tercatat dan memakai BGE serta FAISS untuk memilih satu kursus berdasarkan relevansi. Qwen menjawab menggunakan bukti dari kursus yang lolos pemeriksaan waktu. |
-| Penyusun Roadmap | Membagi jam kursus ke minggu yang tersedia. Jika kursus melebihi anggaran, agen mengirim satu permintaan pencarian ulang. Pencarian ulang memilih kursus paling relevan dari kandidat yang muat. |
+Keputusan utamanya: di antara kursus yang punya tag skill S, berlevel Beginner atau Intermediate, dan total jamnya ≤ jam per minggu × jumlah minggu, pilih yang urutan relevansinya tertinggi: capaian belajar menyebut skill, lalu level Beginner, lalu skor kemiripan BGE. Pada mode peran, kandidat dibatasi ke kursus acuan peran itu. Relevansi adalah satu-satunya kriteria pemeringkat; tag, level, dan waktu adalah syarat kelayakan. Jika tidak ada kursus yang memenuhi, aplikasi tidak memberi rekomendasi dan menjelaskan alasannya.
 
-![Graf tiga agen dengan jalur revisi dari penyusun roadmap ke pencarian kursus](graf.png)
+| Agen | Keputusan | Rute keluar |
+| --- | --- | --- |
+| Pemetaan Skill | Skill apa. Mode skill: cocokkan input ke tag katalog. Mode peran: ambil hingga delapan kursus acuan dari judul atau capaian belajar, sisihkan skill yang sudah dikuasai, lalu urutkan skill menurut frekuensi (kursus Beginner berbobot ganda). | `cocok` atau `bukti_lemah` (selisih skor dua teratas ≤ 1, pembanding ditampilkan) → Pencarian. `tidak_didukung` (kurang dari 3 kursus acuan atau skill tidak ada di katalog) → selesai. |
+| Pencarian Kursus RAG | Kursus mana. Kandidat wajib bertag skill, lalu diurutkan: capaian belajar menyebut skill, level Beginner, skor kemiripan BGE + FAISS. LLM (Groq `openai/gpt-oss-20b`, atau Qwen lokal sebagai cadangan) memilih satu dari hingga tiga kandidat teratas yang muat dan sama relevannya (sama-sama menyebut, atau sama-sama tidak menyebut, skill di capaian belajar), lalu menunjuk nomor capaian belajar sebagai bukti. | → Penyusun Roadmap. |
+| Penyusun Roadmap | Muat atau tidak, lalu bagi jam per minggu. | `muat` → selesai. `terlalu_panjang` → Pencarian, kandidat itu dikecualikan. `tidak_ada_yang_muat` → mode peran: Pemetaan Skill untuk skill berikutnya; mode skill: selesai dengan jam minimum. |
+
+Model hanya boleh mengembalikan ID kandidat dan nomor capaian. Groq membatasinya dengan skema JSON ketat, dan aplikasi tetap memeriksa keduanya, lalu membaca judul, jam, level, dan URL langsung dari CSV. Jika capaian belajar kursus terpilih tidak menyebut skill, hasil menyatakannya. Setiap hasil menyimpan `jalur` (urutan keputusan agen) dan `upaya` (kandidat beserta skor) untuk ditelusuri.
+
+![Graf tiga agen dengan rute berdasarkan alasan](graf.svg)
+
+Gambar ini dihasilkan dari graf yang dikompilasi dengan `python graf_svg.py`; `main.py --graf` mengekspor versi Mermaid.
 
 Katalog memuat beberapa bahasa. Buka tautan kursus untuk memeriksa bahasa, prasyarat, dan perkiraan durasi terbaru.
 
-## Model lokal
+## Uji dan analisis katalog
 
-Model embedding adalah BGE Small English v1.5. Model percakapan adalah Qwen2.5-0.5B-Instruct Q4_K_M dengan runtime llama.cpp b12753. [BGE](https://huggingface.co/BAAI/bge-small-en-v1.5) · [Qwen](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) · [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b12753)
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m unittest -v
+.\.venv\Scripts\python.exe -X utf8 eval_katalog.py
+```
+
+Uji menjalankan tiga skenario: rekomendasi SQL, percabangan karena anggaran (termasuk pembanding tanpa revisi), dan input yang tidak didukung katalog. LLM diganti stub agar hasil bisa diulang, dan panggilan Groq diuji dengan respons server tiruan, jadi uji tidak memerlukan jaringan. `main.py --demo` menjalankan model asli.
+
+`eval_katalog.py` menulis ke folder `eval/`: cakupan kandidat per skill dan peran pada anggaran 8, 16, dan 20 jam; kestabilan skill teratas mode peran dengan batas 5, 8, dan 12 kursus acuan; serta lembar penilaian buta yang membandingkan pilihan sistem dengan kursus bertag sama yang paling pendek, untuk dinilai orang di luar kelompok.
+
+## Model
+
+Model embedding adalah BGE Small English v1.5 yang berjalan lokal. Model bahasa utama adalah `openai/gpt-oss-20b` di Groq dengan keluaran terstruktur ketat; ganti lewat baris `GROQ_MODEL=...` di `.env`. Yang dikirim ke Groq hanya pertanyaan pengguna dan paling banyak tiga kandidat kursus (judul, skill, jam, level, capaian belajar). Cadangannya Qwen2.5-0.5B-Instruct Q4_K_M dengan runtime llama.cpp b12753. [BGE](https://huggingface.co/BAAI/bge-small-en-v1.5) · [Model Groq](https://console.groq.com/docs/models) · [Qwen](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) · [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b12753)

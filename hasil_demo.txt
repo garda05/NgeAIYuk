@@ -1,5 +1,5 @@
 Satu skill | SQL | 4 jam/minggu selama 5 minggu
-Draft tujuan: Mempelajari SQL melalui kursus Coursera dengan waktu 4 jam per minggu selama 5 minggu.
+Draft tujuan: Mempelajari SQL melalui satu kursus Coursera dengan waktu 4 jam per minggu selama 5 minggu.
 
 1. Pemetaan skill
    SQL (13 kursus)
@@ -11,9 +11,11 @@ Draft tujuan: Mempelajari SQL melalui kursus Coursera dengan waktu 4 jam per min
    https://www.coursera.org/learn/foundations-data-japanese
 
 2. Pencarian kursus dan revisi
-   Pencarian awal: 1 kursus, 15/20 jam (dalam batas)
+   Pencarian awal (sql): 13 kandidat, 8 muat, 25/20 jam (perlu revisi, urutan BGE)
+   Revisi 1 (sql): 12 kandidat, 8 muat, 15/20 jam (dalam batas, dipilih gpt-oss-20b (Groq) dari 3 kandidat setara)
    Data Wrangling, Analysis and AB Testing with SQL | SQL | Intermediate | 15 jam
    https://www.coursera.org/learn/data-wrangling-analysis-abtesting
+   Bukti relevansi (capaian #3, gpt-oss-20b (Groq)): Solve problems using SQL
 
    Jawaban RAG: Data Wrangling, Analysis and AB Testing with SQL untuk sql, sekitar 15 jam (Intermediate).
    Sumber: https://www.coursera.org/learn/data-wrangling-analysis-abtesting
@@ -23,12 +25,15 @@ Draft tujuan: Mempelajari SQL melalui kursus Coursera dengan waktu 4 jam per min
    Minggu 2: Data Wrangling, Analysis and AB Testing with SQL (4 jam)
    Minggu 3: Data Wrangling, Analysis and AB Testing with SQL (4 jam)
    Minggu 4: Data Wrangling, Analysis and AB Testing with SQL (3 jam)
+   Cadangan: 1 minggu terakhir
+
+Jalur keputusan: Pemetaan_Skill:cocok -> Pencarian_Kursus_RAG:ada -> Penyusun_Roadmap:terlalu_panjang -> Pencarian_Kursus_RAG:ada -> Penyusun_Roadmap:muat
 
 ================================================
 
 Target karier | Data Analyst | 4 jam/minggu selama 4 minggu
-Draft tujuan: Menyusun jalur belajar awal menuju peran Data Analyst dengan waktu 4 jam per minggu selama 4 minggu. Mulai dari data analysis berdasarkan kursus yang relevan.
-Skill diambil dari kursus acuan. Gunakan jalur ini sebagai titik awal untuk menjelajahi peran.
+Draft tujuan: Memilih satu skill awal untuk dijelajahi menuju peran Data Analyst dengan waktu 4 jam per minggu selama 4 minggu. Mulai dari data analysis.
+data analysis muncul di 4 dari 8 kursus acuan (2 di level Beginner). Ini usulan dari katalog, bukan urutan belajar baku.
 
 1. Pemetaan skill
    data analysis (4/8 kursus)
@@ -40,10 +45,11 @@ Skill diambil dari kursus acuan. Gunakan jalur ini sebagai titik awal untuk menj
    https://www.coursera.org/learn/ask-questions-make-decisions
 
 2. Pencarian kursus dan revisi
-   Pencarian awal: 1 kursus, 25/16 jam (perlu revisi)
-   Revisi 1: 1 kursus, 13/16 jam (dalam batas)
+   Pencarian awal (data analysis): 4 kandidat, 1 muat, 25/16 jam (perlu revisi, urutan BGE)
+   Revisi 1 (data analysis): 3 kandidat, 1 muat, 13/16 jam (dalam batas, dipilih gpt-oss-20b (Groq) dari 1 kandidat setara)
    Apache Spark (TM) SQL for Data Analysts | data analysis | Intermediate | 13 jam
    https://www.coursera.org/learn/apache-spark-sql-for-data-analysts
+   Bukti relevansi: capaian belajar tidak menyebut skill secara langsung.
 
    Jawaban RAG: Apache Spark (TM) SQL for Data Analysts untuk data analysis, sekitar 13 jam (Intermediate).
    Sumber: https://www.coursera.org/learn/apache-spark-sql-for-data-analysts
@@ -53,3 +59,5 @@ Skill diambil dari kursus acuan. Gunakan jalur ini sebagai titik awal untuk menj
    Minggu 2: Apache Spark (TM) SQL for Data Analysts (4 jam)
    Minggu 3: Apache Spark (TM) SQL for Data Analysts (4 jam)
    Minggu 4: Apache Spark (TM) SQL for Data Analysts (1 jam)
+
+Jalur keputusan: Pemetaan_Skill:cocok -> Pencarian_Kursus_RAG:ada -> Penyusun_Roadmap:terlalu_panjang -> Pencarian_Kursus_RAG:ada -> Penyusun_Roadmap:muat
