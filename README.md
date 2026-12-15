@@ -6,7 +6,13 @@
 
 Versi ini memakai satu-satunya dataset [Coursera Dataset oleh Elvin Rustamov](https://www.kaggle.com/datasets/elvinrustam/coursera-dataset), berlisensi CC0. Dari 9.595 baris pada `CourseraDataset-Unclean.csv`, kami memilih kursus individual pada empat bidang dengan judul, skill, capaian belajar, level, dan estimasi total jam. Setelah duplikat URL dihapus, tersisa 838 kursus. Dari situ diambil 400 kursus secara acak berstrata menurut bidang dan level dengan seed `42` (270 Beginner, 113 Intermediate, 17 Advanced). [CSV yang dipakai aplikasi](dataset/coursera_sample_400.csv)
 
-Skrip penyaringan 9.595 → 838 dan skrip sampling belum ada di repo, jadi proporsi sampel belum bisa diperiksa ulang. Aplikasi bisa memakai CSV lain berkolom sama lewat variabel `NGEAI_DATASET`, misalnya 838 kursus sebelum sampling.
+Kuota tiap kombinasi bidang dan level sebanding dengan jumlahnya di 838 kursus; sisa pembulatan diberikan ke pecahan terbesar. Penyaringan dan pengundian bisa diulang dari CSV mentah Kaggle (atau file .zip unduhannya), dan hasilnya identik dengan CSV di repo:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 dataset\siapkan_dataset.py CourseraDataset-Unclean.csv
+```
+
+[838 kursus sebelum sampling](dataset/coursera_filtered_838.csv) juga tersedia. Aplikasi bisa memakainya, atau CSV lain berkolom sama, lewat variabel `NGEAI_DATASET`.
 
 Kolom skill dan capaian belajar mendukung pencarian kursus. Level Beginner dan Intermediate dipakai untuk rencana awal, sedangkan estimasi total jam menentukan apakah kursus muat dalam waktu yang tersedia. Untuk target karier, judul dan capaian belajar kursus memberi dasar untuk mengusulkan satu skill. Dataset tidak punya data prasyarat atau kebutuhan kerja, jadi usulan itu berasal dari frekuensi di katalog, bukan urutan belajar baku dan bukan panduan karier.
 
@@ -70,6 +76,8 @@ Katalog memuat beberapa bahasa. Buka tautan kursus untuk memeriksa bahasa, prasy
 Uji menjalankan tiga skenario: rekomendasi SQL, percabangan karena anggaran (termasuk pembanding tanpa revisi), dan input yang tidak didukung katalog. LLM diganti stub agar hasil bisa diulang, dan panggilan Groq diuji dengan respons server tiruan, jadi uji tidak memerlukan jaringan. `main.py --demo` menjalankan model asli.
 
 `eval_katalog.py` menulis ke folder `eval/`: cakupan kandidat per skill dan peran pada anggaran 8, 16, dan 20 jam; kestabilan skill teratas mode peran dengan batas 5, 8, dan 12 kursus acuan; serta lembar penilaian buta yang membandingkan pilihan sistem dengan kursus bertag sama yang paling pendek, untuk dinilai orang di luar kelompok.
+
+`eval/838/` berisi cakupan dan kestabilan yang sama untuk 838 kursus sebelum sampling. Skill teratas Data Analyst, Data Scientist, dan Data Engineer tidak berubah, dan jumlah kandidat per skill kira-kira dua kali lipat. Tableau, Java, dan Machine Learning Engineer tetap tanpa kursus, jadi kekosongan itu berasal dari dataset, bukan dari sampling.
 
 ## Model
 
