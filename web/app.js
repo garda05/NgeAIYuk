@@ -184,7 +184,7 @@ function renderSummary(data) {
   const budget = profil.jam * profil.minggu;
   panel.replaceChildren(
     element("h3", profil.target),
-    element("p", `${profil.preferensi === "skill" ? "Satu skill" : "Target karier"} · ${profil.jam} jam per minggu · ${profil.minggu} minggu`, "result-context"),
+    element("p", `${profil.preferensi === "skill" ? "Pilih skill" : "Bantu pilihkan skill"} · ${profil.jam} jam per minggu · ${profil.minggu} minggu`, "result-context"),
   );
   const course = data.kursus[0];
   const recommendation = element("div", "", "recommendation");
@@ -359,7 +359,7 @@ function renderNoPlan(data) {
   } else {
     title.textContent = career ? "Peran belum tercakup di katalog" : "Skill belum tercakup di katalog";
     copy.textContent = career
-      ? `Belum ada bukti yang cukup di judul atau capaian kursus untuk “${profil.target}”. Pilih contoh peran yang didukung katalog atau mulai dari satu skill.`
+      ? `Belum ada bukti yang cukup di judul atau capaian kursus untuk “${profil.target}”. Pilih contoh peran yang didukung katalog atau pilih skill sendiri.`
       : `Katalog proyek belum mencantumkan “${profil.target}” sebagai skill kursus. Katalog mencakup bidang data, komputer, TI, dan bisnis.`;
     const catalog = career ? roleCatalog : skillCatalog;
     const related = relatedTargets(catalog, searchText(profil.target));
@@ -370,7 +370,7 @@ function renderNoPlan(data) {
     }
   }
   if (career && status !== "waktu_kurang") {
-    noPlanActions.append(action("Mulai dari satu skill", () => {
+    noPlanActions.append(action("Pilih skill sendiri", () => {
       form.elements.preferensi.value = "skill";
       updatePreference();
       editTarget();

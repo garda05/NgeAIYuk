@@ -25,7 +25,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
 .\.venv\Scripts\python.exe -X utf8 app.py
 ```
 
-Buka [UI Navigator Karier](http://127.0.0.1:8765). Pada **Satu skill** atau **Target karier**, pilih contoh yang ditampilkan atau ketik untuk mencari. Jika tujuan belum tercakup, aplikasi menjelaskan batas katalog dan menawarkan pilihan yang didukung. Jika waktunya kurang, aplikasi menunjukkan durasi minimum kursus yang cocok. Menu **Alur agen** menampilkan graf LangGraph. Tekan `Ctrl+C` di terminal untuk menghentikan server.
+Buka [UI Navigator Karier](http://127.0.0.1:8765). Pada **Pilih skill** atau **Bantu pilihkan skill**, pilih contoh yang ditampilkan atau ketik untuk mencari. Jika tujuan belum tercakup, aplikasi menjelaskan batas katalog dan menawarkan pilihan yang didukung. Jika waktunya kurang, aplikasi menunjukkan durasi minimum kursus yang cocok. Menu **Alur agen** menampilkan graf LangGraph. Tekan `Ctrl+C` di terminal untuk menghentikan server.
 
 Agen Pencarian memakai Groq jika API key tersedia. Buat file `.env` di folder `NgeAI Yuk` berisi satu baris `GROQ_API_KEY=...`; file ini tidak ikut commit. Tanpa key, atau jika Groq gagal karena tidak ada internet, batas pemakaian habis, atau key salah, aplikasi otomatis memakai Qwen lokal dan menuliskan alasannya di hasil.
 

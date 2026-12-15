@@ -107,6 +107,8 @@ class Uji2Percabangan(unittest.TestCase):
     def test_mode_peran_pindah_skill_saat_tidak_ada_yang_muat(self):
         hasil, events = jalankan("karier", "Data Analyst", 1, 3)
         self.assertIn("Pemetaan_Skill:ganti_skill", hasil["jalur"])
+        self.assertTrue(hasil["draft_tujuan"].endswith(f"Mulai dari {hasil['skill_gap'][0]['label']}."),
+                        "draft tujuan harus menyebut skill pengganti")
         self.assertTrue(any(e["type"] == "edge_revisi" and e["to"] == "Pemetaan_Skill" for e in events))
         self.assertLessEqual(node_dijalankan(events).count("Pemetaan_Skill"), 2, "alur harus berhenti")
 

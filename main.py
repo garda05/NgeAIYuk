@@ -25,7 +25,7 @@ def profil(contoh):
 
 def tampilkan(hasil):
     user = hasil["profil"]
-    mode = "Satu skill" if user["preferensi"] == "skill" else "Target karier"
+    mode = "Pilih skill" if user["preferensi"] == "skill" else "Bantu pilihkan skill"
     print(f"{mode} | {user['target']} | {user['jam']} jam/minggu selama {user['minggu']} minggu")
     print(f"Draft tujuan: {hasil['draft_tujuan']}")
     if hasil["catatan_tujuan"]:

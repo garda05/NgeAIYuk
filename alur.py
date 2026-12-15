@@ -102,8 +102,11 @@ def bangun_alur(cache: Path, jawab_dari_katalog, maks_revisi: int = MAKS_REVISI,
         sebelumnya = state["skill_gap"][0]["label"]
         catatan = (f"Tidak ada kursus {sebelumnya} yang muat dalam waktumu, jadi alur pindah ke skill berikutnya "
                    f"dari kursus acuan: {gap['label']} (muncul di {gap['jumlah_kursus']} dari {gap['total_kursus']}).")
+        # Draft tujuan ikut menyebut skill baru agar tidak bertentangan dengan rekomendasi.
+        draft = state["draft_tujuan"].replace(f"Mulai dari {sebelumnya}.", f"Mulai dari {gap['label']}.")
         selesai_node("Pemetaan_Skill", started, f"Ganti skill: {gap['label']}")
         return {"skill_gap": [gap], "skill_ke": ke, "ganti_skill": state["ganti_skill"] + 1, "catatan_tujuan": catatan,
+                "draft_tujuan": draft,
                 "revisi": 0, "ditolak": [], "kursus": [], "alasan": "cocok",
                 "jalur": [*state["jalur"], "Pemetaan_Skill:ganti_skill"]}
 
@@ -166,7 +169,7 @@ def bangun_alur(cache: Path, jawab_dari_katalog, maks_revisi: int = MAKS_REVISI,
                     alasan = "bukti_lemah"
                     awal["skill_pembanding"] = kedua
                     catatan += (f" Bukti lemah: {kedua['label']} hampir sama kuat ({kedua['jumlah_kursus']} kursus). "
-                                f"Kalau lebih tertarik ke {kedua['label']}, pilih mode Satu skill.")
+                                f"Kalau lebih tertarik ke {kedua['label']}, pilih mode Pilih skill.")
         selesai_node("Pemetaan_Skill", started, f"{gaps[0]['label']} ({alasan})" if gaps else f"Tanpa skill ({alasan})")
         hasil = {**awal, "skill_gap": gaps, "draft_tujuan": draft, "catatan_tujuan": catatan, "bukti_tujuan": bukti,
                  "alasan": alasan, "jalur": [f"Pemetaan_Skill:{alasan}"]}

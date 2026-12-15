@@ -1,4 +1,4 @@
-Satu skill | SQL | 4 jam/minggu selama 5 minggu
+Pilih skill | SQL | 4 jam/minggu selama 5 minggu
 Draft tujuan: Mempelajari SQL melalui satu kursus Coursera dengan waktu 4 jam per minggu selama 5 minggu.
 
 1. Pemetaan skill
@@ -31,7 +31,7 @@ Jalur keputusan: Pemetaan_Skill:cocok -> Pencarian_Kursus_RAG:ada -> Penyusun_Ro
 
 ================================================
 
-Target karier | Data Analyst | 4 jam/minggu selama 4 minggu
+Bantu pilihkan skill | Data Analyst | 4 jam/minggu selama 4 minggu
 Draft tujuan: Memilih satu skill awal untuk dijelajahi menuju peran Data Analyst dengan waktu 4 jam per minggu selama 4 minggu. Mulai dari data analysis.
 data analysis muncul di 4 dari 8 kursus acuan (2 di level Beginner). Ini usulan dari katalog, bukan urutan belajar baku.
 

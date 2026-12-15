@@ -392,7 +392,7 @@ function updateHudAndSidebar() {
   hudTokenText.textContent = latestToken ? `${latestToken.total_tokens} / ${latestToken.ctx_size} tok` : "0 / 2048 tok";
 
   if (latestTask && !state.running) {
-    const mode = latestTask.profil.preferensi === "skill" ? "Satu skill" : "Target karier";
+    const mode = latestTask.profil.preferensi === "skill" ? "Pilih skill" : "Bantu pilihkan skill";
     hudTitle.textContent = `${latestTask.profil.target} · ${mode}`;
     hudSub.textContent = latestTask.result?.kursus?.[0]
       ? `Kursus: ${latestTask.result.kursus[0].judul} (${latestTask.result.total_jam} jam)`
@@ -749,7 +749,7 @@ function renderTasksPanel() {
     const head = el("div", "", "row-head");
     const left = el("div");
     left.append(
-      el("div", `${task.profil.target} (${task.profil.preferensi === "skill" ? "Satu skill" : "Target karier"})`, "row-title"),
+      el("div", `${task.profil.target} (${task.profil.preferensi === "skill" ? "Pilih skill" : "Bantu pilihkan skill"})`, "row-title"),
       el("div", `${task.profil.jam} jam/minggu · ${task.profil.minggu} minggu`, "row-sub"),
     );
     const [badgeText, tone] = taskStatusBadge(task.status);
