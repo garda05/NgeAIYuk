@@ -22,6 +22,17 @@ def sekarang_iso() -> str:
 
 CREW_METADATA = [
     {
+        "id": "Koordinator",
+        "name": "Koordinator",
+        "role": "Supervisor LangGraph: kirim tugas & pegang anggaran",
+        "station": "Konsol Tengah",
+        "gateways": [],
+        "description": (
+            "Menerima profil, mengirim tugas ke satu agen, lalu membaca laporannya untuk memutuskan langkah "
+            "berikutnya. Memegang batas revisi durasi, pemeriksaan ulang mutu, pindah skill, dan jumlah langkah."
+        ),
+    },
+    {
         "id": "Pemetaan_Skill",
         "name": "Pemetaan Skill",
         "role": "Analisis skill gap & bukti katalog",
@@ -36,7 +47,7 @@ CREW_METADATA = [
         "id": "Pencarian_Kursus_RAG",
         "name": "Pencarian Kursus RAG",
         "role": "Retrieval FAISS + BGE & LLM (Groq, cadangan Qwen lokal)",
-        "station": "Meja Tengah-Utara",
+        "station": "Meja Timur-Utara",
         "gateways": ["gw-faiss-bge", "gw-qwen-llama"],
         "description": (
             "Mengurutkan kandidat kursus Beginner/Intermediate dengan BGE Small English v1.5 dan FAISS, "
@@ -44,26 +55,42 @@ CREW_METADATA = [
         ),
     },
     {
+        "id": "Validasi_Kursus",
+        "name": "Validasi Kursus",
+        "role": "Pemeriksaan mutu: data, skill, level, bukti, bahasa",
+        "station": "Meja Timur-Selatan",
+        "gateways": ["gw-catalog-csv"],
+        "description": (
+            "Mencocokkan usulan dengan baris CSV, memeriksa tag skill, level, bukti capaian belajar, dan bahasa. "
+            "Kursus berbahasa selain Inggris dilaporkan agar Koordinator meminta pengganti bila ada yang muat."
+        ),
+    },
+    {
         "id": "Penyusun_Roadmap",
         "name": "Penyusun Roadmap",
-        "role": "Pembagian jadwal & gerbang revisi",
-        "station": "Meja Timur-Utara",
+        "role": "Cek waktu belajar & jadwal mingguan",
+        "station": "Meja Barat-Selatan",
         "gateways": [],
         "description": (
-            "Membagi total jam kursus ke jadwal mingguan. Bila durasi melebihi anggaran belajar, "
-            "agen mengirim sinyal revisi kembali ke Pencarian Kursus RAG."
+            "Membandingkan total jam kursus dengan waktu belajar, lalu membagi jam ke jadwal mingguan. "
+            "Bila tidak muat, agen melapor ke Koordinator yang memutuskan cari ulang, pindah skill, atau berhenti."
         ),
     },
 ]
 
 CREW_EDGES = [
-    {"from": "__start__", "to": "Pemetaan_Skill", "kind": "flow", "label": "Mulai alur"},
-    {"from": "Pemetaan_Skill", "to": "Pencarian_Kursus_RAG", "kind": "flow", "label": "Skill cocok atau bukti lemah"},
-    {"from": "Pemetaan_Skill", "to": "__end__", "kind": "end", "label": "Tidak didukung katalog"},
-    {"from": "Pencarian_Kursus_RAG", "to": "Penyusun_Roadmap", "kind": "flow", "label": "Kandidat kursus & RAG"},
-    {"from": "Penyusun_Roadmap", "to": "Pencarian_Kursus_RAG", "kind": "revisi", "label": "Terlalu panjang: cari kandidat lain"},
-    {"from": "Penyusun_Roadmap", "to": "Pemetaan_Skill", "kind": "revisi", "label": "Tidak ada yang muat: skill berikutnya"},
-    {"from": "Penyusun_Roadmap", "to": "__end__", "kind": "end", "label": "Selesai"},
+    {"from": "__start__", "to": "Koordinator", "kind": "flow", "label": "Profil masuk"},
+    {"from": "Koordinator", "to": "Pemetaan_Skill", "kind": "dispatch", "label": "petakan skill / ganti skill"},
+    {"from": "Koordinator", "to": "Pencarian_Kursus_RAG", "kind": "dispatch",
+     "label": "cari kursus / cari lebih singkat / cari pengganti bahasa"},
+    {"from": "Koordinator", "to": "Validasi_Kursus", "kind": "dispatch", "label": "periksa mutu"},
+    {"from": "Koordinator", "to": "Penyusun_Roadmap", "kind": "dispatch", "label": "susun jadwal / nilai waktu"},
+    {"from": "Koordinator", "to": "__end__", "kind": "end", "label": "tutup alur"},
+    {"from": "Pemetaan_Skill", "to": "Koordinator", "kind": "report", "label": "cocok / bukti lemah / tidak didukung"},
+    {"from": "Pencarian_Kursus_RAG", "to": "Koordinator", "kind": "report", "label": "ada / kosong"},
+    {"from": "Validasi_Kursus", "to": "Koordinator", "kind": "report", "label": "lolos / bahasa lain / tidak valid"},
+    {"from": "Penyusun_Roadmap", "to": "Koordinator", "kind": "report",
+     "label": "muat / terlalu panjang / tidak ada yang muat"},
 ]
 
 
@@ -145,7 +172,7 @@ class OfficeStore:
                 "kind": "Dataset Lokal",
                 "status": "ready" if catalog["dataset_exists"] else "missing",
                 "status_label": "Aktif" if catalog["dataset_exists"] else "Dataset hilang",
-                "agents": ["Pemetaan_Skill"],
+                "agents": ["Pemetaan_Skill", "Validasi_Kursus"],
                 "latency_ms": probe_ms,
                 "detail": (
                     f"{catalog['total_courses']} kursus, {catalog['total_skills']} skill, "

@@ -290,7 +290,7 @@ class HalamanNavigator(BaseHTTPRequestHandler):
         self.server.office.mark_task_running(task["id"])
 
         def on_event(event):
-            if event["type"] in ("node_start", "node_end", "edge_revisi", "gateway_call"):
+            if event["type"] in ("node_start", "node_end", "dispatch", "gateway_call"):
                 trace.append(event)
             if event["type"] == "gateway_call":
                 gateway_events.append(event)

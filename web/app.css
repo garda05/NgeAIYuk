@@ -181,6 +181,13 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .rag-answer ol { padding-left: 1.25rem; }
 .rag-answer a, .recommendation a { display: inline-block; margin-top: .2rem; font-weight: 700; padding: .35rem 0; }
 .week-list h4, .attempt-list h4 { display: flex; gap: .75rem; justify-content: space-between; align-items: baseline; }
+.check-list, .decision-list { margin-top: .5rem; padding: 0; list-style: none; }
+.check-list li, .decision-list li { display: grid; gap: .15rem; padding: .5rem 0 .5rem .75rem; border-left: 3px solid var(--line); margin-bottom: .35rem; font-size: .88rem; }
+.check-list li.is-pass { border-left-color: var(--green); }
+.check-list li.is-warn { border-left-color: #d48f2a; }
+.decision-list { counter-reset: keputusan; }
+.decision-list li { counter-increment: keputusan; border-left-color: var(--forest); }
+.decision-list li strong::before { content: counter(keputusan) ". "; color: var(--green); }
 .week-list h4 span, .attempt-list h4 span { color: var(--green); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .week-list p { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem 1rem; margin-top: .35rem; font-size: .88rem; }
 
@@ -191,11 +198,11 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .expand::before, .expand::after { content: ""; position: absolute; top: 8px; left: 2px; width: 13px; height: 2px; background: currentColor; }
 .expand::after { rotate: 90deg; }
 .workflow[open] .expand::after { rotate: 0deg; }
-.workflow-body { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); gap: 1.4rem; align-items: center; border-top: 1px solid var(--line); padding: 1rem; }
-.workflow img { margin-inline: auto; display: block; width: min(100%, 180px); height: auto; }
+.workflow-body { display: grid; grid-template-columns: 1fr; gap: 1.2rem; border-top: 1px solid var(--line); padding: 1rem; }
+.workflow img { margin-inline: auto; display: block; width: min(100%, 760px); height: auto; }
 .workflow-graph { display: grid; justify-items: center; gap: .6rem; }
 .workflow-graph a { font-size: .85rem; font-weight: 700; color: var(--forest); }
-.workflow ol { display: grid; gap: .75rem; padding-left: 1.25rem; }
+.workflow ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .75rem 1.6rem; padding-left: 1.25rem; }
 .workflow p { color: var(--muted); }
 .site-footer { display: flex; justify-content: space-between; gap: .7rem 1.5rem; flex-wrap: wrap; padding: 1rem 0 1.4rem; color: var(--muted); font-size: .83rem; }
 .site-footer div { display: flex; gap: .4rem 1rem; flex-wrap: wrap; }
@@ -219,7 +226,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   .workspace { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .empty-state { padding-inline: .6rem; min-height: 18.5rem; gap: 1.4rem; }
   .workflow-body { grid-template-columns: 1fr; }
-  .workflow img { width: min(100%, 150px); }
+  .workflow img { width: 100%; }
   .site-footer { padding-bottom: 1rem; }
 }
 

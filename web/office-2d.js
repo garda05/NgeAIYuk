@@ -9,26 +9,56 @@ const STATUS_HEX = {
   bypassed: "#6d7f76",
   missing: "#d6544d",
   error: "#d6544d",
+  assigned: "#5b8fd6",
+  waiting: "#7fb7a0",
 };
 
+// Same world coordinates as the 3D office: four desks around the Koordinator console.
 const NODES_2D = [
-  { id: "Pemetaan_Skill", type: "crew", x: 1.6, y: -2.0, w: 2.35, h: 1.45, label: "Pemetaan Skill" },
-  { id: "Pencarian_Kursus_RAG", type: "crew", x: 4.8, y: -2.0, w: 2.35, h: 1.45, label: "Pencarian RAG" },
-  { id: "Penyusun_Roadmap", type: "crew", x: 4.8, y: 1.5, w: 2.35, h: 1.45, label: "Roadmap" },
+  { id: "Koordinator", type: "hub", x: 3.1, y: 0.0, w: 1.9, h: 1.1, label: "Koordinator" },
+  { id: "Pemetaan_Skill", type: "crew", x: 1.5, y: -2.3, w: 2.35, h: 1.45, label: "Pemetaan Skill" },
+  { id: "Pencarian_Kursus_RAG", type: "crew", x: 4.7, y: -2.3, w: 2.35, h: 1.45, label: "Pencarian RAG" },
+  { id: "Validasi_Kursus", type: "crew", x: 4.7, y: 2.3, w: 2.35, h: 1.45, label: "Validasi Kursus" },
+  { id: "Penyusun_Roadmap", type: "crew", x: 1.5, y: 2.3, w: 2.35, h: 1.45, label: "Roadmap" },
   { id: "gw-catalog-csv", type: "gateway", x: 6.7, y: -4.2, w: 1.75, h: 1.25, label: "CSV 400" },
   { id: "gw-faiss-bge", type: "gateway", x: 8.65, y: -4.2, w: 1.75, h: 1.25, label: "FAISS · BGE" },
   { id: "gw-qwen-llama", type: "gateway", x: 10.6, y: -4.2, w: 1.95, h: 1.25, label: "LLM" },
 ];
-
+const WORKERS = ["Pemetaan_Skill", "Pencarian_Kursus_RAG", "Validasi_Kursus", "Penyusun_Roadmap"];
 const EDGES_2D = [
-  { from: "Pemetaan_Skill", to: "Pencarian_Kursus_RAG", kind: "flow" },
-  { from: "Pencarian_Kursus_RAG", to: "Penyusun_Roadmap", kind: "flow" },
-  { from: "Penyusun_Roadmap", to: "Pencarian_Kursus_RAG", kind: "revisi" },
-  { from: "Penyusun_Roadmap", to: "Pemetaan_Skill", kind: "revisi" },
+  ...WORKERS.map((id) => ({ from: "Koordinator", to: id, kind: "dispatch" })),
+  ...WORKERS.map((id) => ({ from: id, to: "Koordinator", kind: "report" })),
   { from: "Pemetaan_Skill", to: "gw-catalog-csv", kind: "gateway" },
   { from: "Pencarian_Kursus_RAG", to: "gw-faiss-bge", kind: "gateway" },
   { from: "Pencarian_Kursus_RAG", to: "gw-qwen-llama", kind: "gateway" },
+  { from: "Validasi_Kursus", to: "gw-catalog-csv", kind: "gateway" },
 ];
+const AGENT_SHORT = {
+  Koordinator: "Koordinator",
+  Pemetaan_Skill: "Pemetaan",
+  Pencarian_Kursus_RAG: "Pencarian",
+  Validasi_Kursus: "Validasi",
+  Penyusun_Roadmap: "Roadmap",
+  selesai: "Selesai",
+};
+const PERINTAH_ULANG = new Set(["cari_lebih_singkat", "cari_pengganti_bahasa", "cari_pengganti", "ganti_skill"]);
+const COORD_HOME = { x: 3.1, z: 0.85 };
+
+function laporanSingkat(laporan) {
+  if (!laporan || laporan === "profil baru") return "Profil baru";
+  const [agent, reason = ""] = laporan.split(":");
+  return `${AGENT_SHORT[agent] || agent}: ${reason.replaceAll("_", " ")}`;
+}
+
+// Offset a spoke sideways so the dispatch and report lines run side by side.
+function spokeEnds(from, to, side) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = (-dy / len) * 0.17 * side;
+  const ny = (dx / len) * 0.17 * side;
+  return { ax: from.x + nx, ay: from.y + ny, bx: to.x + nx, by: to.y + ny };
+}
 
 export class Office2D {
   constructor(container, { onSelect, onHover, onWalk } = {}) {
@@ -44,6 +74,12 @@ export class Office2D {
 
     this.agentStates = {};
     this.gatewayStates = {};
+    this.decisions = [];
+    this.budget = null;
+    this.coordPos = { ...COORD_HOME };
+    this.coordTarget = { ...COORD_HOME };
+    this.coordCard = null;
+    this.coordReturnAt = null;
     this.llmBypassed = false;
     this.revisionActive = false;
     this.packets = [];
@@ -121,7 +157,11 @@ export class Office2D {
     return { ...this.ceoPos };
   }
 
-  updateState({ agentStates, gatewayStates, revisionActive, llmBypassed } = {}) {
+  updateState({ agentStates, gatewayStates, revisionActive, llmBypassed, decisions, budget } = {}) {
+    if (Array.isArray(decisions)) {
+      this.decisions = decisions;
+      this.budget = budget || null;
+    }
     if (agentStates) this.agentStates = agentStates;
     if (gatewayStates) this.gatewayStates = gatewayStates;
     if (typeof revisionActive === "boolean") this.revisionActive = revisionActive;
@@ -141,10 +181,29 @@ export class Office2D {
     this.packets.push({ fromId, toId, variant, progress: 0 });
   }
 
+  dispatch(toId, label, kind = "maju") {
+    const loop = kind === "ulang";
+    const node = NODES_2D.find((n) => n.id === toId);
+    if (!node || toId === "selesai") {
+      this.coordTarget = { ...COORD_HOME };
+      this.coordCard = { text: "Selesai · hasil dikirim", loop: false, hideAt: performance.now() + 2400 };
+      this.coordReturnAt = null;
+      return;
+    }
+    // Stand at the edge of the desk that faces the console.
+    const dx = COORD_HOME.x - node.x;
+    const dy = COORD_HOME.z - node.y;
+    const len = Math.hypot(dx, dy) || 1;
+    this.coordTarget = { x: node.x + (dx / len) * 1.25, z: node.y + (dy / len) * 1.25 };
+    this.coordCard = { text: label, loop, hideAt: null };
+    this.coordReturnAt = null;
+    this.spawnPacket("Koordinator", toId, loop ? "revisi" : "flow");
+  }
+
   focusPreset(preset) {
     if (preset === "crews") {
-      this.pan = { x: -3.2, y: 0.4 };
-      this.zoom = 1.25;
+      this.pan = { x: -5.6, y: -0.6 };
+      this.zoom = 1.3;
     } else if (preset === "gateways") {
       this.pan = { x: -8.2, y: 3.4 };
       this.zoom = 1.45;
@@ -256,19 +315,19 @@ export class Office2D {
     const b = this._worldToScreen(to.x, to.y);
 
     ctx.save();
-    if (edge.kind === "revisi") {
-      ctx.strokeStyle = this.revisionActive ? "#d48f2a" : "#b87a24";
-      ctx.lineWidth = this.revisionActive ? 3 : 2;
-      ctx.setLineDash([7, 5]);
-      const ctrl = this._worldToScreen(7.0, -0.35);
+    if (edge.kind === "dispatch" || edge.kind === "report") {
+      const hub = edge.kind === "dispatch" ? from : to;
+      const desk = edge.kind === "dispatch" ? to : from;
+      const e = spokeEnds(hub, desk, edge.kind === "dispatch" ? 1 : -1);
+      const p1 = this._worldToScreen(e.ax, e.ay);
+      const p2 = this._worldToScreen(e.bx, e.by);
+      ctx.strokeStyle = edge.kind === "dispatch" ? (this.revisionActive ? "#d48f2a" : "#1d7a4a") : "#4f9fc4";
+      ctx.lineWidth = 2.2;
+      if (edge.kind === "report") ctx.setLineDash([6, 4]);
       ctx.beginPath();
-      ctx.moveTo(a.x + from.w * 0.48 * a.scale, a.y);
-      ctx.quadraticCurveTo(ctrl.x, ctrl.y, b.x + to.w * 0.48 * b.scale, b.y);
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
       ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = "#7a4e0c";
-      ctx.font = "700 11.5px 'DM Sans', sans-serif";
-      ctx.fillText("Revisi jika > batas", ctrl.x - 42, ctrl.y);
     } else {
       const bypassed = edge.to === "gw-qwen-llama" && this.llmBypassed;
       ctx.strokeStyle = bypassed ? "#7b8781" : edge.kind === "gateway" ? "#2e6d4d" : "#1d7a4a";
@@ -326,22 +385,7 @@ export class Office2D {
     ctx.arc(mt.x, mt.y, 1.3 * mt.scale, 0, Math.PI * 2);
     ctx.fill();
 
-    // Koordinator marker
-    const coordScreen = this._worldToScreen(-5.4, 2.3);
-    ctx.fillStyle = "#2a7d6d";
-    ctx.strokeStyle = "#eef3ed";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(coordScreen.x, coordScreen.y, 8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#14221c";
-    ctx.fillRect(coordScreen.x - 36, coordScreen.y + 12, 72, 15);
-    ctx.fillStyle = "#eef3ed";
-    ctx.font = "600 10px 'DM Sans', sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("Koordinator", coordScreen.x, coordScreen.y + 23);
-    ctx.textAlign = "left";
+    this._drawDecisionPanel();
 
     // Edges
     for (const edge of EDGES_2D) this._drawEdge(edge);
@@ -357,11 +401,20 @@ export class Office2D {
       const from = NODES_2D.find((n) => n.id === pkt.fromId);
       const to = NODES_2D.find((n) => n.id === pkt.toId);
       if (!from || !to) continue;
-      const a = this._worldToScreen(from.x, from.y);
-      const b = this._worldToScreen(to.x, to.y);
+      let a = this._worldToScreen(from.x, from.y);
+      let b = this._worldToScreen(to.x, to.y);
+      if (from.type === "hub" || to.type === "hub") {
+        const hub = from.type === "hub" ? from : to;
+        const desk = from.type === "hub" ? to : from;
+        const e = spokeEnds(hub, desk, from.type === "hub" ? 1 : -1);
+        const hubEnd = this._worldToScreen(e.ax, e.ay);
+        const deskEnd = this._worldToScreen(e.bx, e.by);
+        a = from.type === "hub" ? hubEnd : deskEnd;
+        b = from.type === "hub" ? deskEnd : hubEnd;
+      }
       const px = a.x + (b.x - a.x) * pkt.progress;
       const py = a.y + (b.y - a.y) * pkt.progress;
-      ctx.fillStyle = pkt.variant === "revisi" ? "#d48f2a" : "#2fa866";
+      ctx.fillStyle = { revisi: "#d48f2a", report: "#6cc4ec", gateway: "#9fe0b8" }[pkt.variant] || "#2fa866";
       ctx.beginPath();
       ctx.arc(px, py, 5, 0, Math.PI * 2);
       ctx.fill();
@@ -374,12 +427,13 @@ export class Office2D {
       const rh = node.h * c.scale;
       const x = c.x - rw / 2;
       const y = c.y - rh / 2;
-      const state = node.type === "crew" ? this.agentStates[node.id] : this.gatewayStates[node.id];
-      const status = state?.status || (node.type === "crew" ? "idle" : "standby");
+      const isAgent = node.type === "crew" || node.type === "hub";
+      const state = isAgent ? this.agentStates[node.id] : this.gatewayStates[node.id];
+      const status = state?.status || (isAgent ? "idle" : "standby");
       const color = STATUS_HEX[status] || STATUS_HEX.idle;
       const isSelected = this.selectedId === node.id;
 
-      ctx.fillStyle = "#14201b";
+      ctx.fillStyle = node.type === "hub" ? "#153e30" : "#14201b";
       ctx.strokeStyle = isSelected ? "#f2c94c" : color;
       ctx.lineWidth = isSelected ? 2.8 : 2;
       ctx.beginPath();
@@ -396,13 +450,15 @@ export class Office2D {
       ctx.font = "700 12px 'DM Sans', sans-serif";
       ctx.fillText(node.label, x + 21, y + 20, rw - 28);
 
-      const sub = node.type === "crew"
-        ? (state?.detail || "Siaga")
+      const sub = isAgent
+        ? (state?.detail || (node.type === "hub" ? "Siaga di konsol" : "Siaga"))
         : (state?.status_label || "Siap");
       ctx.fillStyle = "#a5b8ae";
       ctx.font = "500 11px 'DM Sans', sans-serif";
       ctx.fillText(sub, x + 10, y + rh - 12, rw - 20);
     }
+
+    this._drawCoordinator();
 
     // Draw Kamu · CEO marker
     const ceoScreen = this._worldToScreen(this.ceoPos.x, this.ceoPos.z);
@@ -420,6 +476,89 @@ export class Office2D {
     ctx.textAlign = "center";
     ctx.fillText("Kamu · CEO", ceoScreen.x, ceoScreen.y - 19);
     ctx.textAlign = "left";
+  }
+
+  _drawCoordinator() {
+    const ctx = this.ctx;
+    const now = performance.now();
+    if (!this.paused) {
+      const dx = this.coordTarget.x - this.coordPos.x;
+      const dz = this.coordTarget.z - this.coordPos.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist > 0.06) {
+        const step = Math.min(dist, 0.12);
+        this.coordPos.x += (dx / dist) * step;
+        this.coordPos.z += (dz / dist) * step;
+      } else if (this.coordCard && this.coordCard.hideAt === null && this.coordReturnAt === null
+        && Math.hypot(this.coordPos.x - COORD_HOME.x, this.coordPos.z - COORD_HOME.z) > 0.1) {
+        this.coordReturnAt = now + 450;
+        this.coordCard.hideAt = now + 450;
+      }
+      if (this.coordReturnAt !== null && now >= this.coordReturnAt) {
+        this.coordReturnAt = null;
+        this.coordTarget = { ...COORD_HOME };
+      }
+      if (this.coordCard?.hideAt && now >= this.coordCard.hideAt) this.coordCard = null;
+    }
+    const c = this._worldToScreen(this.coordPos.x, this.coordPos.z);
+    ctx.fillStyle = "#2a7d6d";
+    ctx.strokeStyle = "#eef3ed";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    if (this.coordCard) {
+      ctx.font = "600 10.5px 'DM Sans', sans-serif";
+      const text = this.coordCard.text.slice(0, 34);
+      const tw = ctx.measureText(text).width + 14;
+      ctx.fillStyle = this.coordCard.loop ? "#2e210e" : "#101c17";
+      ctx.strokeStyle = this.coordCard.loop ? "#e0a448" : "#5b8fd6";
+      ctx.beginPath();
+      ctx.roundRect(c.x - tw / 2, c.y - 30, tw, 17, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#eef3ed";
+      ctx.textAlign = "center";
+      ctx.fillText(text, c.x, c.y - 18);
+      ctx.textAlign = "left";
+    }
+  }
+
+  _drawDecisionPanel() {
+    const ctx = this.ctx;
+    const a = this._worldToScreen(7.25, -2.35);
+    const b = this._worldToScreen(11.95, 5.7);
+    ctx.fillStyle = "#f7faf8";
+    ctx.strokeStyle = "#153e30";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(a.x, a.y, b.x - a.x, b.y - a.y, 10);
+    ctx.fill();
+    ctx.stroke();
+    const width = b.x - a.x - 20;
+    ctx.fillStyle = "#153e30";
+    ctx.font = "700 12px 'DM Sans', sans-serif";
+    ctx.fillText("Papan Keputusan Koordinator", a.x + 10, a.y + 20, width);
+    let y = a.y + 38;
+    if (this.budget) {
+      const bt = this.budget;
+      ctx.fillStyle = "#486155";
+      ctx.font = "600 10.5px 'DM Sans', sans-serif";
+      ctx.fillText(`Langkah ${bt.langkah[0]}/${bt.langkah[1]} · Revisi ${bt.revisi[0]}/${bt.revisi[1]} · Mutu ${bt.mutu[0]}/${bt.mutu[1]} · Skill ${bt.skill[0]}/${bt.skill[1]}`, a.x + 10, y, width);
+      y += 18;
+    }
+    const lineH = Math.max(14, Math.min(19, (b.y - y - 8) / 9));
+    ctx.font = "500 10.5px 'DM Sans', sans-serif";
+    if (!this.decisions.length) {
+      ctx.fillStyle = "#486155";
+      ctx.fillText("Belum ada keputusan.", a.x + 10, y + 4, width);
+    }
+    for (const d of this.decisions.slice(-9)) {
+      ctx.fillStyle = PERINTAH_ULANG.has(d.perintah) ? "#9a5f12" : "#1c2b24";
+      ctx.fillText(`${d.nomor}. ${laporanSingkat(d.laporan)} → ${AGENT_SHORT[d.ke] || d.ke}`, a.x + 10, y + 4, width);
+      y += lineH;
+    }
   }
 
   _loop() {

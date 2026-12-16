@@ -1,4 +1,4 @@
-"""Tiga skenario uji NgeAIYuk: rekomendasi, percabangan, dan input yang tidak didukung katalog.
+"""Skenario uji NgeAIYuk: rekomendasi, percabangan, input yang tidak didukung katalog, Koordinator, dan Validasi.
 
 LLM diganti stub agar uji cepat dan bisa diulang; model asli (Groq atau Qwen lokal) diuji lewat `main.py --demo`.
 Jalankan dari folder proyek:  .\\.venv\\Scripts\\python.exe -X utf8 -m unittest -v
@@ -11,8 +11,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from alur import bangun_alur  # noqa: E402
-from katalog import KatalogKursus, baris_katalog, canonical_skill  # noqa: E402
+import alur  # noqa: E402
+from alur import PEKERJA, bangun_alur  # noqa: E402
+from katalog import KatalogKursus, bahasa_kursus, baris_katalog, canonical_skill  # noqa: E402
 
 CACHE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".cache")) / "NgeAI Yuk"
 KATALOG = KatalogKursus(CACHE)
@@ -27,16 +28,17 @@ def stub_qwen(kursus, pertanyaan):
             "url": pertama["url"], "capaian": pertama["capaian"]}
 
 
-def jalankan(preferensi, target, jam, minggu, skill=(), jawab=stub_qwen):
+def jalankan(preferensi, target, jam, minggu, skill=(), jawab=stub_qwen, maks_revisi=alur.MAKS_REVISI):
     events = []
-    graph = bangun_alur(CACHE, jawab, on_event=events.append, katalog=KATALOG)
+    graph = bangun_alur(CACHE, jawab, maks_revisi=maks_revisi, on_event=events.append, katalog=KATALOG)
     profil = {"jurusan": "Sistem Informasi", "preferensi": preferensi, "target": target, "skill": list(skill),
               "jam": jam, "minggu": minggu, "pertanyaan": "Kursus mana yang cocok untuk mulai?"}
     return graph.invoke({"profil": profil}), events
 
 
 def node_dijalankan(events):
-    return [e["agent"] for e in events if e["type"] == "node_start"]
+    """Urutan agen pekerja yang dijalankan (Koordinator diuji terpisah)."""
+    return [e["agent"] for e in events if e["type"] == "node_start" and e["agent"] != "Koordinator"]
 
 
 class Uji1Rekomendasi(unittest.TestCase):
@@ -59,8 +61,9 @@ class Uji1Rekomendasi(unittest.TestCase):
         self.assertLessEqual(len(jadwal), 5)
         self.assertTrue(hasil["bukti_relevansi"]["terverifikasi"], "capaian belajar harus menyebut SQL")
         akhir = hasil["upaya"][-1]
-        muat = [c for c in akhir["kandidat"] if c["jam"] <= 20]
-        self.assertEqual(kursus["judul"], muat[0]["judul"], "pilihan harus urutan teratas di antara yang muat")
+        muat = [c for c in akhir["kandidat"] if c["jam"] <= 20 and c["bahasa"] == "Inggris"]
+        self.assertEqual(kursus["judul"], muat[0]["judul"],
+                         "pilihan harus urutan teratas di antara yang muat dan berbahasa Inggris")
         return hasil
 
     def test_sql(self):
@@ -80,8 +83,9 @@ class Uji2Percabangan(unittest.TestCase):
 
     def test_a_revisi_saat_terlalu_panjang(self):
         hasil, events = jalankan("karier", "Data Analyst", 4, 4)
-        self.assertEqual(node_dijalankan(events), ["Pemetaan_Skill", "Pencarian_Kursus_RAG", "Penyusun_Roadmap",
-                                                   "Pencarian_Kursus_RAG", "Penyusun_Roadmap"])
+        self.assertEqual(node_dijalankan(events), ["Pemetaan_Skill", "Pencarian_Kursus_RAG", "Validasi_Kursus",
+                                                   "Penyusun_Roadmap", "Pencarian_Kursus_RAG", "Validasi_Kursus",
+                                                   "Penyusun_Roadmap"])
         self.assertIn("Penyusun_Roadmap:terlalu_panjang", hasil["jalur"])
         self.assertEqual(hasil["status_rencana"], "siap")
         self.assertLessEqual(hasil["kursus"][0]["jam"], 16)
@@ -91,7 +95,8 @@ class Uji2Percabangan(unittest.TestCase):
 
     def test_b_kontrol_anggaran_cukup_tanpa_revisi(self):
         hasil, events = jalankan("karier", "Data Analyst", 7, 4)
-        self.assertEqual(node_dijalankan(events), ["Pemetaan_Skill", "Pencarian_Kursus_RAG", "Penyusun_Roadmap"])
+        self.assertEqual(node_dijalankan(events), ["Pemetaan_Skill", "Pencarian_Kursus_RAG", "Validasi_Kursus",
+                                                   "Penyusun_Roadmap"])
         self.assertEqual(hasil["status_rencana"], "siap")
         hasil_a, _ = jalankan("karier", "Data Analyst", 4, 4)
         self.assertEqual(hasil["kursus"][0]["judul"], hasil_a["upaya"][0]["kandidat"][0]["judul"],
@@ -109,7 +114,8 @@ class Uji2Percabangan(unittest.TestCase):
         self.assertIn("Pemetaan_Skill:ganti_skill", hasil["jalur"])
         self.assertTrue(hasil["draft_tujuan"].endswith(f"Mulai dari {hasil['skill_gap'][0]['label']}."),
                         "draft tujuan harus menyebut skill pengganti")
-        self.assertTrue(any(e["type"] == "edge_revisi" and e["to"] == "Pemetaan_Skill" for e in events))
+        self.assertTrue(any(e["type"] == "dispatch" and e["to"] == "Pemetaan_Skill" and e["kind"] == "ulang"
+                            for e in events), "Koordinator harus mengirim Pemetaan_Skill kembali bekerja")
         self.assertLessEqual(node_dijalankan(events).count("Pemetaan_Skill"), 2, "alur harus berhenti")
 
 
@@ -132,6 +138,61 @@ class Uji3TidakDidukung(unittest.TestCase):
 
     def test_alternatif_desain_grafis_punya_kursus(self):
         self.assertGreaterEqual(len(KATALOG.cari("graphic design")), 1, "alternatif yang ditawarkan UI harus punya kursus")
+
+
+class UjiKoordinator(unittest.TestCase):
+    """Koordinator adalah supervisor: setiap pekerja dipanggil dan dilaporkan lewat Koordinator."""
+
+    def test_setiap_pekerja_diapit_koordinator(self):
+        hasil, events = jalankan("karier", "Data Analyst", 4, 4)
+        urutan = [e["agent"] for e in events if e["type"] == "node_start"]
+        self.assertEqual(urutan[0::2], ["Koordinator"] * (len(urutan) // 2 + 1), "pola hub-and-spoke")
+        self.assertTrue(all(agen in PEKERJA for agen in urutan[1::2]))
+        self.assertEqual(len(hasil["keputusan"]), len(urutan[1::2]) + 1, "satu keputusan per laporan, plus pembuka")
+        self.assertEqual(hasil["keputusan"][-1]["ke"], "selesai")
+        kirim = [(e["to"], e["perintah"]) for e in events if e["type"] == "dispatch"]
+        self.assertIn(("Pencarian_Kursus_RAG", "cari_lebih_singkat"), kirim)
+
+    def test_anggaran_revisi_dipegang_koordinator(self):
+        hasil, _ = jalankan("karier", "Data Analyst", 4, 4, maks_revisi=0)
+        perintah = [k["perintah"] for k in hasil["keputusan"]]
+        self.assertNotIn("cari_lebih_singkat", perintah, "tanpa anggaran revisi, tidak boleh ada pencarian ulang")
+        setelah = perintah[[k["laporan"] for k in hasil["keputusan"]].index("Penyusun_Roadmap:terlalu_panjang")]
+        self.assertEqual(setelah, "ganti_skill", "mode peran: Koordinator memindahkan ke skill berikutnya")
+
+    def test_batas_langkah_menghentikan_alur(self):
+        from unittest import mock
+
+        with mock.patch.object(alur, "MAKS_LANGKAH", 3):
+            hasil, events = jalankan("karier", "Data Analyst", 4, 4)
+        self.assertEqual(sum(e["type"] == "dispatch" and e["to"] != "selesai" for e in events), 3)
+        self.assertEqual(hasil["keputusan"][-1]["ke"], "selesai")
+        self.assertEqual(hasil["status_rencana"], "belum_tersedia")
+
+
+class UjiValidasi(unittest.TestCase):
+    def test_bahasa_kursus(self):
+        baris = next(b for b in CSV.values() if b["title"] == "SQL para el desarrollo web")
+        self.assertEqual(bahasa_kursus({"judul": baris["title"], "capaian": baris["learning_outcomes"]}), "Spanyol")
+        self.assertEqual(bahasa_kursus({"judul": "Google Meet - Español", "capaian": ""}), "Spanyol")
+        self.assertEqual(bahasa_kursus({"judul": "1. 基礎知識：データはあらゆるところにある", "capaian": ""}), "Jepang")
+        self.assertEqual(bahasa_kursus({"judul": "Data Science as a Field", "capaian": "Learn how to use data."}),
+                         "Inggris")
+
+    def test_kursus_berbahasa_lain_diganti_bila_ada_alternatif(self):
+        hasil, _ = jalankan("skill", "SQL", 4, 3)
+        self.assertIn("Validasi_Kursus:bahasa_lain", hasil["jalur"])
+        self.assertIn("cari_pengganti_bahasa", [k["perintah"] for k in hasil["keputusan"]])
+        self.assertEqual(hasil["status_rencana"], "siap")
+        self.assertEqual(hasil["kursus"][0]["bahasa"], "Inggris")
+        self.assertEqual(hasil["validasi"]["status"], "lolos")
+        self.assertTrue(all(c["lolos"] for c in hasil["validasi"]["cek"] if c["nama"] != "Bukti capaian"))
+
+    def test_tanpa_alternatif_validasi_tidak_memaksa_tolak(self):
+        hasil, _ = jalankan("skill", "SQL", 2, 5)
+        self.assertIn("Validasi_Kursus:lolos", hasil["jalur"])
+        self.assertNotIn("Validasi_Kursus:bahasa_lain", hasil["jalur"])
+        self.assertEqual(hasil["status_rencana"], "waktu_kurang", "Roadmap tetap menilai waktu")
 
 
 class UjiModePeran(unittest.TestCase):

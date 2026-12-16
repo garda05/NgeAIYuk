@@ -11,8 +11,8 @@ Draft tujuan: Mempelajari SQL melalui satu kursus Coursera dengan waktu 4 jam pe
    https://www.coursera.org/learn/foundations-data-japanese
 
 2. Pencarian kursus dan revisi
-   Pencarian awal (sql): 13 kandidat, 8 muat, 25/20 jam (perlu revisi, urutan BGE)
-   Revisi 1 (sql): 12 kandidat, 8 muat, 15/20 jam (dalam batas, dipilih gpt-oss-20b (Groq) dari 3 kandidat setara)
+   Pencarian awal (sql): 13 kandidat, 8 muat, 25/20 jam (melebihi batas, urutan BGE)
+   Cari ulang (bahasa) (sql): 12 kandidat, 8 muat, 15/20 jam (dalam batas, dipilih gpt-oss-20b (Groq) dari 3 kandidat setara)
    Data Wrangling, Analysis and AB Testing with SQL | SQL | Intermediate | 15 jam
    https://www.coursera.org/learn/data-wrangling-analysis-abtesting
    Bukti relevansi (capaian #3, gpt-oss-20b (Groq)): Solve problems using SQL
@@ -20,14 +20,30 @@ Draft tujuan: Mempelajari SQL melalui satu kursus Coursera dengan waktu 4 jam pe
    Jawaban RAG: Data Wrangling, Analysis and AB Testing with SQL untuk sql, sekitar 15 jam (Intermediate).
    Sumber: https://www.coursera.org/learn/data-wrangling-analysis-abtesting
 
-3. Roadmap
+3. Validasi kursus: lolos (kepercayaan tinggi)
+   [v] Data katalog: Judul, durasi, dan level sama dengan baris CSV.
+   [v] Skill: Tag skill kursus memuat SQL.
+   [v] Level: Level Intermediate.
+   [v] Bukti capaian: Capaian #3 menyebut skill (gpt-oss-20b (Groq)).
+   [v] Bahasa: Berbahasa Inggris.
+
+4. Roadmap
    Minggu 1: Data Wrangling, Analysis and AB Testing with SQL (4 jam)
    Minggu 2: Data Wrangling, Analysis and AB Testing with SQL (4 jam)
    Minggu 3: Data Wrangling, Analysis and AB Testing with SQL (4 jam)
    Minggu 4: Data Wrangling, Analysis and AB Testing with SQL (3 jam)
    Cadangan: 1 minggu terakhir
 
-Jalur keputusan: Pemetaan_Skill:cocok -> Pencarian_Kursus_RAG:ada -> Penyusun_Roadmap:terlalu_panjang -> Pencarian_Kursus_RAG:ada -> Penyusun_Roadmap:muat
+Keputusan Koordinator:
+    1. profil baru -> Pemetaan_Skill (petakan_skill): Profil masuk. Rencana kerja: Pemetaan, Pencarian, Validasi, lalu Roadmap.
+    2. Pemetaan_Skill:cocok -> Pencarian_Kursus_RAG (cari_kursus): Skill SQL didukung katalog.
+    3. Pencarian_Kursus_RAG:ada -> Validasi_Kursus (periksa_mutu): Usulan 'Herramientas del oficio: Linux y SQL' diperiksa dulu sebelum dijadwalkan.
+    4. Validasi_Kursus:bahasa_lain -> Pencarian_Kursus_RAG (cari_pengganti_bahasa): Kursus berbahasa Spanyol, padahal ada alternatif berbahasa Inggris yang muat.
+    5. Pencarian_Kursus_RAG:ada -> Validasi_Kursus (periksa_mutu): Usulan 'Data Wrangling, Analysis and AB Testing with SQL' diperiksa dulu sebelum dijadwalkan.
+    6. Validasi_Kursus:lolos -> Penyusun_Roadmap (susun_jadwal): Lolos pemeriksaan mutu (kepercayaan tinggi).
+    7. Penyusun_Roadmap:muat -> selesai (tutup): Kursus muat (15/20 jam) dan jadwal siap.
+
+Jalur laporan pekerja: Pemetaan_Skill:cocok -> Pencarian_Kursus_RAG:ada -> Validasi_Kursus:bahasa_lain -> Pencarian_Kursus_RAG:ada -> Validasi_Kursus:lolos -> Penyusun_Roadmap:muat
 
 ================================================
 
@@ -45,8 +61,8 @@ data analysis muncul di 4 dari 8 kursus acuan (2 di level Beginner). Ini usulan 
    https://www.coursera.org/learn/ask-questions-make-decisions
 
 2. Pencarian kursus dan revisi
-   Pencarian awal (data analysis): 4 kandidat, 1 muat, 25/16 jam (perlu revisi, urutan BGE)
-   Revisi 1 (data analysis): 3 kandidat, 1 muat, 13/16 jam (dalam batas, dipilih gpt-oss-20b (Groq) dari 1 kandidat setara)
+   Pencarian awal (data analysis): 4 kandidat, 1 muat, 25/16 jam (melebihi batas, urutan BGE)
+   Revisi durasi (data analysis): 3 kandidat, 1 muat, 13/16 jam (dalam batas, dipilih gpt-oss-20b (Groq) dari 1 kandidat setara)
    Apache Spark (TM) SQL for Data Analysts | data analysis | Intermediate | 13 jam
    https://www.coursera.org/learn/apache-spark-sql-for-data-analysts
    Bukti relevansi: capaian belajar tidak menyebut skill secara langsung.
@@ -54,10 +70,27 @@ data analysis muncul di 4 dari 8 kursus acuan (2 di level Beginner). Ini usulan 
    Jawaban RAG: Apache Spark (TM) SQL for Data Analysts untuk data analysis, sekitar 13 jam (Intermediate).
    Sumber: https://www.coursera.org/learn/apache-spark-sql-for-data-analysts
 
-3. Roadmap
+3. Validasi kursus: lolos (kepercayaan sedang)
+   [v] Data katalog: Judul, durasi, dan level sama dengan baris CSV.
+   [v] Skill: Tag skill kursus memuat data analysis.
+   [v] Level: Level Intermediate.
+   [ ] Bukti capaian: Capaian belajar tidak menyebut skill secara langsung.
+   [v] Bahasa: Berbahasa Inggris.
+
+4. Roadmap
    Minggu 1: Apache Spark (TM) SQL for Data Analysts (4 jam)
    Minggu 2: Apache Spark (TM) SQL for Data Analysts (4 jam)
    Minggu 3: Apache Spark (TM) SQL for Data Analysts (4 jam)
    Minggu 4: Apache Spark (TM) SQL for Data Analysts (1 jam)
 
-Jalur keputusan: Pemetaan_Skill:cocok -> Pencarian_Kursus_RAG:ada -> Penyusun_Roadmap:terlalu_panjang -> Pencarian_Kursus_RAG:ada -> Penyusun_Roadmap:muat
+Keputusan Koordinator:
+    1. profil baru -> Pemetaan_Skill (petakan_skill): Profil masuk. Rencana kerja: Pemetaan, Pencarian, Validasi, lalu Roadmap.
+    2. Pemetaan_Skill:cocok -> Pencarian_Kursus_RAG (cari_kursus): Skill data analysis didukung katalog.
+    3. Pencarian_Kursus_RAG:ada -> Validasi_Kursus (periksa_mutu): Usulan 'Foundations: Data, Data, Everywhere' diperiksa dulu sebelum dijadwalkan.
+    4. Validasi_Kursus:lolos -> Penyusun_Roadmap (susun_jadwal): Lolos pemeriksaan mutu (kepercayaan tinggi).
+    5. Penyusun_Roadmap:terlalu_panjang -> Pencarian_Kursus_RAG (cari_lebih_singkat): 25 jam melebihi batas 16 jam. Revisi 1 dari 1.
+    6. Pencarian_Kursus_RAG:ada -> Validasi_Kursus (periksa_mutu): Usulan 'Apache Spark (TM) SQL for Data Analysts' diperiksa dulu sebelum dijadwalkan.
+    7. Validasi_Kursus:lolos -> Penyusun_Roadmap (susun_jadwal): Lolos pemeriksaan mutu (kepercayaan sedang).
+    8. Penyusun_Roadmap:muat -> selesai (tutup): Kursus muat (13/16 jam) dan jadwal siap.
+
+Jalur laporan pekerja: Pemetaan_Skill:cocok -> Pencarian_Kursus_RAG:ada -> Validasi_Kursus:lolos -> Penyusun_Roadmap:terlalu_panjang -> Pencarian_Kursus_RAG:ada -> Validasi_Kursus:lolos -> Penyusun_Roadmap:muat

@@ -133,6 +133,46 @@ def bukti_capaian(kursus, skill):
     return None
 
 
+# Kata fungsi yang khas tiap bahasa (tidak dipakai sebagai kata biasa dalam bahasa Inggris).
+KATA_BAHASA = {
+    "Spanyol": {"el", "la", "los", "las", "del", "para", "con", "una", "y", "por", "como", "datos", "sus", "su"},
+    "Portugis": {"do", "da", "dos", "das", "com", "uma", "em", "não", "você", "seu", "sua"},
+    "Prancis": {"le", "les", "des", "du", "pour", "avec", "une", "et", "vous", "votre"},
+    "Jerman": {"der", "die", "das", "und", "für", "mit", "von", "sie", "ihre"},
+    "Italia": {"il", "di", "della", "delle", "per", "gli", "che"},
+}
+KATA_INGGRIS = {"the", "of", "and", "to", "for", "with", "in", "on", "your", "you", "how", "is", "this", "learn",
+                "are", "from", "by"}
+PENANDA_JUDUL = {"español": "Spanyol", "italiano": "Italia", "português": "Portugis", "français": "Prancis",
+                 "deutsch": "Jerman", "日本語": "Jepang"}
+AKSARA = (("Jepang", re.compile(r"[぀-ヿ]")), ("Mandarin", re.compile(r"[一-鿿]")),
+          ("Arab", re.compile(r"[؀-ۿ]")), ("Rusia", re.compile(r"[Ѐ-ӿ]")),
+          ("Korea", re.compile(r"[가-힯]")))
+
+
+def bahasa_kursus(kursus):
+    """Tebak bahasa pengantar dari judul dan capaian belajar: "Inggris" atau nama bahasa lain.
+
+    Katalog Kaggle tidak punya kolom bahasa, jadi agen Validasi memakai heuristik ini:
+    penanda di judul (misalnya "- Español"), aksara non-Latin, lalu perbandingan kata fungsi."""
+    judul = kursus["judul"].lower()
+    for penanda, bahasa in PENANDA_JUDUL.items():
+        if penanda in judul:
+            return bahasa
+    teks = f"{kursus['judul']} {kursus.get('capaian', '')}"
+    huruf = [c for c in teks if c.isalpha()]
+    for bahasa, pola in AKSARA:
+        if huruf and len(pola.findall(teks)) / len(huruf) > 0.2:
+            return bahasa
+    kata = re.findall(r"[^\W\d_]+", teks.lower())
+    inggris = sum(k in KATA_INGGRIS for k in kata)
+    skor = {bahasa: sum(k in daftar for k in kata) for bahasa, daftar in KATA_BAHASA.items()}
+    asing = sum(skor.values())
+    if asing >= 3 and asing > inggris:
+        return max(skor, key=skor.get)
+    return "Inggris"
+
+
 @lru_cache(maxsize=1)
 def baris_katalog():
     with DATASET.open(encoding="utf-8-sig", newline="") as file:

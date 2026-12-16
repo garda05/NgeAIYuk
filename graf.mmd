@@ -5,17 +5,22 @@ config:
 ---
 graph TD;
 	__start__([<p>__start__</p>]):::first
+	Koordinator(Koordinator)
 	Pemetaan_Skill(Pemetaan_Skill)
 	Pencarian_Kursus_RAG(Pencarian_Kursus_RAG)
+	Validasi_Kursus(Validasi_Kursus)
 	Penyusun_Roadmap(Penyusun_Roadmap)
 	__end__([<p>__end__</p>]):::last
-	Pemetaan_Skill -. &nbsp;lanjut&nbsp; .-> Pencarian_Kursus_RAG;
-	Pemetaan_Skill -. &nbsp;selesai&nbsp; .-> __end__;
-	Pencarian_Kursus_RAG --> Penyusun_Roadmap;
-	Penyusun_Roadmap -. &nbsp;ganti_skill&nbsp; .-> Pemetaan_Skill;
-	Penyusun_Roadmap -. &nbsp;revisi&nbsp; .-> Pencarian_Kursus_RAG;
-	Penyusun_Roadmap -. &nbsp;selesai&nbsp; .-> __end__;
-	__start__ --> Pemetaan_Skill;
+	Koordinator -.-> Pemetaan_Skill;
+	Koordinator -.-> Pencarian_Kursus_RAG;
+	Koordinator -.-> Penyusun_Roadmap;
+	Koordinator -.-> Validasi_Kursus;
+	Koordinator -. &nbsp;selesai&nbsp; .-> __end__;
+	Pemetaan_Skill --> Koordinator;
+	Pencarian_Kursus_RAG --> Koordinator;
+	Penyusun_Roadmap --> Koordinator;
+	Validasi_Kursus --> Koordinator;
+	__start__ --> Koordinator;
 	classDef default fill:#f2f0ff,line-height:1.2
 	classDef first fill-opacity:0
 	classDef last fill:#bfb6fc

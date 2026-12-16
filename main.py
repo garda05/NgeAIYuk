@@ -23,6 +23,10 @@ def profil(contoh):
     }
 
 
+LABEL_UPAYA = {"awal": "Pencarian awal", "durasi": "Revisi durasi", "bahasa": "Cari ulang (bahasa)",
+               "mutu": "Cari ulang (mutu)"}
+
+
 def tampilkan(hasil):
     user = hasil["profil"]
     mode = "Pilih skill" if user["preferensi"] == "skill" else "Bantu pilihkan skill"
@@ -40,8 +44,8 @@ def tampilkan(hasil):
 
     print("\n2. Pencarian kursus dan revisi")
     for attempt in hasil["upaya"]:
-        label = f"Revisi {attempt['revisi']}" if attempt["revisi"] else "Pencarian awal"
-        keterangan = "perlu revisi" if attempt["jam"] > attempt["batas"] else "dalam batas"
+        label = LABEL_UPAYA.get(attempt.get("alasan_cari"), "Pencarian awal")
+        keterangan = "melebihi batas" if attempt["jam"] > attempt["batas"] else "dalam batas"
         sumber = (f"dipilih {attempt['model']} dari {attempt['jumlah_opsi']} kandidat setara"
                   if attempt["sumber_pilihan"] == "llm" else "urutan BGE")
         print(f"   {label} ({attempt['skill']}): {attempt['jumlah_kandidat']} kandidat, {attempt['jumlah_muat']} muat, "
@@ -65,7 +69,13 @@ def tampilkan(hasil):
     elif jawaban:
         print("\n   Jawaban RAG: Informasi yang diminta belum tersedia di kandidat kursus.")
 
-    print("\n3. Roadmap")
+    validasi = hasil.get("validasi")
+    if validasi:
+        print(f"\n3. Validasi kursus: {validasi['status']} (kepercayaan {validasi['kepercayaan']})")
+        for cek in validasi["cek"]:
+            print(f"   [{'v' if cek['lolos'] else ' '}] {cek['nama']}: {cek['keterangan']}")
+
+    print("\n4. Roadmap")
     for minggu, bagian in enumerate(hasil["jadwal"], start=1):
         isi = "; ".join(f"{b['kursus']} ({b['jam']} jam)" for b in bagian)
         print(f"   Minggu {minggu}: {isi}")
@@ -77,7 +87,10 @@ def tampilkan(hasil):
         print("   Prioritas yang belum muat: " + ", ".join(hasil["belum_dijadwalkan"]))
     if hasil["di_luar_katalog"]:
         print("   Skill tanpa kecocokan di katalog: " + ", ".join(hasil["di_luar_katalog"]))
-    print("\nJalur keputusan: " + " -> ".join(hasil.get("jalur", [])))
+    print("\nKeputusan Koordinator:")
+    for item in hasil.get("keputusan", []):
+        print(f"   {item['nomor']:>2}. {item['laporan']} -> {item['ke']} ({item['perintah']}): {item['alasan']}")
+    print("\nJalur laporan pekerja: " + " -> ".join(hasil.get("jalur", [])))
 
 
 def jam_positif(value):

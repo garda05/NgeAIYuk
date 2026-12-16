@@ -11,13 +11,27 @@ const STATUS_HEX = {
   bypassed: 0x6d7f76,
   missing: 0xd6544d,
   error: 0xd6544d,
+  assigned: 0x5b8fd6,
+  waiting: 0x7fb7a0,
 };
 
+// Empat meja pekerja mengelilingi konsol Koordinator (pola supervisor / hub-and-spoke LangGraph).
 const CREW_POSITIONS = {
-  Pemetaan_Skill: { x: 1.4, z: -2.2, title: "Pemetaan Skill", short: "Pemetaan", role: "Skill Gap & CSV", shirt: 0x257a55 },
-  Pencarian_Kursus_RAG: { x: 4.5, z: -2.2, title: "Pencarian RAG", short: "RAG Agent", role: "FAISS + LLM", shirt: 0x246b7d },
-  Penyusun_Roadmap: { x: 4.5, z: 1.5, title: "Penyusun Roadmap", short: "Roadmap", role: "Jadwal & Revisi", shirt: 0xb06b2c },
+  Pemetaan_Skill: { x: 1.5, z: -2.3, title: "Pemetaan Skill", short: "Pemetaan", role: "Skill Gap & CSV", shirt: 0x257a55 },
+  Pencarian_Kursus_RAG: { x: 4.7, z: -2.3, title: "Pencarian RAG", short: "RAG Agent", role: "FAISS + LLM", shirt: 0x246b7d },
+  Validasi_Kursus: { x: 4.7, z: 2.3, title: "Validasi Kursus", short: "Validasi", role: "Mutu & Bahasa", shirt: 0x6d55a3 },
+  Penyusun_Roadmap: { x: 1.5, z: 2.3, title: "Penyusun Roadmap", short: "Roadmap", role: "Waktu & Jadwal", shirt: 0xb06b2c },
 };
+const HUB = { x: 3.1, z: 0.0 };
+const AGENT_SHORT = {
+  Koordinator: "Koordinator",
+  Pemetaan_Skill: "Pemetaan",
+  Pencarian_Kursus_RAG: "Pencarian",
+  Validasi_Kursus: "Validasi",
+  Penyusun_Roadmap: "Roadmap",
+  selesai: "Selesai",
+};
+const PERINTAH_ULANG = new Set(["cari_lebih_singkat", "cari_pengganti_bahasa", "cari_pengganti", "ganti_skill"]);
 
 const GATEWAY_POSITIONS = {
   "gw-catalog-csv": { x: 6.9, z: -4.2, title: "CSV 400", subtitle: "Dataset Lokal" },
@@ -25,7 +39,20 @@ const GATEWAY_POSITIONS = {
   "gw-qwen-llama": { x: 9.7, z: -4.2, title: "LLM", subtitle: "Groq / Qwen" },
 };
 
-const COORDINATOR_HOME = { x: -4.5, z: 2.2 };
+const COORDINATOR_HOME = { x: 3.1, z: 0.95 };
+
+// Titik berdiri Koordinator saat menyerahkan tugas: di samping kursi agen, sisi yang menghadap konsol.
+function standPosition(id) {
+  const p = CREW_POSITIONS[id];
+  if (!p) return COORDINATOR_HOME;
+  return { x: p.x + (p.x < HUB.x ? 1.3 : -1.3), z: p.z < 0 ? p.z + 0.75 : p.z + 0.55 };
+}
+
+function laporanSingkat(laporan) {
+  if (!laporan || laporan === "profil baru") return "Profil baru";
+  const [agent, reason = ""] = laporan.split(":");
+  return `${AGENT_SHORT[agent] || agent}: ${reason.replaceAll("_", " ")}`;
+}
 
 function makeCanvasTexture(width, height, drawFn) {
   const canvas = document.createElement("canvas");
@@ -219,6 +246,12 @@ export class Office3D {
 
     this.agentStates = {};
     this.gatewayStates = {};
+    this.decisions = [];
+    this.budget = null;
+    this.pipeFlashes = [];
+    this.coordDelivering = null;
+    this.coordReturnAt = null;
+    this.coordCardHideAt = null;
     this.schedule = [];
     this.activeCourse = null;
     this.llmBypassed = false;
@@ -243,13 +276,13 @@ export class Office3D {
       theta: 0.54,
       phi: 0.90,
       radius: 20.6,
-      target: new THREE.Vector3(0.4, 0.5, -0.6),
+      target: new THREE.Vector3(1.6, 0.5, -0.4),
     };
     this.cameraCurrent = {
       theta: 0.54,
       phi: 0.90,
       radius: 20.6,
-      target: new THREE.Vector3(0.4, 0.5, -0.6),
+      target: new THREE.Vector3(1.6, 0.5, -0.4),
     };
     this.pointerDown = null;
     this.raycaster = new THREE.Raycaster();
@@ -485,10 +518,12 @@ export class Office3D {
     this.scene.add(createPlant(-0.5, -5.3, 0.95));
     this.scene.add(createPlant(10.0, 5.0, 1.15));
 
-    // Build 3 Crew Workstations
+    // Four worker desks around the Koordinator console, plus the live decision board
     for (const [id, info] of Object.entries(CREW_POSITIONS)) {
       this._buildCrewStation(id, info);
     }
+    this._buildCoordinatorHub();
+    this._buildDecisionBoard();
 
     // Build 3 Gateway Racks
     for (const [id, info] of Object.entries(GATEWAY_POSITIONS)) {
@@ -515,13 +550,226 @@ export class Office3D {
     this.walkRing.visible = false;
     this.scene.add(this.walkRing);
 
-    // Build Coordinator (Manager) Character
+    // Build Coordinator (supervisor) character: walks from the console to each desk to hand over a task card
     this.coordModel = createCharacter({ shirtColor: 0x2a7d6d, hairColor: 0x2d241e, seated: false });
     this.coordModel.root.position.copy(this.coordPos);
+    this.coordModel.root.rotation.y = Math.PI;
     const coordLabel = makeSpritePill("Koordinator", "#162922", "#eef3ed", "#4cc380");
     coordLabel.sprite.position.set(0, 1.82, 0);
     this.coordModel.root.add(coordLabel.sprite);
+    const cardCanvas = makeCanvasTexture(440, 108, () => {});
+    const cardSprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: cardCanvas.tex, transparent: true, depthTest: false }),
+    );
+    cardSprite.position.set(0, 2.36, 0);
+    cardSprite.scale.set(2.4, 0.58, 1);
+    cardSprite.renderOrder = 12;
+    cardSprite.visible = false;
+    this.coordModel.root.add(cardSprite);
+    this.coordCard = { sprite: cardSprite, ...cardCanvas };
     this.scene.add(this.coordModel.root);
+  }
+
+  _buildCoordinatorHub() {
+    const group = new THREE.Group();
+    group.position.set(HUB.x, 0, HUB.z);
+
+    const hitbox = new THREE.Mesh(
+      new THREE.BoxGeometry(1.5, 2.0, 1.5),
+      new THREE.MeshBasicMaterial({ visible: false }),
+    );
+    hitbox.position.set(0, 1.0, 0);
+    hitbox.userData = { entityId: "Koordinator", entityType: "crew" };
+    group.add(hitbox);
+    this.interactables.push(hitbox);
+
+    const base = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.42, 0.56, 0.9, 24),
+      new THREE.MeshStandardMaterial({ color: 0x1f2b26, roughness: 0.45, metalness: 0.3 }),
+    );
+    base.position.y = 0.45;
+    base.castShadow = true;
+    group.add(base);
+    const top = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.62, 0.62, 0.06, 32),
+      new THREE.MeshStandardMaterial({ color: 0x2a7d6d, roughness: 0.4 }),
+    );
+    top.position.y = 0.93;
+    top.castShadow = true;
+    group.add(top);
+
+    const ringMat = new THREE.MeshBasicMaterial({ color: STATUS_HEX.idle, side: THREE.DoubleSide });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.86, 0.96, 40), ringMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.02;
+    group.add(ring);
+
+    const holo = new THREE.Mesh(
+      new THREE.TorusGeometry(0.5, 0.018, 8, 48),
+      new THREE.MeshBasicMaterial({ color: 0x4cc380, transparent: true, opacity: 0.75 }),
+    );
+    holo.rotation.x = Math.PI / 2;
+    holo.position.y = 1.08;
+    group.add(holo);
+
+    const screenData = makeCanvasTexture(384, 216, () => {});
+    const screen = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.16, 0.65),
+      new THREE.MeshBasicMaterial({ map: screenData.tex, transparent: true }),
+    );
+    screen.position.set(0, 1.5, 0);
+    screen.rotation.x = -0.18;
+    group.add(screen);
+
+    this.scene.add(group);
+    this.hub = { group, ringMat, holo, screenData };
+    this._redrawHubScreen();
+  }
+
+  _buildDecisionBoard() {
+    const group = new THREE.Group();
+    group.position.set(8.1, 0, 0.9);
+    group.rotation.y = 0.5;
+    this.decisionBoard = makeCanvasTexture(768, 480, () => {});
+    const frame = new THREE.Mesh(
+      new THREE.BoxGeometry(3.25, 2.05, 0.08),
+      new THREE.MeshStandardMaterial({ color: 0x232b27, roughness: 0.5 }),
+    );
+    frame.position.y = 1.72;
+    frame.castShadow = true;
+    group.add(frame);
+    const plane = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.12, 1.95),
+      new THREE.MeshBasicMaterial({ map: this.decisionBoard.tex }),
+    );
+    plane.position.set(0, 1.72, 0.045);
+    group.add(plane);
+    const legMat = new THREE.MeshStandardMaterial({ color: 0x232b27, roughness: 0.6 });
+    for (const lx of [-1.2, 1.2]) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.72, 0.07), legMat);
+      leg.position.set(lx, 0.36, 0);
+      group.add(leg);
+    }
+    this.scene.add(group);
+    this._redrawDecisionBoard();
+  }
+
+  _redrawHubScreen() {
+    if (!this.hub) return;
+    const { ctx, tex, canvas } = this.hub.screenData;
+    const w = canvas.width;
+    const h = canvas.height;
+    const st = this.agentStates.Koordinator || { status: "idle", detail: "Siaga di konsol" };
+    const color = `#${(STATUS_HEX[st.status] || STATUS_HEX.idle).toString(16).padStart(6, "0")}`;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(14, 23, 19, 0.94)";
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.roundRect(6, 6, w - 12, h - 12, 18);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.font = "700 22px sans-serif";
+    ctx.fillText("KOORDINATOR · SUPERVISOR", 22, 42);
+    ctx.fillStyle = "#eef3ed";
+    ctx.font = "600 21px sans-serif";
+    ctx.fillText((st.detail || "Siaga").slice(0, 30), 22, 86);
+    const b = this.budget;
+    ctx.fillStyle = "#a5b8ae";
+    ctx.font = "500 19px sans-serif";
+    if (b) {
+      ctx.fillText(`Langkah ${b.langkah[0]}/${b.langkah[1]} · Revisi ${b.revisi[0]}/${b.revisi[1]}`, 22, 136);
+      ctx.fillText(`Mutu ${b.mutu[0]}/${b.mutu[1]} · Ganti skill ${b.skill[0]}/${b.skill[1]}`, 22, 170);
+    } else {
+      ctx.fillText("Menunggu misi baru", 22, 136);
+    }
+    tex.needsUpdate = true;
+  }
+
+  _redrawDecisionBoard() {
+    if (!this.decisionBoard) return;
+    const { ctx, tex, canvas } = this.decisionBoard;
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.fillStyle = "#f7faf8";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#153e30";
+    ctx.lineWidth = 8;
+    ctx.strokeRect(6, 6, w - 12, h - 12);
+    ctx.fillStyle = "#153e30";
+    ctx.font = "700 30px sans-serif";
+    ctx.fillText("Papan Keputusan Koordinator", 28, 50);
+    const b = this.budget;
+    if (b) {
+      const chips = [
+        [`Langkah ${b.langkah[0]}/${b.langkah[1]}`, b.langkah[0] >= b.langkah[1]],
+        [`Revisi ${b.revisi[0]}/${b.revisi[1]}`, b.revisi[0] >= b.revisi[1] && b.revisi[1] > 0],
+        [`Mutu ${b.mutu[0]}/${b.mutu[1]}`, b.mutu[0] >= b.mutu[1]],
+        [`Skill ${b.skill[0]}/${b.skill[1]}`, b.skill[0] >= b.skill[1]],
+      ];
+      let x = 28;
+      ctx.font = "700 19px sans-serif";
+      for (const [text, used] of chips) {
+        const tw = ctx.measureText(text).width + 24;
+        ctx.fillStyle = used ? "#f3dfbf" : "#dcefe3";
+        ctx.beginPath();
+        ctx.roundRect(x, 70, tw, 34, 17);
+        ctx.fill();
+        ctx.fillStyle = used ? "#7a4e0c" : "#1d5a3b";
+        ctx.fillText(text, x + 12, 94);
+        x += tw + 10;
+      }
+    }
+    const rows = this.decisions.slice(-7);
+    ctx.font = "600 25px sans-serif";
+    if (!rows.length) {
+      ctx.fillStyle = "#486155";
+      ctx.fillText("Belum ada keputusan. Jalankan misi baru.", 28, 160);
+    }
+    rows.forEach((d, i) => {
+      const y = 150 + i * 46;
+      const loop = PERINTAH_ULANG.has(d.perintah);
+      ctx.fillStyle = loop ? "#b7741a" : d.ke === "selesai" ? "#153e30" : "#286346";
+      ctx.fillText(`${d.nomor}.`, 26, y);
+      ctx.fillStyle = "#1c2b24";
+      const text = `${laporanSingkat(d.laporan)}  →  ${AGENT_SHORT[d.ke] || d.ke}`;
+      ctx.fillText(text.slice(0, 44), 70, y);
+    });
+    tex.needsUpdate = true;
+  }
+
+  _showCoordCard(text, bg, border) {
+    this.coordCard.sprite.visible = true;
+    updateSpeechSprite(this.coordCard, text, bg, "#eef3ed", border);
+  }
+
+  _flashPipe(key, seconds = 1.6) {
+    const pipe = this.conduits.get(key);
+    if (!pipe) return;
+    pipe.mat.color.setHex(0xd48f2a);
+    pipe.mat.opacity = 0.98;
+    this.pipeFlashes.push({ pipe, until: this.clock.elapsedTime + seconds });
+  }
+
+  dispatch(toId, label, kind = "maju") {
+    const loop = kind === "ulang";
+    if (toId === "selesai" || !CREW_POSITIONS[toId]) {
+      this.coordDelivering = null;
+      this.coordReturnAt = null;
+      this.coordTarget.set(COORDINATOR_HOME.x, 0, COORDINATOR_HOME.z);
+      this._showCoordCard("Selesai · hasil dikirim", "#153e30", "#4cc380");
+      this.coordCardHideAt = this.clock.elapsedTime + 2.4;
+      return;
+    }
+    const stand = standPosition(toId);
+    this.coordTarget.set(stand.x, 0, stand.z);
+    this.coordDelivering = toId;
+    this.coordReturnAt = null;
+    this.coordCardHideAt = null;
+    this._showCoordCard(label, loop ? "#2e210e" : "#101c17", loop ? "#e0a448" : "#5b8fd6");
+    this.spawnPacket("Koordinator", toId, loop ? "revisi" : "flow");
+    if (loop) this._flashPipe(`Koordinator->${toId}`);
   }
 
   _addWall(x, z, w, h, d, color) {
@@ -726,26 +974,38 @@ export class Office3D {
       const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.68 });
       const mesh = new THREE.Mesh(geo, mat);
       this.scene.add(mesh);
-      this.conduits.set(key, { curve, mesh, mat });
+      this.conduits.set(key, { curve, mesh, mat, baseColor: color, baseOpacity: 0.68 });
     };
 
-    addPipe("Pemetaan_Skill->Pencarian_Kursus_RAG", [[2.5, 0.04, -2.2], [3.4, 0.04, -2.2]], 0x2fa866);
-    addPipe("Pencarian_Kursus_RAG->Penyusun_Roadmap", [[4.5, 0.04, -1.2], [4.5, 0.04, 0.4]], 0x2fa866);
+    // Spokes: Koordinator -> agen (tugas, hijau) and agen -> Koordinator (laporan, biru muda), side by side.
+    for (const [id, p] of Object.entries(CREW_POSITIONS)) {
+      const dx = p.x - HUB.x;
+      const dz = p.z - HUB.z;
+      const len = Math.hypot(dx, dz);
+      const ux = dx / len;
+      const uz = dz / len;
+      const nx = -uz * 0.16;
+      const nz = ux * 0.16;
+      const start = [HUB.x + ux * 0.95, HUB.z + uz * 0.95];
+      const end = [p.x - ux * 1.05, p.z + 0.15 - uz * 1.05];
+      const mid = [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2];
+      addPipe(`Koordinator->${id}`, [
+        [start[0] + nx, 0.05, start[1] + nz], [mid[0] + nx, 0.22, mid[1] + nz], [end[0] + nx, 0.05, end[1] + nz],
+      ], 0x2fa866);
+      addPipe(`${id}->Koordinator`, [
+        [end[0] - nx, 0.05, end[1] - nz], [mid[0] - nx, 0.22, mid[1] - nz], [start[0] - nx, 0.05, start[1] - nz],
+      ], 0x4f9fc4);
+    }
+
+    addPipe("Pemetaan_Skill->gw-catalog-csv", [[1.5, 0.04, -3.1], [3.8, 0.04, -3.6], [6.5, 0.08, -4.2]], 0x2a7a52, 0.028);
+    addPipe("Pencarian_Kursus_RAG->gw-faiss-bge", [[4.7, 0.04, -3.1], [6.4, 0.04, -3.7], [8.3, 0.08, -3.8]], 0x2a7a52, 0.028);
+    addPipe("Pencarian_Kursus_RAG->gw-qwen-llama", [[5.1, 0.04, -3.1], [7.6, 0.04, -3.5], [9.7, 0.08, -3.8]], 0x2a7a52, 0.028);
     addPipe(
-      "Penyusun_Roadmap->Pencarian_Kursus_RAG",
-      [[5.3, 0.55, 1.3], [6.2, 1.65, -0.4], [5.3, 0.55, -2.0]],
-      0xd48f2a,
-      0.044,
+      "Validasi_Kursus->gw-catalog-csv",
+      [[5.95, 0.04, 2.2], [6.5, 0.04, 0.4], [6.7, 0.04, -2.6], [6.9, 0.08, -3.7]],
+      0x2a7a52,
+      0.028,
     );
-    addPipe(
-      "Penyusun_Roadmap->Pemetaan_Skill",
-      [[3.7, 0.55, 1.6], [1.6, 1.45, 0.9], [1.4, 0.55, -1.3]],
-      0xd48f2a,
-      0.044,
-    );
-    addPipe("Pemetaan_Skill->gw-catalog-csv", [[1.4, 0.04, -2.9], [3.8, 0.04, -4.2], [6.5, 0.08, -4.2]], 0x2a7a52, 0.028);
-    addPipe("Pencarian_Kursus_RAG->gw-faiss-bge", [[4.5, 0.04, -2.9], [6.4, 0.04, -3.7], [8.3, 0.08, -3.8]], 0x2a7a52, 0.028);
-    addPipe("Pencarian_Kursus_RAG->gw-qwen-llama", [[4.9, 0.04, -2.9], [7.6, 0.04, -3.5], [9.7, 0.08, -3.8]], 0x2a7a52, 0.028);
   }
 
   _redrawCrewScreen(id) {
@@ -761,6 +1021,7 @@ export class Office3D {
       revising: { label: "REVISI", color: "#e0a448" },
       done: { label: "SELESAI", color: "#4cc380" },
       error: { label: "GALAT", color: "#e26b63" },
+      assigned: { label: "DITUGASI", color: "#7fa9e6" },
     };
     const st = statusMap[state.status] || statusMap.idle;
 
@@ -888,8 +1149,12 @@ export class Office3D {
     this.ceoModel.root.position.copy(this.ceoPos);
   }
 
-  updateState({ agentStates, gatewayStates, activeCourse, schedule, revisionActive, llmBypassed } = {}) {
-    let anyActive = null;
+  updateState({ agentStates, gatewayStates, activeCourse, schedule, revisionActive, llmBypassed, decisions, budget } = {}) {
+    if (Array.isArray(decisions)) {
+      this.decisions = decisions;
+      this.budget = budget || null;
+      this._redrawDecisionBoard();
+    }
     if (agentStates) {
       this.agentStates = agentStates;
       for (const [id, model] of Object.entries(this.crewModels)) {
@@ -901,27 +1166,20 @@ export class Office3D {
         model.ringMat.color.setHex(this.selectedId === id ? 0x153e30 : hex);
         this._redrawCrewScreen(id);
 
-        if (st === "running" || st === "revising") {
-          anyActive = id;
+        if (st === "running" || st === "revising" || st === "assigned") {
           model.speech.sprite.visible = true;
-          updateSpeechSprite(
-            model.speech,
-            detail,
-            st === "revising" ? "#2e210e" : "#101c17",
-            "#eef3ed",
-            st === "revising" ? "#e0a448" : "#4cc380",
-          );
+          const border = st === "revising" ? "#e0a448" : st === "assigned" ? "#5b8fd6" : "#4cc380";
+          updateSpeechSprite(model.speech, detail, st === "revising" ? "#2e210e" : "#101c17", "#eef3ed", border);
         } else {
           model.speech.sprite.visible = false;
         }
       }
-      if (anyActive && CREW_POSITIONS[anyActive]) {
-        const p = CREW_POSITIONS[anyActive];
-        this.coordTarget.set(p.x - 1.3, 0, p.z + 1.2);
-      } else {
-        this.coordTarget.set(COORDINATOR_HOME.x, 0, COORDINATOR_HOME.z);
+      if (this.hub) {
+        const hubSt = agentStates.Koordinator?.status || "idle";
+        this.hub.ringMat.color.setHex(this.selectedId === "Koordinator" ? 0x153e30 : STATUS_HEX[hubSt] || STATUS_HEX.idle);
       }
     }
+    this._redrawHubScreen();
 
     if (gatewayStates) {
       this.gatewayStates = gatewayStates;
@@ -944,11 +1202,7 @@ export class Office3D {
       }
     }
 
-    if (typeof revisionActive === "boolean") {
-      this.revisionActive = revisionActive;
-      const revPipe = this.conduits.get("Penyusun_Roadmap->Pencarian_Kursus_RAG");
-      if (revPipe) revPipe.mat.opacity = revisionActive ? 0.98 : 0.52;
-    }
+    if (typeof revisionActive === "boolean") this.revisionActive = revisionActive;
 
     if (activeCourse !== undefined) this.activeCourse = activeCourse;
     if (Array.isArray(schedule)) {
@@ -961,9 +1215,9 @@ export class Office3D {
     if (this.paused) return;
     const conduit = this.conduits.get(`${fromId}->${toId}`);
     if (!conduit) return;
-    const color = variant === "revisi" ? 0xd48f2a : 0x2fa866;
+    const color = { revisi: 0xd48f2a, report: 0x6cc4ec, gateway: 0x9fe0b8 }[variant] || 0x2fa866;
     const mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.12, 12, 12),
+      new THREE.SphereGeometry(variant === "gateway" ? 0.09 : 0.12, 12, 12),
       new THREE.MeshBasicMaterial({ color }),
     );
     this.scene.add(mesh);
@@ -981,16 +1235,16 @@ export class Office3D {
 
   focusPreset(preset) {
     if (preset === "crews") {
-      this.cameraGoal = { theta: 0.45, phi: 0.92, radius: 11.8, target: new THREE.Vector3(3.2, 0.8, -0.5) };
+      this.cameraGoal = { theta: 0.3, phi: 0.86, radius: 14.2, target: new THREE.Vector3(4.6, 0.8, 0.2) };
     } else if (preset === "gateways") {
       this.cameraGoal = { theta: 0.55, phi: 0.9, radius: 8.6, target: new THREE.Vector3(8.3, 0.9, -4.1) };
     } else {
-      this.cameraGoal = { theta: 0.54, phi: 0.90, radius: 20.6, target: new THREE.Vector3(0.4, 0.5, -0.6) };
+      this.cameraGoal = { theta: 0.54, phi: 0.90, radius: 20.6, target: new THREE.Vector3(1.6, 0.5, -0.4) };
     }
   }
 
   focusEntity(id) {
-    const pos = CREW_POSITIONS[id] || GATEWAY_POSITIONS[id];
+    const pos = id === "Koordinator" ? HUB : CREW_POSITIONS[id] || GATEWAY_POSITIONS[id];
     if (!pos) return;
     this.cameraGoal = {
       theta: 0.5,
@@ -1147,20 +1401,51 @@ export class Office3D {
         this.cameraGoal.target.set(this.ceoPos.x, 0.8, this.ceoPos.z);
       }
 
-      // Coordinator movement toward active crew
+      // Coordinator: walk to the assigned desk, hand over the task card, then return to the console
       const cdx = this.coordTarget.x - this.coordPos.x;
       const cdz = this.coordTarget.z - this.coordPos.z;
       const cdist = Math.hypot(cdx, cdz);
       let coordMoving = false;
       if (cdist > 0.14) {
-        const cstep = Math.min(cdist, 2.8 * delta);
+        const cstep = Math.min(cdist, 4.2 * delta);
         this.coordPos.x += (cdx / cdist) * cstep;
         this.coordPos.z += (cdz / cdist) * cstep;
         this.coordModel.root.rotation.y = Math.atan2(cdx, cdz);
         coordMoving = true;
+      } else if (this.coordDelivering) {
+        const desk = CREW_POSITIONS[this.coordDelivering];
+        this.coordModel.root.rotation.y = Math.atan2(desk.x - this.coordPos.x, desk.z + 0.56 - this.coordPos.z);
+        this.coordDelivering = null;
+        this.coordReturnAt = elapsed + 0.45;
+        this.coordCardHideAt = elapsed + 0.45;
+      } else if (this.coordReturnAt === null) {
+        const atHome = Math.hypot(COORDINATOR_HOME.x - this.coordPos.x, COORDINATOR_HOME.z - this.coordPos.z) < 0.2;
+        if (atHome) this.coordModel.root.rotation.y = Math.PI;
+      }
+      if (this.coordReturnAt !== null && elapsed >= this.coordReturnAt) {
+        this.coordReturnAt = null;
+        this.coordTarget.set(COORDINATOR_HOME.x, 0, COORDINATOR_HOME.z);
+      }
+      if (this.coordCardHideAt !== null && elapsed >= this.coordCardHideAt) {
+        this.coordCardHideAt = null;
+        this.coordCard.sprite.visible = false;
       }
       this.coordModel.root.position.copy(this.coordPos);
       this._animateCharacterWalk(this.coordModel, coordMoving, elapsed);
+
+      // Console hologram spins while the Koordinator is deciding
+      const hubActive = this.agentStates.Koordinator?.status === "running";
+      this.hub.holo.rotation.z += delta * (hubActive ? 3.2 : 0.4);
+      this.hub.holo.position.y = 1.08 + (hubActive ? Math.sin(elapsed * 6) * 0.04 : 0);
+
+      for (let i = this.pipeFlashes.length - 1; i >= 0; i -= 1) {
+        const flash = this.pipeFlashes[i];
+        if (elapsed >= flash.until) {
+          flash.pipe.mat.color.setHex(flash.pipe.baseColor);
+          flash.pipe.mat.opacity = flash.pipe.baseOpacity;
+          this.pipeFlashes.splice(i, 1);
+        }
+      }
 
       // Seated crew typing animation
       for (const model of Object.values(this.crewModels)) {

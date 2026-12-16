@@ -197,6 +197,11 @@ function renderSummary(data) {
   } else {
     recommendation.append(element("p", "Capaian belajar kursus ini tidak menyebut skill secara langsung; relevansi hanya dari tag dan skor kemiripan.", "detail-note"));
   }
+  const check = data.validasi;
+  if (check) {
+    const passed = check.cek.filter((item) => item.lolos).length;
+    recommendation.append(element("p", `Validasi kursus: ${passed}/${check.cek.length} cek lolos, kepercayaan ${check.kepercayaan}. Rinciannya ada di tab Jejak agen.`, "detail-note"));
+  }
   panel.append(recommendation);
   const tujuan = element("div", "", "goal-draft");
   tujuan.append(element("h4", "Draft tujuan"), element("p", data.draft_tujuan));
@@ -295,16 +300,38 @@ function renderSchedule(data) {
   }
 }
 
+const SEARCH_LABELS = { awal: "Pencarian awal", durasi: "Revisi durasi", bahasa: "Cari ulang: bahasa", mutu: "Cari ulang: mutu" };
+const AGENT_NAMES = {
+  Koordinator: "Koordinator",
+  Pemetaan_Skill: "Pemetaan Skill",
+  Pencarian_Kursus_RAG: "Pencarian Kursus RAG",
+  Validasi_Kursus: "Validasi Kursus",
+  Penyusun_Roadmap: "Penyusun Roadmap",
+  selesai: "Selesai",
+};
+
+function reportLabel(report) {
+  if (report === "profil baru") return "Profil baru";
+  const [agent, reason] = report.split(":");
+  return `${AGENT_NAMES[agent] || agent}: ${reason.replaceAll("_", " ")}`;
+}
+
 function renderAttempts(data) {
   const panel = document.querySelector("#panel-jejak");
   panel.replaceChildren(element("h3", "Jejak pencarian kursus"));
   panel.append(element("p", "Penyusun roadmap membandingkan total durasi dengan waktu belajar yang tersedia.", "detail-note"));
   const list = element("ol", "", "attempt-list");
-  for (const attempt of data.upaya) {
+  for (const [index, attempt] of data.upaya.entries()) {
     const row = element("li");
-    const heading = element("h4", attempt.revisi ? `Revisi ${attempt.revisi}` : "Pencarian awal");
+    const heading = element("h4", SEARCH_LABELS[attempt.alasan_cari] || "Pencarian awal");
     heading.append(element("span", `${attempt.jam} / ${attempt.batas} jam`));
-    const action = attempt.jam > attempt.batas ? "Mencari alternatif yang lebih singkat." : "Total durasi masuk anggaran.";
+    const next = data.upaya[index + 1];
+    const action = !next
+      ? (attempt.jam > attempt.batas ? "Tidak muat dalam waktu belajar." : "Total durasi masuk anggaran.")
+      : next.skill !== attempt.skill ? "Tidak ada yang muat, Koordinator memindahkan ke skill berikutnya."
+        : next.alasan_cari === "bahasa" ? "Validasi menolak karena bukan bahasa Inggris, Koordinator meminta pengganti."
+          : next.alasan_cari === "mutu" ? "Validasi menolak, Koordinator meminta pengganti."
+            : "Melebihi waktu belajar, Koordinator meminta kursus yang lebih singkat.";
     const source = attempt.sumber_pilihan === "llm" ? `dipilih ${attempt.model} dari ${attempt.jumlah_opsi} kandidat setara` : "urutan BGE";
     row.append(heading, element("p", `Skill ${attempt.skill}: ${attempt.jumlah_kandidat} kandidat, ${attempt.jumlah_muat} muat, ${source}. ${action}`));
     list.append(row);
@@ -313,8 +340,26 @@ function renderAttempts(data) {
   if (data.di_luar_katalog.length) {
     panel.append(element("p", `Skill tanpa kursus yang cocok: ${data.di_luar_katalog.join(", ")}.`, "detail-note"));
   }
-  if (data.jalur && data.jalur.length) {
-    panel.append(element("h4", "Jalur keputusan agen"), element("p", data.jalur.map((step) => step.replace(":", " → ")).join(" · "), "detail-note"));
+  if (data.validasi) {
+    panel.append(element("h4", `Validasi kursus · kepercayaan ${data.validasi.kepercayaan}`));
+    const checks = element("ul", "", "check-list");
+    for (const item of data.validasi.cek) {
+      const row = element("li", "", item.lolos ? "is-pass" : "is-warn");
+      row.append(element("strong", `${item.lolos ? "Lolos" : "Catatan"} · ${item.nama}`), element("span", item.keterangan));
+      checks.append(row);
+    }
+    panel.append(checks);
+  }
+  if (data.keputusan && data.keputusan.length) {
+    panel.append(element("h4", "Keputusan Koordinator"),
+      element("p", "Setiap agen melapor ke Koordinator; Koordinator memutuskan agen berikutnya dan memegang batas revisi.", "detail-note"));
+    const decisions = element("ol", "", "decision-list");
+    for (const item of data.keputusan) {
+      const row = element("li");
+      row.append(element("strong", `${reportLabel(item.laporan)} → ${AGENT_NAMES[item.ke] || item.ke}`), element("span", item.alasan));
+      decisions.append(row);
+    }
+    panel.append(decisions);
   }
 }
 
@@ -431,7 +476,7 @@ form.addEventListener("submit", async (event) => {
   emptyState.hidden = false;
   emptyState.dataset.busy = "true";
   emptyTitle.textContent = "Menyusun rencana belajarmu…";
-  emptyCopy.textContent = "Tiga agen sedang memproses profil dan waktu belajarmu. Percobaan pertama bisa lebih lama.";
+  emptyCopy.textContent = "Koordinator dan empat agen sedang memproses profil dan waktu belajarmu. Percobaan pertama bisa lebih lama.";
   setResultStatus("Diproses", "busy");
   announcement.textContent = "Rencana sedang dibuat.";
 

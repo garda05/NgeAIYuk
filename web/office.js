@@ -1,14 +1,25 @@
 import { Office3D } from "/office-3d.js";
 import { Office2D } from "/office-2d.js";
 
-const CREW_ORDER = ["Pemetaan_Skill", "Pencarian_Kursus_RAG", "Penyusun_Roadmap"];
+const CREW_ORDER = ["Koordinator", "Pemetaan_Skill", "Pencarian_Kursus_RAG", "Validasi_Kursus", "Penyusun_Roadmap"];
+const AGENT_LABELS = {
+  Koordinator: "Koordinator",
+  Pemetaan_Skill: "Pemetaan Skill",
+  Pencarian_Kursus_RAG: "Pencarian RAG",
+  Validasi_Kursus: "Validasi Kursus",
+  Penyusun_Roadmap: "Penyusun Roadmap",
+  selesai: "Selesai",
+};
+// Jeda putar ulang per jenis event agar setiap langkah Koordinator terlihat di kantor.
+const PLAYBACK_DELAY = { dispatch: 700, node_start: 160, node_end: 240, gateway_call: 280 };
 const WEEKDAY_NAMES = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
 const ROSTER_META = [
+  { id: "Koordinator", short: "Koordinator", role: "Supervisor LangGraph", color: "#2a7d6d", init: "KO" },
   { id: "Pemetaan_Skill", short: "Pemetaan", role: "Skill Gap & CSV", color: "#257a55", init: "PS" },
   { id: "Pencarian_Kursus_RAG", short: "Pencarian RAG", role: "FAISS + LLM", color: "#246b7d", init: "PR" },
-  { id: "Penyusun_Roadmap", short: "Roadmap", role: "Jadwal & Revisi", color: "#9c5f27", init: "RD" },
-  { id: "Koordinator", short: "Koordinator", role: "Pengarah LangGraph", color: "#2a7d6d", init: "KO" },
+  { id: "Validasi_Kursus", short: "Validasi", role: "Mutu & Bahasa", color: "#6d55a3", init: "VK" },
+  { id: "Penyusun_Roadmap", short: "Roadmap", role: "Waktu & Jadwal", color: "#9c5f27", init: "RD" },
 ];
 
 const PANEL_TITLES = {
@@ -46,13 +57,11 @@ const state = {
   snapshot: null,
   skillCatalog: [],
   roleCatalog: [],
-  agentStates: {
-    Pemetaan_Skill: { status: "idle", detail: "Siaga" },
-    Pencarian_Kursus_RAG: { status: "idle", detail: "Siaga" },
-    Penyusun_Roadmap: { status: "idle", detail: "Siaga" },
-  },
+  agentStates: Object.fromEntries(CREW_ORDER.map((id) => [id, { status: "idle", detail: "Siaga" }])),
   gatewayStates: {},
   revisionActive: false,
+  liveDecisions: [],
+  liveBudget: null,
   keysHeld: new Set(),
 };
 
@@ -211,6 +220,7 @@ function syncStageState() {
   const tasks = state.snapshot?.tasks || [];
   const latestDone = tasks.find((t) => t.result?.jadwal?.length);
   const activeTask = tasks.find((t) => t.id === state.selectedTaskId) || latestDone;
+  const decisions = state.running ? state.liveDecisions : (activeTask?.result?.keputusan || tasks[0]?.result?.keputusan || []);
   const payload = {
     agentStates: state.agentStates,
     gatewayStates: state.gatewayStates,
@@ -218,6 +228,8 @@ function syncStageState() {
     schedule: activeTask?.result?.jadwal || [],
     revisionActive: state.revisionActive,
     llmBypassed: !(state.snapshot?.config?.llm_enabled ?? true),
+    decisions,
+    budget: state.running ? state.liveBudget : (decisions[decisions.length - 1]?.anggaran || null),
   };
   office3d?.updateState(payload);
   office2d?.updateState(payload);
@@ -226,6 +238,11 @@ function syncStageState() {
 function spawnStagePacket(fromId, toId, variant) {
   office3d?.spawnPacket(fromId, toId, variant);
   office2d?.spawnPacket(fromId, toId, variant);
+}
+
+function stageDispatch(toId, label, kind) {
+  office3d?.dispatch(toId, label, kind);
+  office2d?.dispatch(toId, label, kind);
 }
 
 function setControlMode(mode) {
@@ -385,7 +402,7 @@ function updateHudAndSidebar() {
   document.querySelector("#nav-count-calendar").textContent = `${latestTask?.result?.jadwal?.length || 0}m`;
   const totalTok = tokens.reduce((s, t) => s + t.total_tokens, 0);
   document.querySelector("#nav-count-tokens").textContent = String(totalTok);
-  document.querySelector("#nav-count-crews").textContent = "3/3";
+  document.querySelector("#nav-count-crews").textContent = `${ROSTER_META.length}/${ROSTER_META.length}`;
   document.querySelector("#nav-count-gateways").textContent = String(gateways.length || 3);
 
   const latestToken = tokens[0];
@@ -419,20 +436,15 @@ function updateHudAndSidebar() {
     av.style.background = agent.color;
     const info = el("span", "", "roster-info");
     info.append(el("span", agent.short, "roster-name"), el("span", agent.role, "roster-role"));
-    const stText = live.status === "revising" ? "Revisi" : live.status === "running" ? "Aktif" : "Online";
+    const stText = live.status === "revising" ? "Ulang" : live.status === "running" ? "Aktif"
+      : live.status === "assigned" ? "Ditugasi" : live.status === "waiting" ? "Menunggu" : "Online";
     const stSpan = el("span", stText, "roster-state");
     if (live.status === "revising") stSpan.dataset.tone = "warn";
     btn.append(av, info, stSpan);
     btn.addEventListener("click", () => {
-      if (agent.id === "Koordinator") {
-        office3d?.focusPreset("all");
-        office2d?.focusPreset("all");
-        openDrawerPanel("crews");
-      } else {
-        office3d?.focusEntity(agent.id);
-        office2d?.focusEntity(agent.id);
-        openInspector(agent.id);
-      }
+      office3d?.focusEntity(agent.id);
+      office2d?.focusEntity(agent.id);
+      openInspector(agent.id);
     });
     li.append(btn);
     rosterListEl.append(li);
@@ -535,13 +547,19 @@ async function deleteTask(taskId) {
 async function runOfficeStream(payload) {
   if (state.running) return;
   state.running = true;
+  // Tutup laci dan arahkan kamera ke ruang agen agar perjalanan Koordinator terlihat.
+  if (state.drawerOpen) closeDrawer();
+  office3d?.focusPreset("crews");
+  office2d?.focusPreset("crews");
   state.revisionActive = false;
   hudQuickDemo.disabled = true;
   setError("");
   streamRetryBtn.hidden = true;
   streamPill.hidden = false;
   streamDot.dataset.state = "running";
-  streamText.textContent = "Menjalankan 3 agen LangGraph...";
+  streamText.textContent = "Koordinator menyiapkan 4 agen LangGraph...";
+  state.liveDecisions = [];
+  state.liveBudget = null;
 
   for (const id of CREW_ORDER) {
     state.agentStates[id] = { status: "idle", detail: "Menunggu" };
@@ -563,15 +581,12 @@ async function runOfficeStream(payload) {
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
-    let prevAgent = null;
 
     const parseChunk = (chunk) => {
       const line = chunk.split("\n").find((l) => l.startsWith("data: "));
       if (!line) return;
       try {
-        const ev = JSON.parse(line.slice(6));
-        handleStreamEvent(ev, prevAgent);
-        if (ev.type === "node_end") prevAgent = ev.agent;
+        enqueueStreamEvent(JSON.parse(line.slice(6)));
       } catch (_err) {
         // Ignore partial or malformed SSE keepalive frames
       }
@@ -593,6 +608,7 @@ async function runOfficeStream(payload) {
     const friendly = formatNetworkError(err);
     setError(friendly, isNetworkFailure(err));
   } finally {
+    await playbackIdle();
     state.running = false;
     state.revisionActive = false;
     hudQuickDemo.disabled = false;
@@ -602,7 +618,38 @@ async function runOfficeStream(payload) {
   }
 }
 
-function handleStreamEvent(ev, prevAgent) {
+// Event SSE diputar berurutan dengan jeda singkat: alur aslinya selesai dalam hitungan detik,
+// jadi tanpa jeda perjalanan Koordinator ke tiap meja tidak sempat terlihat.
+const playback = { queue: [], busy: false, waiters: [] };
+
+function enqueueStreamEvent(ev) {
+  playback.queue.push(ev);
+  if (!playback.busy) drainPlayback();
+}
+
+async function drainPlayback() {
+  playback.busy = true;
+  while (playback.queue.length) {
+    const ev = playback.queue.shift();
+    try {
+      handleStreamEvent(ev);
+    } catch (err) {
+      console.error("Gagal memutar event", ev.type, err);
+    }
+    const base = PLAYBACK_DELAY[ev.type] || 0;
+    const wait = state.paused ? 0 : ev.agent === "Koordinator" ? base / 2 : base;
+    if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+  }
+  playback.busy = false;
+  for (const resolve of playback.waiters.splice(0)) resolve();
+}
+
+function playbackIdle() {
+  if (!playback.busy && !playback.queue.length) return Promise.resolve();
+  return new Promise((resolve) => playback.waiters.push(resolve));
+}
+
+function handleStreamEvent(ev) {
   if (ev.type === "run_started") {
     state.selectedTaskId = ev.task_id;
     state.expandedTaskId = ev.task_id;
@@ -611,36 +658,46 @@ function handleStreamEvent(ev, prevAgent) {
     streamText.textContent = `Memproses ${ev.profil.target}...`;
     announce(`Eksekusi dimulai untuk ${ev.profil.target}.`);
   } else if (ev.type === "node_start") {
-    if (prevAgent && prevAgent !== ev.agent) {
-      spawnStagePacket(prevAgent, ev.agent, ev.revisi ? "revisi" : "flow");
-    }
     state.agentStates[ev.agent] = {
       status: ev.revisi ? "revising" : "running",
       detail: ev.label || "Bekerja...",
     };
     streamDot.dataset.state = ev.revisi ? "revising" : "running";
-    streamText.textContent = `${ev.agent}: ${ev.label || "Aktif"}`;
+    streamText.textContent = `${AGENT_LABELS[ev.agent] || ev.agent}: ${ev.label || "Aktif"}`;
     syncStageState();
     updateHudAndSidebar();
     renderCrewsPanel();
+  } else if (ev.type === "dispatch") {
+    state.liveDecisions = [...state.liveDecisions, {
+      nomor: ev.nomor, laporan: ev.laporan, ke: ev.to, perintah: ev.perintah, alasan: ev.keterangan, anggaran: ev.anggaran,
+    }];
+    state.liveBudget = ev.anggaran || state.liveBudget;
+    const loopBack = ev.kind === "ulang";
+    if (loopBack) state.revisionActive = true;
+    if (ev.to === "selesai") {
+      state.agentStates.Koordinator = { status: "done", detail: "Hasil dikirim" };
+    } else {
+      state.agentStates.Koordinator = { status: "waiting", detail: `Menunggu laporan ${AGENT_LABELS[ev.to]}` };
+      state.agentStates[ev.to] = { status: "assigned", detail: `Tugas: ${ev.label}` };
+    }
+    stageDispatch(ev.to, ev.label, ev.kind);
+    streamDot.dataset.state = loopBack ? "revising" : "running";
+    streamText.textContent = `Koordinator → ${AGENT_LABELS[ev.to] || ev.to}: ${ev.label}`;
+    syncStageState();
+    updateHudAndSidebar();
   } else if (ev.type === "gateway_call") {
     spawnStagePacket(ev.agent, ev.gateway, "gateway");
     if (state.gatewayStates[ev.gateway]) {
       state.gatewayStates[ev.gateway].latency_ms = ev.duration_ms;
     }
   } else if (ev.type === "node_end") {
-    state.agentStates[ev.agent] = {
-      status: "done",
-      detail: ev.summary || "Selesai",
-    };
+    // Status Koordinator sudah diatur oleh event dispatch.
+    if (ev.agent !== "Koordinator") {
+      state.agentStates[ev.agent] = { status: "done", detail: ev.summary || "Selesai" };
+      spawnStagePacket(ev.agent, "Koordinator", "report");
+    }
     syncStageState();
     updateHudAndSidebar();
-  } else if (ev.type === "edge_revisi") {
-    state.revisionActive = true;
-    spawnStagePacket(ev.from || "Penyusun_Roadmap", ev.to || "Pencarian_Kursus_RAG", "revisi");
-    streamDot.dataset.state = "revising";
-    streamText.textContent = ev.keterangan || `Revisi ${ev.revisi}: ${ev.total_jam} jam melebihi batas ${ev.batas} jam`;
-    syncStageState();
   } else if (ev.type === "run_done") {
     if (ev.snapshot) applySnapshot(ev.snapshot);
     state.selectedTaskId = ev.task?.id || state.selectedTaskId;
@@ -737,7 +794,7 @@ function renderTasksPanel() {
     const empty = el("div", "", "empty-box");
     empty.append(
       el("h3", "Belum ada tugas di antrean"),
-      el("p", "Klik + Misi Baru atau pilih salah satu preset di atas untuk menjalankan 3 agen NgeAI Yuk."),
+      el("p", "Klik + Misi Baru atau pilih salah satu preset di atas untuk menjalankan Koordinator dan 4 agen NgeAI Yuk."),
     );
     panel.append(empty);
     return;
@@ -805,13 +862,13 @@ function renderTasksPanel() {
           box.append(el("p", "Jawaban LLM: dilewati (mode hemat gateway)."));
         }
         if (task.trace?.length) {
-          const steps = task.trace.filter((e) => e.type === "node_end" || e.type === "edge_revisi");
+          const steps = task.trace.filter((e) => e.type === "dispatch" || (e.type === "node_end" && e.agent !== "Koordinator"));
           const traceUl = el("ul", "", "list-stack");
           for (const st of steps) {
-            const label = st.type === "edge_revisi"
-              ? (st.keterangan || `Revisi ${st.revisi}: ${st.total_jam}/${st.batas} jam`)
-              : `${st.agent}: ${st.summary} (${st.duration_ms} ms)`;
-            traceUl.append(el("li", label, "row-sub"));
+            const label = st.type === "dispatch"
+              ? `${st.nomor}. Koordinator → ${AGENT_LABELS[st.to] || st.to}: ${st.label}. ${st.keterangan}`
+              : `   ${AGENT_LABELS[st.agent] || st.agent} melapor: ${st.summary} (${st.duration_ms} ms)`;
+            traceUl.append(el("li", label, st.type === "dispatch" ? "row-sub trace-dispatch" : "row-sub"));
           }
           box.append(traceUl);
         }
@@ -1152,8 +1209,8 @@ function renderCrewsPanel() {
 
   const logicCard = el("div", "", "row-card");
   logicCard.append(
-    el("div", "Kontrol Gerbang Revisi LangGraph", "row-title"),
-    el("p", "Tentukan berapa kali Penyusun Roadmap boleh mengirim balik ke Pencarian Kursus RAG jika total jam melebihi anggaran.", "row-sub"),
+    el("div", "Anggaran Revisi Koordinator", "row-title"),
+    el("p", "Tentukan berapa kali Koordinator boleh meminta Pencarian Kursus RAG mencari ulang jika Penyusun Roadmap melaporkan total jam melebihi anggaran.", "row-sub"),
   );
   const seg = el("div", "", "segmented");
   seg.setAttribute("role", "group");
@@ -1360,7 +1417,6 @@ btnPause.addEventListener("click", () => {
 });
 
 hudQuickDemo.addEventListener("click", () => {
-  openDrawerPanel("tasks");
   runOfficeStream({
     preferensi: "karier",
     target: "Data Analyst",
@@ -1473,7 +1529,6 @@ missionForm.addEventListener("submit", (e) => {
     return;
   }
   missionDialog.close();
-  openDrawerPanel("tasks");
   runOfficeStream(payload);
 });
 
