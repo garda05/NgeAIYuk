@@ -2,145 +2,1182 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f6f0">
-  <title>NgeAI Yuk | Navigator Karier</title>
-  <link rel="stylesheet" href="/app.css">
-  <script src="/app.js" defer></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c111a">
+  <title>NgeAI Yuk · Navigator Karier, Standar Gaji &amp; Strategi Skill Tech Indonesia</title>
+  <link rel="stylesheet" href="/app.css?v=20261222j">
+  <script type="module" src="/app.js?v=20261222j"></script>
 </head>
 <body>
-  <a class="skip" href="#profil">Ke profil belajar</a>
-  <header class="site-header">
-    <div class="header-inner shell">
-      <a class="brand" href="/" aria-label="NgeAI Yuk, beranda">
-        <span class="brand-mark" aria-hidden="true">N</span>
-        <span>NgeAI Yuk<span class="brand-period">.</span></span>
+  <a class="skip" href="#perencana">Langsung ke perencana karier</a>
+
+  <header class="site-header" id="site-header" data-scrolled="false" data-past-hero="false">
+    <div class="header-perimeter">
+      <a class="brand" href="#beranda" data-view-link="home" aria-label="NgeAI Yuk, halaman utama">
+        <span class="brand-wordmark">NGEAI YUK</span>
       </a>
-      <nav aria-label="Navigasi utama">
-        <a href="#profil" aria-current="location">Rencana belajar</a>
-        <a href="#alur-agen" id="link-alur">Alur agen</a>
-        <a href="/office">3D Office</a>
+
+      <nav class="desktop-nav" aria-label="Navigasi utama">
+        <a href="#beranda" data-view-link="home">Beranda</a>
+        <a href="#rencana" data-view-link="rencana">Rencana</a>
+        <a href="#tanya-ai" data-view-link="chat">Tanya AI</a>
+        <a href="#latihan" data-view-link="latihan">Latihan</a>
+        <a href="#karier" data-view-link="karier">Karier &amp; Gaji</a>
+        <a href="/office">Ruang 3D</a>
       </nav>
-      <span class="local-status"><span aria-hidden="true"></span> LLM: Groq / lokal</span>
+
+      <button type="button" class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-nav-sheet">
+        <span>Menu</span>
+      </button>
+    </div>
+
+    <div class="mobile-nav-sheet" id="mobile-nav-sheet" hidden>
+      <nav aria-label="Navigasi seluler">
+        <a href="#beranda" data-view-link="home">Beranda</a>
+        <a href="#rencana" data-view-link="rencana">Rencana Belajar</a>
+        <a href="#tanya-ai" data-view-link="chat">Tanya AI</a>
+        <a href="#latihan" data-view-link="latihan">Latihan &amp; Kuis</a>
+        <a href="#karier" data-view-link="karier">Karier &amp; Gaji</a>
+        <a href="/office">Ruang 3D</a>
+      </nav>
     </div>
   </header>
 
-  <main class="shell">
-    <div class="intro">
-      <h1>Susun rencana <em>belajarmu.</em></h1>
-      <p>Pilih skill yang ingin kamu pelajari, atau minta dibantu memilihkannya dari peran yang kamu tuju. Susun jadwal dari kursus Coursera yang sesuai.</p>
+  <main>
+    <div class="dark-opening-suite" id="dark-opening-suite" data-spa-view="home">
+      <section class="hero-scroll-stage" id="hero-stage" aria-label="Pengantar NgeAI Yuk">
+        <div class="hero-sticky">
+          <div class="hero-media-stack" id="hero-media-stack" aria-hidden="true">
+            <img class="hero-poster-img" src="/media/hero-ai-poster.jpg" alt="" width="1280" height="720" fetchpriority="high">
+            <video id="hero-video-agentic" class="hero-video is-active" width="1920" height="1080" autoplay muted loop playsinline preload="auto" poster="/media/hero-ai-poster.jpg">
+              <source src="/media/hero-agentic.mp4" type="video/mp4">
+            </video>
+            <video id="hero-video-rag" class="hero-video" width="1920" height="1080" autoplay muted loop playsinline preload="metadata" poster="/media/hero-ai-poster.jpg">
+              <source src="/media/hero-llm-rag.mp4" type="video/mp4">
+            </video>
+            <div class="hero-ambient-wash"></div>
+            <div class="hero-center-vignette"></div>
+          </div>
+
+          <div class="hero-focal-center" id="hero-copy">
+            <h1>Temukan arah karier, skill, dan kisaran gaji di Indonesia</h1>
+            <p class="hero-quiet-lead">
+              Pilih profesi atau skill yang ingin kamu pelajari, lalu dapatkan panduan belajar mingguan, gambaran gaji, dan tanya jawab langsung bersama asisten AI.
+            </p>
+
+            <div class="hero-cta-row">
+              <a class="btn-hero-light" href="#rencana" data-view-link="rencana">Buat Rencana Karier</a>
+              <a class="btn-hero-ghost" href="#tanya-ai" data-view-link="chat">Tanya AI</a>
+            </div>
+          </div>
+
+          <button type="button" class="hero-pause-btn" id="hero-video-pause" aria-pressed="false" aria-label="Jeda animasi latar" title="Jeda atau putar animasi latar">
+            <span class="icon-pause" aria-hidden="true"><i></i><i></i></span>
+            <span class="icon-play" aria-hidden="true"></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="skill-marquee-section" id="skill-marquee-section" aria-label="Pintasan skill populer di pasar kerja Indonesia">
+        <nav class="hero-focal-nav hero-skill-marquee" aria-label="Pintasan skill populer di pasar kerja Indonesia">
+          <div class="hero-marquee-track" id="hero-marquee-track">
+            <div class="hero-marquee-group">
+              <button type="button" class="focal-item" data-hero-goal="skill|Figma System||4|4" data-reel="agentic">
+                <span class="ascii-logo" aria-hidden="true">.--.--.
+|()|()|
+|()|--'</span>
+                <span class="skill-wordmark">Figma System</span>
+              </button>
+
+              <button type="button" class="focal-item" data-hero-goal="skill|SQL||4|5" data-reel="rag">
+                <span class="ascii-logo" aria-hidden="true">.====.
+|====|
+'===='</span>
+                <span class="skill-wordmark">SQL</span>
+              </button>
+
+              <button type="button" class="focal-item" data-hero-goal="skill|Python||4|5" data-reel="rag">
+                <span class="ascii-logo" aria-hidden="true"> .--. 
+|o__ |
+ |__o|</span>
+                <span class="skill-wordmark">Python</span>
+              </button>
+
+              <button type="button" class="focal-item" data-hero-goal="skill|Typescript||4|4" data-reel="agentic">
+                <span class="ascii-logo" aria-hidden="true">+-----+
+| TS  |
++-----+</span>
+                <span class="skill-wordmark">Typescript</span>
+              </button>
+
+              <button type="button" class="focal-item" data-hero-goal="skill|Data Analytics||5|5" data-reel="agentic">
+                <span class="ascii-logo" aria-hidden="true">    _ 
+  _|#|
+_|#|#|</span>
+                <span class="skill-wordmark">Data Analytics</span>
+              </button>
+
+              <button type="button" class="focal-item" data-hero-goal="skill|Go||4|5" data-reel="rag">
+                <span class="ascii-logo" aria-hidden="true"> .===.
+| GO  |
+ '==='</span>
+                <span class="skill-wordmark">Go</span>
+              </button>
+
+              <button type="button" class="focal-item" data-hero-goal="skill|Design Tokens||4|4" data-reel="agentic">
+                <span class="ascii-logo" aria-hidden="true">[#][:]
+[:][#]
+'--'--'</span>
+                <span class="skill-wordmark">Design Tokens</span>
+              </button>
+
+              <button type="button" class="focal-item" data-hero-goal="skill|PHP/Laravel||4|5" data-reel="agentic">
+                <span class="ascii-logo" aria-hidden="true">&lt;?php 
+  ::  
+ ?&gt;   </span>
+                <span class="skill-wordmark">PHP/Laravel</span>
+              </button>
+
+              <button type="button" class="focal-item" data-hero-goal="skill|Bash / Terraform||4|5" data-reel="rag">
+                <span class="ascii-logo" aria-hidden="true"> .--. 
+(____)
+ $ &gt;_ </span>
+                <span class="skill-wordmark">Bash / Terraform</span>
+              </button>
+
+              <button type="button" class="focal-item" data-hero-goal="skill|API OpenAPI Specs||4|4" data-reel="rag">
+                <span class="ascii-logo" aria-hidden="true">{api:}
+ /v1/ 
+'----'</span>
+                <span class="skill-wordmark">OpenAPI Specs</span>
+              </button>
+            </div>
+          </div>
+        </nav>
+      </section>
+
+      <section class="hero-city-stage" id="hero-city-stage" aria-labelledby="city-stage-heading">
+        <div class="city-canvas-shell">
+          <div class="city-stage-caption">
+            <span class="city-eyebrow" id="city-stage-heading">3D Office</span>
+            <p>Pantau dan kendalikan penyusunan rencana karier, standar gaji, serta jadwal belajar mingguanmu secara visual di dalam satu ruang kerja interaktif.</p>
+          </div>
+          <div class="city-canvas-frame">
+            <canvas id="campus-city-canvas" width="1180" height="640" aria-label="Visualisasi kota isometrik 3D Office NgeAI Yuk"></canvas>
+          </div>
+          <div class="city-toolbar">
+            <a class="btn-hero-light city-tool-link" href="/office">Masuk ke 3D Office</a>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <div class="workspace">
-      <section class="card profile-card" id="profil" tabindex="-1" aria-labelledby="profil-title">
-        <div class="panel-heading">
-          <h2 id="profil-title">Profil belajar</h2>
-          <button class="sample-button" type="button" id="isi-contoh">Isi contoh</button>
+    <section class="workspace-section home-overview-section" id="home-overview" data-spa-view="home" aria-labelledby="home-overview-title">
+      <div class="content-wrap">
+        <div class="home-overview-head">
+          <h2 id="home-overview-title">Semua kebutuhan persiapan karier digital dalam 4 menu</h2>
+          <p>Pilih fitur sesuai kebutuhanmu tanpa perlu menggulir halaman panjang.</p>
         </div>
 
-        <form id="profile-form">
-          <fieldset class="goal-options">
-            <legend>Apa tujuan belajarmu?</legend>
-            <div class="field-pair">
-              <label><input name="preferensi" type="radio" value="skill" checked>Pilih skill</label>
-              <label><input name="preferensi" type="radio" value="karier">Bantu pilihkan skill</label>
+        <div class="home-feature-grid">
+          <button type="button" class="home-feature-card" data-view-link="rencana">
+            <span class="home-feature-kicker">01 · Perencana</span>
+            <h3>Rencana</h3>
+            <p>Masukkan target profesi atau skill serta waktu luangmu untuk mendapatkan jadwal belajar mingguan dan kisaran gaji.</p>
+            <span class="home-feature-link">Buka Rencana</span>
+          </button>
+
+          <button type="button" class="home-feature-card" data-view-link="chat">
+            <span class="home-feature-kicker">02 · Percakapan</span>
+            <h3>Tanya AI</h3>
+            <p>Ngobrol santai untuk tanya gaji, bandingkan dua profesi, atau ubah target dan jam belajar langsung di satu chat.</p>
+            <span class="home-feature-link">Buka Tanya AI</span>
+          </button>
+
+          <button type="button" class="home-feature-card" data-view-link="latihan">
+            <span class="home-feature-kicker">03 · Pendamping</span>
+            <h3>Latihan</h3>
+            <p>Ikuti peta 5 langkah menuju siap melamar, kuis singkat seputar pasar kerja, dan catatan belajar mingguan.</p>
+            <span class="home-feature-link">Buka Latihan</span>
+          </button>
+
+          <button type="button" class="home-feature-card" data-view-link="karier">
+            <span class="home-feature-kicker">04 · Referensi</span>
+            <h3>Karier &amp; Gaji</h3>
+            <p>Saring dan bandingkan 480 profil praktisi teknologi Indonesia berdasarkan profesi, jenjang, dan pola kerja.</p>
+            <span class="home-feature-link">Buka Karier &amp; Gaji</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace-section spa-subview" id="perencana" data-spa-view="rencana" tabindex="-1" aria-labelledby="perencana-title" hidden>
+      <div class="content-wrap">
+        <button type="button" class="spa-back-btn" data-view-link="home">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3.5M7.5 4L3.5 8L7.5 12" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Kembali ke Beranda</span>
+        </button>
+        <div class="composer-intro">
+          <h2 id="perencana-title">Target karier atau skill apa yang ingin kamu siapkan?</h2>
+          <p>Tulis profesi tujuan atau satu skill teknis, atur kuota waktu mingguanmu, dan dapatkan standar gaji pasar Indonesia, dampak keahlian AI, bukti profil praktisi nyata, serta tahapan latihan per minggu.</p>
+        </div>
+
+        <div class="composer-split-layout">
+          <form class="composer-shell" id="profile-form">
+          <div class="composer-top-bar">
+            <div class="mode-pill-switch" role="radiogroup" aria-label="Mode perencanaan">
+              <label class="mode-pill-item">
+                <input name="preferensi" type="radio" value="karier" checked>
+                <span>Jalur Karier</span>
+              </label>
+              <label class="mode-pill-item">
+                <input name="preferensi" type="radio" value="skill">
+                <span>Fokus 1 Skill</span>
+              </label>
             </div>
-          </fieldset>
 
-          <div>
-            <label for="target"><span id="target-label">Skill yang ingin dipelajari</span></label>
-            <input id="target" name="target" type="text" maxlength="100" aria-describedby="target-hint" placeholder="Cari skill atau kegiatan yang ingin dicoba" autocomplete="off" required>
-            <p class="hint" id="target-hint" aria-live="polite">Pilih skill yang tersedia di katalog atau mulai dengan mengetik.</p>
-            <ul class="skill-options" id="skill-options" aria-label="Pilihan skill dari katalog" hidden></ul>
+            <button class="text-action-btn" type="button" id="isi-contoh">Isi contoh otomatis</button>
           </div>
 
-          <label id="known-skills" hidden>Skill yang sudah kamu kuasai <span class="optional">opsional</span>
-            <textarea name="skill" rows="2" maxlength="500" aria-describedby="hint-skill" placeholder="Misalnya Excel, SQL" disabled>Excel</textarea>
-            <span class="hint" id="hint-skill">Pisahkan tiap skill dengan koma.</span>
-          </label>
+          <div class="composer-main-field">
+            <label for="target" class="composer-field-label" id="target-label">Profesi karier yang ingin kamu capai</label>
+            <input id="target" class="composer-hero-input" name="target" type="text" maxlength="100" aria-describedby="target-hint" placeholder="Ketik karier, misalnya UI/UX Designer, Data Scientist, atau Backend..." autocomplete="off" required>
+            <p class="composer-hint" id="target-hint" aria-live="polite">Pilih salah satu pintasan populer di bawah atau mulai mengetik.</p>
 
-          <div class="field-pair">
-            <label>Jam per minggu
-              <span class="number-field"><input name="jam" type="number" value="4" min="1" max="168" required><span aria-hidden="true">jam</span></span>
-            </label>
-            <label>Durasi rencana
-              <span class="number-field"><input name="minggu" type="number" value="5" min="1" max="520" required><span aria-hidden="true">minggu</span></span>
-            </label>
+            <ul class="inline-suggestions" id="skill-options" aria-label="Saran dari data survei" hidden></ul>
+
+            <div class="popular-inline-row" aria-label="Pintasan rencana populer">
+              <span class="popular-inline-label">Populer:</span>
+              <button type="button" class="soft-chip" data-starter="karier|UI/UX Designer|CSS3|4|4">UI/UX Designer</button>
+              <button type="button" class="soft-chip" data-starter="karier|Data Scientist|SQL|4|5">Data Scientist</button>
+              <button type="button" class="soft-chip" data-starter="karier|Software Engineer Frontend|CSS3|4|5">Frontend Engineer</button>
+              <button type="button" class="soft-chip" data-starter="karier|Machine Learning Engineer|SQL|5|5">ML Engineer</button>
+              <button type="button" class="soft-chip" data-starter="skill|SQL||4|5">SQL</button>
+              <button type="button" class="soft-chip" data-starter="skill|Python||4|5">Python</button>
+              <button type="button" class="soft-chip" data-starter="skill|Figma System||4|4">Figma System</button>
+            </div>
           </div>
 
-          <label>Pertanyaan tentang kursus <span class="optional">opsional</span>
-            <textarea name="pertanyaan" rows="2" maxlength="300" placeholder="Apa yang akan saya pelajari di kursus ini?"></textarea>
-          </label>
+          <div class="composer-extra-row" id="known-skills">
+            <label for="known-skill-input">Skill atau tool yang sudah kamu miliki <span class="optional-tag">(opsional, pisahkan dengan koma)</span></label>
+            <input id="known-skill-input" name="skill" type="text" maxlength="500" value="CSS3" placeholder="Contoh: CSS3, SQL, atau kosongkan jika mulai dari awal">
+          </div>
+
+          <div class="composer-extra-row">
+            <label for="input-pertanyaan">Fokus karier atau preferensi kerja <span class="optional-tag">(opsional)</span></label>
+            <input id="input-pertanyaan" name="pertanyaan" type="text" maxlength="300" placeholder="Contoh: Utamakan profil entry-level dengan pola kerja WFH atau Hybrid di Indonesia">
+          </div>
 
           <p class="form-error" id="form-error" role="alert" hidden></p>
-          <button class="submit-button" type="submit" id="submit-profile">
-            <span>Buat rencana belajar</span><span class="arrow" aria-hidden="true"></span>
-          </button>
-        </form>
-      </section>
 
-      <section class="card result-card" id="rencana" aria-labelledby="rencana-title">
-        <div class="panel-heading result-heading">
-          <h2 id="rencana-title">Rencana belajar</h2>
-          <span class="result-label" id="result-label">Belum dibuat</span>
+          <div class="composer-bottom-bar">
+            <div class="inline-time-controls">
+              <label class="inline-num-group" for="input-jam">
+                <span>Waktu luang</span>
+                <span class="compact-num-wrap">
+                  <input id="input-jam" name="jam" type="number" value="4" min="1" max="168" required>
+                  <i aria-hidden="true">jam/mgg</i>
+                </span>
+              </label>
+
+              <span class="time-sep" aria-hidden="true">×</span>
+
+              <label class="inline-num-group" for="input-minggu">
+                <span>Durasi</span>
+                <span class="compact-num-wrap">
+                  <input id="input-minggu" name="minggu" type="number" value="5" min="1" max="520" required>
+                  <i aria-hidden="true">minggu</i>
+                </span>
+              </label>
+
+              <span class="total-hours-badge" id="total-budget-readout" aria-live="polite">= 20 jam</span>
+            </div>
+
+            <button class="btn-dark-primary composer-submit-btn" type="submit" id="submit-profile">
+              <span>Susun Strategi</span>
+            </button>
+          </div>
+        </form>
+
+          <!-- Panggung Kanan: Animasi Kubah Habitat AI & Maskot Robot Nusantara Melambai -->
+          <aside class="composer-mascot-stage" aria-label="Asisten Robot NgeAI Yuk" data-ambient-scene>
+            <div class="mascot-dome-figure">
+              <svg class="mascot-dome-svg" viewBox="0 0 460 430" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Kubah Kaca Habitat Studio AI Dingin (Terinspirasi Kubah Hero Navraa) -->
+                <path d="M58 362 C58 178, 126 52, 230 52 C334 52, 402 178, 402 362 Z" fill="#e9eef6"/>
+                <path d="M76 362 C76 192, 138 72, 230 72 C322 72, 384 192, 384 362 Z" fill="#eef3f9"/>
+                <!-- Kilau Kaca Melengkung di Kiri Atas Kubah -->
+                <path d="M106 206 C122 134, 162 92, 212 82" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-opacity="0.82"/>
+
+                <!-- Gelembung Cincin Data Mengambang Naik -->
+                <circle class="dome-bubble is-b1" cx="118" cy="142" r="8" stroke="#64748b" stroke-width="2.4" stroke-opacity="0.55"/>
+                <circle class="dome-bubble is-b2" cx="356" cy="96" r="10.5" stroke="#64748b" stroke-width="2.6" stroke-opacity="0.55"/>
+                <circle class="dome-bubble is-b3" cx="382" cy="156" r="6.5" stroke="#94a3b8" stroke-width="2.2" stroke-opacity="0.65"/>
+                <circle class="dome-bubble is-b4" cx="96" cy="214" r="5.5" stroke="#94a3b8" stroke-width="2" stroke-opacity="0.6"/>
+
+                <!-- Mini Data-Drone Melayang Halus di Belakang Maskot (Monokromatik Slate) -->
+                <g class="dome-microbot is-m1">
+                  <rect x="86" y="168" width="24" height="12" rx="6" fill="#334155"/>
+                  <circle cx="94" cy="174" r="2.2" fill="#e2e8f0"/>
+                  <path d="M80 174 L86 170 V178 Z" fill="#64748b"/>
+                </g>
+                <g class="dome-microbot is-m2">
+                  <rect x="330" y="132" width="22" height="11" rx="5.5" fill="#475569"/>
+                  <circle cx="337" cy="137.5" r="2" fill="#e2e8f0"/>
+                  <path d="M352 132 L358 137.5 L352 143 Z" fill="#94a3b8"/>
+                </g>
+
+                <!-- Ornamen Kiri: Cabang Sirkuit Neural & Batu Data (Bergoyang Halus) -->
+                <g class="dome-stalk-left">
+                  <path d="M98 358 C92 316, 68 272, 62 232" stroke="#64748b" stroke-width="14" stroke-linecap="round"/>
+                  <path d="M98 358 C98 308, 96 258, 98 214" stroke="#94a3b8" stroke-width="14" stroke-linecap="round"/>
+                  <path d="M100 358 C108 318, 122 276, 126 236" stroke="#64748b" stroke-width="13" stroke-linecap="round"/>
+                  <circle cx="63" cy="232" r="3.5" fill="#ffffff" fill-opacity="0.8"/>
+                  <circle cx="98" cy="216" r="3.5" fill="#ffffff" fill-opacity="0.8"/>
+                  <circle cx="126" cy="236" r="3.5" fill="#ffffff" fill-opacity="0.8"/>
+                </g>
+
+                <!-- Ornamen Kanan: Tunas Sinyal Data & Modul Kristal AI -->
+                <g class="dome-stalk-right">
+                  <path d="M346 356 C344 304, 348 254, 346 208" stroke="#475569" stroke-width="5.5" stroke-linecap="round"/>
+                  <ellipse cx="334" cy="236" rx="11" ry="5.5" transform="rotate(-22 334 236)" fill="#64748b"/>
+                  <ellipse cx="358" cy="260" rx="11" ry="5.5" transform="rotate(20 358 260)" fill="#64748b"/>
+                  <ellipse cx="334" cy="288" rx="11" ry="5.5" transform="rotate(-20 334 288)" fill="#64748b"/>
+                  <ellipse cx="358" cy="312" rx="11" ry="5.5" transform="rotate(18 358 312)" fill="#64748b"/>
+                </g>
+
+                <!-- Alas Panggung Elips Studio -->
+                <ellipse cx="230" cy="366" rx="188" ry="28" fill="#cbd5e1"/>
+                <ellipse cx="230" cy="362" rx="188" ry="26" fill="#e2e8f0"/>
+
+                <!-- Modul Pod Kiri & Kanan di Atas Alas -->
+                <path d="M98 362 C98 334, 124 322, 152 334 C162 339, 168 349, 168 362 Z" fill="#cbd5e1"/>
+                <rect x="156" y="324" width="11" height="38" rx="5.5" fill="#64748b"/>
+                <rect x="170" y="336" width="10" height="26" rx="5" fill="#94a3b8"/>
+
+                <g>
+                  <!-- Mahkota Sensor AI di Atas Batu Kanan (Monokromatik Steel-Slate) -->
+                  <path d="M372 318 L360 286 M378 316 L374 280 M384 316 L388 280 M390 318 L402 286" stroke="#475569" stroke-width="5.5" stroke-linecap="round"/>
+                  <circle cx="360" cy="285" r="3.5" fill="#94a3b8"/>
+                  <circle cx="374" cy="279" r="3.5" fill="#cbd5e1"/>
+                  <circle cx="388" cy="279" r="3.5" fill="#cbd5e1"/>
+                  <circle cx="402" cy="285" r="3.5" fill="#94a3b8"/>
+                  <path d="M348 362 C350 326, 366 314, 386 316 C404 318, 414 334, 416 362 Z" fill="#cbd5e1"/>
+                  <path d="M356 362 C358 338, 370 328, 388 330 C402 332, 410 344, 412 362 Z" fill="#94a3b8"/>
+                </g>
+
+                <!-- Bayangan Kaki Maskot -->
+                <ellipse cx="230" cy="363" rx="68" ry="10" fill="#94a3b8" fill-opacity="0.45"/>
+
+                <!-- MASKOT UTAMA: Robot AI Nusantara Chibi Melambai Ramah (Sesuai Gambar Referensi) -->
+                <g class="dome-robot-body">
+                  <!-- Lengan Kiri Melambai Ramah di Ruang Terbuka ("Halo!") -->
+                  <g class="dome-robot-wave-arm">
+                    <path d="M166 276 C134 270, 106 256, 90 238" stroke="#ffffff" stroke-width="23" stroke-linecap="round"/>
+                    <path d="M166 276 C134 270, 106 256, 90 238" stroke="#18181b" stroke-width="23" stroke-linecap="round" stroke-opacity="0.08"/>
+                    <path d="M108 253 L89 237" stroke="#b91c1c" stroke-width="24" stroke-linecap="round"/>
+                    <circle cx="87" cy="235" r="12" fill="#b91c1c" stroke="#18181b" stroke-width="2.2"/>
+                  </g>
+
+                  <!-- Lengan Kanan Rileks di Samping Badan -->
+                  <g>
+                    <path d="M292 274 C308 288, 316 306, 312 324" stroke="#ffffff" stroke-width="23" stroke-linecap="round"/>
+                    <path d="M313 310 L311 325" stroke="#b91c1c" stroke-width="24" stroke-linecap="round"/>
+                    <circle cx="311" cy="326" r="12" fill="#b91c1c" stroke="#18181b" stroke-width="2.2"/>
+                  </g>
+
+                  <!-- Sepatu/Kaki Robot -->
+                  <ellipse cx="198" cy="356" rx="24" ry="11" fill="#111622"/>
+                  <ellipse cx="262" cy="356" rx="24" ry="11" fill="#111622"/>
+
+                  <!-- Badan: Kemeja Putih, Sabuk Hijau-Merah & Rompi Hitam Motif Emas Nusantara -->
+                  <path d="M166 266 C166 252, 188 246, 230 246 C272 246, 294 252, 294 266 L298 348 H162 Z" fill="#ffffff" stroke="#18181b" stroke-width="2.6"/>
+                  <!-- Kerah Kemeja -->
+                  <path d="M214 248 V264 H222 L230 278 L238 264 H246 V248" stroke="#64748b" stroke-width="2" fill="none"/>
+                  <!-- Sabuk Pinggang Hijau Gelap & Merah Marun -->
+                  <rect x="196" y="328" width="68" height="8" fill="#134e4a"/>
+                  <rect x="194" y="336" width="72" height="12" fill="#b91c1c"/>
+
+                  <!-- Rompi Adat Hitam Kiri + Motif Oval & Bintang Berlian Emas Batik Maskot -->
+                  <path d="M168 256 L202 253 L214 304 L202 348 H162 Z" fill="#111318" stroke="#18181b" stroke-width="1.8"/>
+                  <path d="M186 263 L191 269 L186 275 L181 269 Z" fill="#f4b04f"/>
+                  <ellipse cx="187" cy="296" rx="11" ry="18" stroke="#f4b04f" stroke-width="3.2" fill="none"/>
+                  <ellipse cx="187" cy="296" rx="5.5" ry="11" fill="#f4b04f"/>
+                  <path d="M186 322 L191 328 L186 334 L181 328 Z" fill="#f4b04f"/>
+
+                  <!-- Rompi Adat Hitam Kanan + Motif Oval & Bintang Berlian Emas Batik Maskot -->
+                  <path d="M292 256 L258 253 L246 304 L258 348 H298 Z" fill="#111318" stroke="#18181b" stroke-width="1.8"/>
+                  <path d="M274 263 L279 269 L274 275 L269 269 Z" fill="#f4b04f"/>
+                  <ellipse cx="273" cy="296" rx="11" ry="18" stroke="#f4b04f" stroke-width="3.2" fill="none"/>
+                  <ellipse cx="273" cy="296" rx="5.5" ry="11" fill="#f4b04f"/>
+                  <path d="M274 322 L279 328 L274 334 L269 328 Z" fill="#f4b04f"/>
+
+                  <!-- Kepala Helm Kapsul Putih-Merah & Visor OLED Hitam Besar -->
+                  <g class="dome-robot-head">
+                    <!-- Kubah Sensor Merah di Puncak Kepala -->
+                    <path d="M204 108 C204 95, 256 95, 256 108 L262 116 H198 Z" fill="#b91c1c" stroke="#18181b" stroke-width="2.5"/>
+
+                    <!-- Modul Telinga Kiri (Putih + Puncak Bertingkat Merah) -->
+                    <rect x="104" y="138" width="24" height="86" rx="11" fill="#ffffff" stroke="#18181b" stroke-width="2.5"/>
+                    <path d="M104 118 C104 110, 120 110, 120 118 V126 H128 V154 H104 Z" fill="#b91c1c" stroke="#18181b" stroke-width="2.4"/>
+
+                    <!-- Modul Telinga Kanan (Putih + Puncak Bertingkat Merah) -->
+                    <rect x="332" y="138" width="24" height="86" rx="11" fill="#ffffff" stroke="#18181b" stroke-width="2.5"/>
+                    <path d="M356 118 C356 110, 340 110, 340 118 V126 H332 V154 H356 Z" fill="#b91c1c" stroke="#18181b" stroke-width="2.4"/>
+
+                    <!-- Cangkang Helm Putih Utama -->
+                    <rect x="124" y="112" width="212" height="134" rx="58" fill="#ffffff" stroke="#18181b" stroke-width="2.8"/>
+                    <path d="M148 232 C184 244, 276 244, 312 232" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+
+                    <!-- Layar Visor OLED Hitam Pekat -->
+                    <rect x="142" y="128" width="176" height="100" rx="42" fill="#090b10"/>
+
+                    <!-- Mata Digital Besar Berkedip & Alis Melengkung Ramah -->
+                    <g class="nara-eyes">
+                      <path d="M182 152 Q200 139 218 152" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+                      <path d="M242 152 Q260 139 278 152" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+
+                      <ellipse cx="200" cy="182" rx="15.5" ry="23" fill="#ffffff"/>
+                      <ellipse cx="201" cy="184" rx="10" ry="15.5" fill="#2c3e55"/>
+                      <circle cx="205" cy="175" r="4.2" fill="#ffffff"/>
+                      <circle cx="196" cy="191" r="2" fill="#ffffff"/>
+
+                      <ellipse cx="260" cy="182" rx="15.5" ry="23" fill="#ffffff"/>
+                      <ellipse cx="261" cy="184" rx="10" ry="15.5" fill="#2c3e55"/>
+                      <circle cx="265" cy="175" r="4.2" fill="#ffffff"/>
+                      <circle cx="256" cy="191" r="2" fill="#ffffff"/>
+                    </g>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </aside>
         </div>
+
         <p class="sr-only" id="pengumuman" role="status"></p>
 
-        <div class="empty-state" id="empty-state">
-          <ol class="route" aria-label="Tahapan pembuatan rencana">
-            <li><span class="route-point" aria-hidden="true">1</span><span>Pemetaan<br>skill</span></li>
-            <li><span class="route-point" aria-hidden="true">2</span><span>Pencarian<br>kursus</span></li>
-            <li><span class="route-point" aria-hidden="true">3</span><span>Jadwal<br>mingguan</span></li>
-          </ol>
-          <div class="empty-message">
-            <h3 id="empty-title">Rencanamu akan muncul di sini.</h3>
-            <p id="empty-copy">Pilih tujuan untuk mendapatkan satu rekomendasi kursus beserta pembagian jam belajarnya.</p>
+        <div class="live-progress-strip" id="empty-state" hidden>
+          <div class="live-progress-top">
+            <strong id="live-console-stage">Koordinator sedang membagi tugas ke 6 agen spesialis...</strong>
+            <span class="status-pill" id="result-label" data-status="busy">Sedang dianalisis</span>
           </div>
+          <ul class="live-steps-inline" id="live-agent-grid" aria-label="Tahapan analisis 6 agen spesialis"></ul>
         </div>
 
-        <section class="no-plan" id="no-plan" tabindex="-1" aria-labelledby="no-plan-title" hidden>
+        <section class="no-plan-sheet" id="no-plan" tabindex="-1" aria-labelledby="no-plan-title" hidden>
           <h3 id="no-plan-title"></h3>
           <p id="no-plan-copy"></p>
+          <div id="no-plan-market"></div>
           <div class="no-plan-actions" id="no-plan-actions"></div>
         </section>
-
-        <div class="result-content" id="result-content" hidden>
-          <div class="tabs" role="tablist" aria-label="Bagian rencana belajar">
-            <button id="tab-ringkasan" type="button" role="tab" aria-controls="panel-ringkasan" aria-selected="true">Ringkasan</button>
-            <button id="tab-kursus" type="button" role="tab" aria-controls="panel-kursus" aria-selected="false" tabindex="-1">Kursus</button>
-            <button id="tab-jadwal" type="button" role="tab" aria-controls="panel-jadwal" aria-selected="false" tabindex="-1">Jadwal</button>
-            <button id="tab-jejak" type="button" role="tab" aria-controls="panel-jejak" aria-selected="false" tabindex="-1">Jejak agen</button>
-          </div>
-          <div id="panel-ringkasan" class="tab-panel" role="tabpanel" aria-labelledby="tab-ringkasan" tabindex="0"></div>
-          <div id="panel-kursus" class="tab-panel" role="tabpanel" aria-labelledby="tab-kursus" tabindex="0" hidden></div>
-          <div id="panel-jadwal" class="tab-panel" role="tabpanel" aria-labelledby="tab-jadwal" tabindex="0" hidden></div>
-          <div id="panel-jejak" class="tab-panel" role="tabpanel" aria-labelledby="tab-jejak" tabindex="0" hidden></div>
-        </div>
-      </section>
-    </div>
-
-    <details class="workflow" id="alur-agen">
-      <summary><span>Alur agen LangGraph</span><span class="expand" aria-hidden="true"></span></summary>
-      <div class="workflow-body">
-        <div class="workflow-graph">
-          <img src="/graf.svg" width="920" height="680" alt="Graf LangGraph pola supervisor. Mulai menuju Koordinator. Koordinator mengirim tugas ke salah satu dari empat agen (Pemetaan Skill, Pencarian Kursus RAG, Validasi Kursus, Penyusun Roadmap) atau ke Selesai, dan setiap agen melapor kembali ke Koordinator. Tabel di sampingnya merangkum kebijakan Koordinator: laporan agen menentukan tugas berikutnya." loading="lazy">
-          <a href="/graf.svg" target="_blank" rel="noopener">Buka graf ukuran penuh</a>
-        </div>
-        <ol>
-          <li><strong>Koordinator (supervisor)</strong><p>Menerima profil, mengirim tugas ke satu agen, lalu membaca laporannya untuk memutuskan langkah berikutnya. Koordinator memegang semua batas: satu revisi durasi, satu pemeriksaan ulang mutu, satu pindah skill, dan maksimal 20 langkah. Setiap keputusannya dicatat di tab Jejak agen.</p></li>
-          <li><strong>Pemetaan skill</strong><p>Cocokkan satu skill ke katalog, atau usulkan satu skill dari kursus acuan peran beserta buktinya. Jika katalog tidak punya bukti, alur berhenti dengan penjelasan.</p></li>
-          <li><strong>Pencarian kursus RAG</strong><p>Urutkan kandidat: capaian belajar menyebut skill, lalu Beginner, lalu skor BGE. LLM (Groq, atau Qwen lokal sebagai cadangan) memilih satu dari hingga tiga kandidat teratas yang muat dan sama relevannya, lalu menunjuk capaian belajar sebagai bukti.</p></li>
-          <li><strong>Validasi kursus</strong><p>Periksa usulan sebelum dijadwalkan: data sama dengan CSV, tag skill, level, bukti capaian belajar, dan bahasa. Kursus berbahasa selain Inggris dikembalikan ke pencarian jika ada alternatif berbahasa Inggris yang muat.</p></li>
-          <li><strong>Penyusun roadmap</strong><p>Periksa waktu dan laporkan ke Koordinator: muat, terlalu panjang, atau tidak ada yang muat. Koordinator yang memutuskan cari ulang, pindah skill (mode peran), atau berhenti dengan jam minimum. Jika muat, bagi jam per minggu.</p></li>
-        </ol>
       </div>
-    </details>
+
+      <div class="content-wrap">
+        <section class="plan-editorial-sheet wb-strategy-sheet" id="result-content" aria-labelledby="rencana-title" hidden>
+          <div class="plan-sheet-topbar">
+            <div class="plan-title-cluster">
+              <span class="plan-mode-tag" id="plan-mode-tag">Strategi Karier</span>
+              <h3 id="rencana-title">Strategi Karier</h3>
+              <p class="sheet-subcopy" id="result-subcopy"></p>
+            </div>
+
+            <div class="result-toolbar" id="result-action-bar" aria-label="Aksi laporan strategi">
+              <button type="button" class="btn-light-secondary" id="act-toggle-calendar" aria-expanded="false" aria-controls="wb-calendar-drawer">Pengingat Kalender</button>
+              <button type="button" class="btn-light-secondary" id="act-copy-plan">Salin Ringkasan</button>
+              <button type="button" class="btn-dark-primary" id="act-print-pdf">Simpan PDF</button>
+            </div>
+          </div>
+
+          <div class="wb-calendar-drawer" id="wb-calendar-drawer" hidden>
+            <div class="wb-calendar-host" id="wb-calendar-host"></div>
+          </div>
+
+          <div class="wb-overview-zone" id="plan-context-band">
+            <div id="plan-kpi-host"></div>
+            <div id="plan-context-host"></div>
+          </div>
+
+          <div class="wb-learning-zone" id="plan-schedule-host"></div>
+
+          <div class="wb-proof-zone">
+            <div class="wb-proof-head">
+              <div class="wb-proof-head-copy">
+                <h4 id="band-01-case-title">Bukti pasar &amp; tolok ukur praktisi di lapangan</h4>
+                <p id="band-01-case-desc">Data nyata kompensasi, jenjang karier, dan catatan pengalaman kerja praktisi teknologi di Indonesia.</p>
+              </div>
+              <div class="wb-proof-tabs" role="tablist" aria-label="Rincian bukti pasar dan praktisi">
+                <button type="button" role="tab" class="wb-proof-tab" id="wb-tab-case" data-wb-tab="case" aria-selected="true" aria-controls="wb-panel-case" tabindex="0">Contoh Praktisi Nyata</button>
+                <button type="button" role="tab" class="wb-proof-tab" id="wb-tab-ladder" data-wb-tab="ladder" aria-selected="false" aria-controls="wb-panel-ladder" tabindex="-1">Tangga Gaji &amp; Sektor</button>
+                <button type="button" role="tab" class="wb-proof-tab" id="wb-tab-advisor" data-wb-tab="advisor" aria-selected="false" aria-controls="wb-panel-advisor" tabindex="-1">Tanya &amp; Ganti Acuan</button>
+              </div>
+            </div>
+
+            <div class="wb-proof-panels">
+              <div class="wb-proof-panel" role="tabpanel" id="wb-panel-case" data-wb-panel="case" aria-labelledby="wb-tab-case">
+                <div id="plan-spotlight-host"></div>
+              </div>
+              <div class="wb-proof-panel" role="tabpanel" id="wb-panel-ladder" data-wb-panel="ladder" aria-labelledby="wb-tab-ladder" hidden>
+                <div id="plan-market-ladder-host"></div>
+              </div>
+              <div class="wb-proof-panel" role="tabpanel" id="wb-panel-advisor" data-wb-panel="advisor" aria-labelledby="wb-tab-advisor" hidden>
+                <div id="plan-alternatives-host"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="plan-sheet-foot">
+            <span>Ingin melihat visualisasi alur 7 agen yang menyusun strategi ini secara interaktif?</span>
+            <a id="act-open-office" href="/office">Buka ruang 3D Office</a>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="workspace-section chat-rag-section spa-subview" id="asisten-chat" data-spa-view="chat" aria-labelledby="chat-rag-title" hidden>
+      <div class="content-wrap">
+        <button type="button" class="spa-back-btn" data-view-link="home">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3.5M7.5 4L3.5 8L7.5 12" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Kembali ke Beranda</span>
+        </button>
+        <div class="chat-section-head">
+          <div>
+            <h2 id="chat-rag-title">Tanya &amp; susun rencana lewat Chat Asisten</h2>
+            <p>Ngobrol santai untuk tanya kisaran gaji, bandingkan dua profesi, minta jadwal belajar, atau ubah targetmu langsung dalam satu percakapan berbasis data praktisi Indonesia.</p>
+          </div>
+        </div>
+
+        <div class="chat-rag-card">
+          <div class="chat-rag-bar">
+            <div class="chat-status-group">
+              <span class="chat-live-dot" aria-hidden="true"></span>
+              <span class="chat-status-label">Asisten Karier Siap</span>
+              <span class="chat-context-pill" id="chat-context-pill" hidden></span>
+            </div>
+            <button type="button" class="btn-light-secondary chat-reset-btn" id="chat-reset-btn">Mulai Ulang</button>
+          </div>
+
+          <div class="chat-thread" id="chat-thread" role="log" aria-live="polite" aria-label="Percakapan dengan Asisten Karier"></div>
+
+          <div class="chat-suggestions" id="chat-suggestions" aria-label="Saran pertanyaan cepat"></div>
+
+          <form class="chat-composer" id="chat-form">
+            <label for="chat-input" class="sr-only">Tulis pertanyaan atau target kariermu</label>
+            <input
+              id="chat-input"
+              name="pesan"
+              type="text"
+              maxlength="600"
+              autocomplete="off"
+              placeholder="Contoh: Saya mau jadi UI/UX Designer, waktu luang 4 jam/minggu..."
+              required
+            >
+            <button type="submit" class="btn-dark-primary chat-submit-btn" id="chat-submit">Kirim</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace-section navraa-method-section spa-subview" id="latihan-interaktif" data-spa-view="latihan" aria-labelledby="latihan-heading" hidden>
+      <div class="content-wrap">
+        <button type="button" class="spa-back-btn" data-view-link="home">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3.5M7.5 4L3.5 8L7.5 12" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Kembali ke Beranda</span>
+        </button>
+        <div class="method-section-head" data-reveal>
+          <h2 id="latihan-heading">Selalu tahu langkah berikutnya, tanpa takut salah</h2>
+          <p>Telusuri lima tahapan persiapan karier dari pemetaan skill hingga siap melamar, uji kepekaan wawasan pasarmu bersama robot asisten NgeAI, dan catat hari latihan mingguanmu sesuai ritme sendiri.</p>
+        </div>
+
+        <div class="curved-showcase-card" id="curved-showcase-card" data-reveal data-ambient-scene>
+          <div class="curved-showcase-top">
+            <div>
+              <h3>Peta lima langkah menuju siap melamar</h3>
+              <p>Posisi maskot mengikuti progres belajarmu. Kamu juga bisa klik titik mana pun untuk melihat penjelasan tiap tahap.</p>
+            </div>
+          </div>
+          <div id="navraa-showcase-map"></div>
+        </div>
+
+        <div class="interactive-duo-grid">
+          <article class="interactive-panel-card" data-reveal aria-labelledby="quiz-panel-title">
+            <div class="panel-card-intro">
+              <h3 id="quiz-panel-title">Salah itu tidak masalah</h3>
+              <p>Tebak standar gaji, adopsi AI, dan pola kerja di Indonesia. Jawaban yang belum tepat langsung diberi petunjuk data survei tanpa penalti.</p>
+            </div>
+            <div class="quiz-interactive-box" id="navraa-quiz-card"></div>
+          </article>
+
+          <article class="interactive-panel-card" data-reveal aria-labelledby="streak-panel-title">
+            <div class="panel-card-intro">
+              <h3 id="streak-panel-title">Cicil santai tiap minggu, tanpa dipaksa</h3>
+              <p>Terhubung langsung dengan target waktu luangmu per minggu. Centang hari apa saja saat kamu belajar untuk mengejar kuota jam tersebut tanpa jadwal kaku.</p>
+            </div>
+            <div class="streak-interactive-box" id="navraa-streak-card"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace-section section-white-bg spa-subview" id="katalog" data-spa-view="karier" aria-labelledby="katalog-heading" hidden>
+      <div class="content-wrap">
+        <button type="button" class="spa-back-btn" data-view-link="home">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3.5M7.5 4L3.5 8L7.5 12" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Kembali ke Beranda</span>
+        </button>
+        <div class="catalog-intro-split">
+          <div class="section-lead">
+            <h2 id="katalog-heading">Jelajahi 480 profil karier &amp; gaji tech Indonesia</h2>
+            <p>Saring data nyata berdasarkan profesi, jenjang senioritas, pola kerja WFH/Hybrid/WFO, atau bandingkan hingga tiga profil praktisi berdampingan tanpa keluar dari halaman ini.</p>
+          </div>
+
+          <div class="simile-showcase-col">
+            <p class="simile-showcase-eyebrow">Potret Karier Indonesia</p>
+            <p class="simile-showcase-copy">Semua saran skill, kisaran gaji Rupiah, dan cerita pengalaman kerja dirangkum langsung dari <span class="underlined-phrase">survei karier digital Indonesia</span>.</p>
+
+            <div class="simile-population-card" role="img" aria-label="Visualisasi sampel berstrata 480 profil karier teknologi Indonesia">
+              <div class="simile-tile-grid" id="catalog-mosaic-grid" aria-hidden="true"></div>
+              <div class="simile-card-footer" aria-hidden="true">
+                <span class="simile-card-label">Survei Karier ID</span>
+                <span class="simile-card-count">
+                  <svg width="16" height="15" viewBox="0 0 16 15" fill="none">
+                    <rect x="1.5" y="2" width="5.4" height="11" rx="1.2" stroke="currentColor" stroke-width="1.35"/>
+                    <rect x="9.1" y="2" width="5.4" height="11" rx="1.2" stroke="currentColor" stroke-width="1.35"/>
+                  </svg>
+                  <span>480</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="catalog-tabs-bar">
+          <div class="clean-topic-tabs" role="group" aria-label="Pintasan profesi populer">
+            <button type="button" class="topic-tab-btn" data-cat-topic="" aria-pressed="true">Semua</button>
+            <button type="button" class="topic-tab-btn" data-cat-topic="UI/UX Designer" aria-pressed="false">UI/UX Designer</button>
+            <button type="button" class="topic-tab-btn" data-cat-topic="Data Scientist" aria-pressed="false">Data Scientist</button>
+            <button type="button" class="topic-tab-btn" data-cat-topic="Software Engineer Frontend" aria-pressed="false">Frontend</button>
+            <button type="button" class="topic-tab-btn" data-cat-topic="Software Engineer Backend" aria-pressed="false">Backend</button>
+            <button type="button" class="topic-tab-btn" data-cat-topic="Machine Learning Engineer" aria-pressed="false">ML &amp; AI</button>
+            <button type="button" class="topic-tab-btn" data-cat-topic="Cybersecurity Specialist" aria-pressed="false">Cybersecurity</button>
+          </div>
+          <span class="subtle-count-label" id="catalog-status-meta" aria-live="polite">480 profil tersedia</span>
+        </div>
+
+        <form class="clean-filter-bar" id="catalog-filter-form" role="search" aria-label="Pencarian dan penyaring data profil karier">
+          <label class="clean-search-box" for="catalog-query">
+            <span class="sr-only">Cari profesi, skill, kota, atau skala perusahaan</span>
+            <input id="catalog-query" name="q" type="search" maxlength="160" placeholder="Cari profesi, tool (mis. Figma, SQL, Python), kota, atau unicorn..." autocomplete="off">
+          </label>
+
+          <label class="clean-select-box" for="catalog-kategori">
+            <span class="sr-only">Profesi</span>
+            <select id="catalog-kategori" name="kategori" aria-label="Saring menurut profesi">
+              <option value="all">Semua profesi (480)</option>
+              <option value="UI/UX Designer">UI/UX Designer</option>
+              <option value="Data Scientist">Data Scientist</option>
+              <option value="Data Engineer">Data Engineer</option>
+              <option value="Machine Learning Engineer">Machine Learning Engineer</option>
+              <option value="Product Manager">Product Manager</option>
+              <option value="Software Engineer Frontend">Software Engineer Frontend</option>
+              <option value="Software Engineer Backend">Software Engineer Backend</option>
+              <option value="Fullstack Engineer">Fullstack Engineer</option>
+              <option value="Cybersecurity Specialist">Cybersecurity Specialist</option>
+              <option value="DevOps / SRE">DevOps / SRE</option>
+              <option value="QA Automation Engineer">QA Automation Engineer</option>
+              <option value="Technical Writer">Technical Writer</option>
+            </select>
+          </label>
+
+          <label class="clean-select-box" for="catalog-level">
+            <span class="sr-only">Jenjang senioritas</span>
+            <select id="catalog-level" name="level" aria-label="Saring menurut jenjang senioritas">
+              <option value="all">Semua jenjang</option>
+              <option value="Junior / Entry-Level">Junior / Entry-Level</option>
+              <option value="Mid-Level">Mid-Level</option>
+              <option value="Senior">Senior</option>
+              <option value="Lead / Principal">Lead / Principal</option>
+            </select>
+          </label>
+
+          <label class="clean-select-box" for="catalog-model-kerja">
+            <span class="sr-only">Pola kerja</span>
+            <select id="catalog-model-kerja" name="model_kerja" aria-label="Saring menurut pola kerja">
+              <option value="all">Semua pola kerja</option>
+              <option value="100% WFH Remote">100% WFH Remote</option>
+              <option value="Hybrid 2-3 Hari Kantor">Hybrid 2-3 Hari Kantor</option>
+              <option value="100% WFO di Kantor">100% WFO di Kantor</option>
+            </select>
+          </label>
+
+          <label class="clean-select-box" for="catalog-maks-jam">
+            <span class="sr-only">Batas jam persiapan</span>
+            <select id="catalog-maks-jam" name="maks_jam" aria-label="Saring menurut estimasi jam persiapan maksimal">
+              <option value="">Semua durasi</option>
+              <option value="14">Maks 14 jam</option>
+              <option value="20">Maks 20 jam</option>
+              <option value="28">Maks 28 jam</option>
+              <option value="40">Maks 40 jam</option>
+            </select>
+          </label>
+
+          <button type="button" class="btn-light-secondary" id="catalog-reset-btn">Reset</button>
+        </form>
+
+        <section class="compare-clean-sheet" id="compare-tray" aria-label="Perbandingan profil karier berdampingan" hidden>
+          <div class="compare-sheet-head">
+            <div>
+              <h3 id="compare-tray-title">Perbandingan Profil Praktisi Pilihanmu</h3>
+              <p>Bandingkan gaji bulanan, kompensasi tahunan, tool utama, adopsi AI, dan pengalaman kerja praktisi secara berdampingan.</p>
+            </div>
+            <button type="button" class="btn-light-secondary" id="compare-clear-btn">Tutup Perbandingan</button>
+          </div>
+
+          <div class="table-scroll-wrap" id="compare-table-host"></div>
+
+          <form class="compare-qa-bar" id="compare-qa-form">
+            <label for="compare-qa-input" class="sr-only">Tanyakan perbandingan profil karier ke asisten</label>
+            <input id="compare-qa-input" type="text" maxlength="300" placeholder="Tanya asisten tentang profil yang dibandingkan (mis. Mana yang paling cocok untuk pemula kerja remote?)" required>
+            <button type="submit" class="btn-dark-primary" id="compare-qa-submit">Tanya Asisten</button>
+          </form>
+          <div class="compare-qa-output" id="compare-qa-output" aria-live="polite" hidden></div>
+        </section>
+
+        <div class="catalog-clean-grid" id="catalog-results-grid" aria-live="polite"></div>
+
+        <nav class="catalog-pagination-bar" id="catalog-pagination" aria-label="Navigasi halaman profil karier" hidden></nav>
+      </div>
+    </section>
   </main>
 
-  <footer class="shell site-footer">
-    <span>NgeAI Yuk · Navigator Skill &amp; Karier di Era AI</span>
-    <div aria-label="Sumber dataset">
-      <a href="https://www.kaggle.com/datasets/elvinrustam/coursera-dataset" target="_blank" rel="noopener">Katalog Coursera</a>
+  <dialog class="sim-modal" id="sim-modal" aria-labelledby="sim-modal-title">
+    <div class="sim-modal-head">
+      <div>
+        <h2 id="sim-modal-title">Simulasi Strategi Cepat</h2>
+        <p>Masukkan target karier atau skill untuk langsung melihat acuan gaji Indonesia dan tahapan persiapan mingguanmu.</p>
+      </div>
+      <button type="button" class="btn-light-secondary modal-close-btn" id="sim-modal-close" aria-label="Tutup jendela simulasi cepat">Tutup</button>
+    </div>
+
+    <form id="modal-sim-form" class="sim-modal-form">
+      <div class="modal-mode-toggle" role="group" aria-label="Mode tujuan perencanaan">
+        <button type="button" data-modal-pref="karier" aria-pressed="true">Jalur Karier</button>
+        <button type="button" data-modal-pref="skill" aria-pressed="false">Fokus 1 Skill</button>
+      </div>
+
+      <label class="modal-field" for="modal-target">
+        <span class="modal-label-text" id="modal-target-sr">Profesi karier tujuan</span>
+        <input id="modal-target" name="target" type="text" placeholder="Contoh: UI/UX Designer atau Data Scientist" required>
+      </label>
+
+      <label class="modal-field" id="modal-known-wrap" for="modal-skill">
+        <span class="modal-label-text">Skill yang sudah kamu kuasai <span class="optional-tag">(opsional)</span></span>
+        <input id="modal-skill" name="skill" type="text" value="CSS3" placeholder="Contoh: CSS3, SQL">
+      </label>
+
+      <div class="modal-pair">
+        <label class="modal-field" for="modal-jam">
+          <span class="modal-label-text">Jam per minggu</span>
+          <span class="modal-input-unit">
+            <input id="modal-jam" name="jam" type="number" min="1" max="168" value="4" required>
+            <i aria-hidden="true">jam/mgg</i>
+          </span>
+        </label>
+        <label class="modal-field" for="modal-minggu">
+          <span class="modal-label-text">Durasi persiapan</span>
+          <span class="modal-input-unit">
+            <input id="modal-minggu" name="minggu" type="number" min="1" max="520" value="4" required>
+            <i aria-hidden="true">minggu</i>
+          </span>
+        </label>
+      </div>
+
+      <label class="modal-field" for="modal-pertanyaan">
+        <span class="modal-label-text">Fokus preferensi <span class="optional-tag">(opsional)</span></span>
+        <input id="modal-pertanyaan" name="pertanyaan" type="text" maxlength="300" placeholder="Contoh: Utamakan profil Junior / Entry-Level di Indonesia">
+      </label>
+
+      <div class="modal-presets">
+        <button type="button" class="soft-chip" data-quick="uiux">Contoh: UI/UX Designer (4 jam × 4 minggu)</button>
+        <button type="button" class="soft-chip" data-quick="sql">Contoh: Skill SQL (4 jam × 5 minggu)</button>
+      </div>
+
+      <button type="submit" class="btn-dark-primary full-submit-btn">Susun Strategi Sekarang</button>
+    </form>
+  </dialog>
+
+  <dialog class="sim-modal syllabus-modal" id="syllabus-modal" aria-labelledby="syllabus-modal-title">
+    <div class="sim-modal-head">
+      <div class="syllabus-modal-title-wrap">
+        <span class="plan-mode-tag" id="syllabus-modal-meta">Profil Praktisi Indonesia</span>
+        <h2 id="syllabus-modal-title">Rincian Profil Praktisi &amp; Analisis Karier</h2>
+      </div>
+      <button type="button" class="btn-light-secondary modal-close-btn" id="syllabus-modal-close" aria-label="Tutup rincian profil praktisi">Tutup</button>
+    </div>
+
+    <div class="syllabus-modal-body" id="syllabus-modal-body"></div>
+
+    <div class="syllabus-modal-foot" id="syllabus-modal-actions"></div>
+  </dialog>
+
+  <footer class="site-footer scenic-footer" id="scenic-footer" data-ambient-scene>
+    <div class="footer-scenic-stage" aria-hidden="true">
+      <!-- Lapisan 1: Langit Senja Arsitektural & Awan Berlapis Lembut (Tanpa Kotak Skeleton) -->
+      <div class="scenic-sky-layer">
+        <div class="scenic-clouds-track">
+          <svg viewBox="0 0 1600 84" preserveAspectRatio="none" class="scenic-clouds-svg">
+            <path d="M120 56 H258 C258 45 247 37 234 38 C229 26 214 20 198 23 C189 14 171 13 159 23 C145 21 131 29 129 41 C122 43 118 49 120 56 Z" fill="#ffffff" fill-opacity="0.92" stroke="#c8d7ec" stroke-width="1"/>
+            <path d="M610 44 H774 C774 32 762 24 747 25 C740 12 722 6 704 10 C692 2 672 3 660 14 C644 12 628 21 625 33 C616 35 610 39 610 44 Z" fill="#ffffff" fill-opacity="0.88" stroke="#c8d7ec" stroke-width="1"/>
+            <path d="M1140 58 H1292 C1292 47 1281 39 1268 40 C1262 28 1246 22 1230 25 C1219 16 1201 16 1190 26 C1176 24 1162 32 1159 44 C1148 45 1141 51 1140 58 Z" fill="#ffffff" fill-opacity="0.9" stroke="#c8d7ec" stroke-width="1"/>
+          </svg>
+          <svg viewBox="0 0 1600 84" preserveAspectRatio="none" class="scenic-clouds-svg">
+            <path d="M120 56 H258 C258 45 247 37 234 38 C229 26 214 20 198 23 C189 14 171 13 159 23 C145 21 131 29 129 41 C122 43 118 49 120 56 Z" fill="#ffffff" fill-opacity="0.92" stroke="#c8d7ec" stroke-width="1"/>
+            <path d="M610 44 H774 C774 32 762 24 747 25 C740 12 722 6 704 10 C692 2 672 3 660 14 C644 12 628 21 625 33 C616 35 610 39 610 44 Z" fill="#ffffff" fill-opacity="0.88" stroke="#c8d7ec" stroke-width="1"/>
+            <path d="M1140 58 H1292 C1292 47 1281 39 1268 40 C1262 28 1246 22 1230 25 C1219 16 1201 16 1190 26 C1176 24 1162 32 1159 44 C1148 45 1141 51 1140 58 Z" fill="#ffffff" fill-opacity="0.9" stroke="#c8d7ec" stroke-width="1"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Lapisan 2: Panorama Kota Digital Nusantara Berlapis Penuh & Viaduk Kereta Metro -->
+      <div class="scenic-city-panorama">
+        <svg class="scenic-city-svg" viewBox="0 0 1600 252" preserveAspectRatio="xMidYMax slice" fill="none">
+          <defs>
+            <linearGradient id="city-halo-warm" x1="800" y1="24" x2="800" y2="236" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#edd3c5" stop-opacity="0.34"/>
+              <stop offset="55%" stop-color="#c09d91" stop-opacity="0.14"/>
+              <stop offset="100%" stop-color="#1b2b44" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="tower-deep" x1="0" y1="40" x2="0" y2="242" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1b2d48"/>
+              <stop offset="100%" stop-color="#0f1a2c"/>
+            </linearGradient>
+            <linearGradient id="tower-mid" x1="0" y1="60" x2="0" y2="242" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#2c4365"/>
+              <stop offset="100%" stop-color="#182840"/>
+            </linearGradient>
+            <pattern id="win-grid-cool" width="12" height="14" patternUnits="userSpaceOnUse">
+              <rect x="2" y="3" width="5" height="6" rx="1" fill="#cfe0f5" fill-opacity="0.34"/>
+            </pattern>
+            <pattern id="win-grid-warm" width="14" height="16" patternUnits="userSpaceOnUse">
+              <rect x="3" y="3" width="6" height="7" rx="1" fill="#e8ac61" fill-opacity="0.5"/>
+            </pattern>
+          </defs>
+
+          <!-- Pendaran Senja Keemasan Halus di Belakang Menara Kembar Pusat -->
+          <ellipse cx="800" cy="186" rx="430" ry="148" fill="url(#city-halo-warm)"/>
+
+          <!-- Siluet Latar Jauh (Kedalaman Lapis 1) -->
+          <path d="M0 240 V174 H48 V148 H96 V182 H132 V132 H186 V176 H244 V142 H302 V188 H366 V126 H424 V178 H496 V146 H554 V184 H636 V118 H690 V176 H912 V122 H968 V182 H1038 V138 H1098 V186 H1176 V128 H1238 V174 H1312 V146 H1372 V182 H1436 V134 H1498 V168 H1552 V152 H1600 V240 Z" fill="#9fb2cc" fill-opacity="0.46"/>
+
+          <!-- Siluet Latar Menengah & Jembatan Kabel Bentang Kanan-Kiri (Kedalaman Lapis 2) -->
+          <g>
+            <!-- Jembatan Kabel Suspensi Kiri -->
+            <path d="M218 222V132L224 124L230 132V222Z" fill="#51698a"/>
+            <path d="M224 134L142 210M224 146L162 210M224 158L182 210M224 134L308 210M224 146L288 210M224 158L268 210" stroke="#7d95b5" stroke-width="1.3"/>
+
+            <!-- Jembatan Kabel Suspensi Kanan -->
+            <path d="M1368 222V128L1374 120L1380 128V222Z" fill="#51698a"/>
+            <path d="M1374 130L1288 210M1374 142L1310 210M1374 154L1332 210M1374 130L1458 210M1374 142L1436 210M1374 154L1414 210" stroke="#7d95b5" stroke-width="1.3"/>
+
+            <!-- Gedung Menengah Kiri & Kanan -->
+            <rect x="26" y="138" width="64" height="98" rx="3" fill="#435b7d"/>
+            <rect x="104" y="112" width="58" height="124" rx="3" fill="url(#tower-mid)"/>
+            <rect x="112" y="122" width="42" height="92" fill="url(#win-grid-cool)"/>
+
+            <rect x="316" y="106" width="68" height="130" rx="3" fill="url(#tower-mid)"/>
+            <path d="M324 106L350 86L376 106Z" fill="#2c4365"/>
+            <rect x="326" y="118" width="48" height="96" fill="url(#win-grid-cool)"/>
+
+            <rect x="402" y="130" width="62" height="106" rx="4" fill="#3a5273"/>
+            <rect x="410" y="140" width="46" height="76" fill="url(#win-grid-warm)"/>
+
+            <rect x="1132" y="124" width="64" height="112" rx="4" fill="#3a5273"/>
+            <rect x="1142" y="134" width="44" height="80" fill="url(#win-grid-cool)"/>
+
+            <rect x="1214" y="98" width="70" height="138" rx="3" fill="url(#tower-mid)"/>
+            <rect x="1228" y="86" width="42" height="12" rx="2" fill="#243958"/>
+            <line x1="1249" y1="64" x2="1249" y2="86" stroke="#3a5273" stroke-width="2.4"/>
+            <circle class="scenic-beacon-glow" cx="1249" cy="63" r="3.5" fill="#b91c1c"/>
+            <rect x="1224" y="110" width="50" height="104" fill="url(#win-grid-warm)"/>
+
+            <rect x="1454" y="116" width="62" height="120" rx="3" fill="url(#tower-mid)"/>
+            <rect x="1464" y="126" width="42" height="92" fill="url(#win-grid-cool)"/>
+            <rect x="1528" y="144" width="54" height="92" rx="3" fill="#435b7d"/>
+          </g>
+
+          <!-- Landmark Utama Tengah: Menara Kembar Nusantara AI Hub & Skybridge Mahkota Batik (Kedalaman Lapis 3) -->
+          <g>
+            <!-- Sayap Podium Kiri & Kanan -->
+            <rect x="484" y="148" width="108" height="88" rx="4" fill="url(#tower-deep)"/>
+            <rect x="496" y="160" width="84" height="58" fill="url(#win-grid-cool)"/>
+            <path d="M478 148L538 130L598 148Z" fill="#16263e"/>
+
+            <rect x="1008" y="148" width="108" height="88" rx="4" fill="url(#tower-deep)"/>
+            <rect x="1020" y="160" width="84" height="58" fill="url(#win-grid-cool)"/>
+            <path d="M1002 148L1062 130L1122 148Z" fill="#16263e"/>
+
+            <!-- Menara Kembar Kiri -->
+            <rect x="614" y="68" width="86" height="168" rx="4" fill="url(#tower-deep)"/>
+            <path d="M608 68L657 44L706 68Z" fill="#132238"/>
+            <line x1="657" y1="22" x2="657" y2="44" stroke="#284064" stroke-width="2.6"/>
+            <circle class="scenic-beacon-glow" cx="657" cy="21" r="4" fill="#9b2324"/>
+            <rect x="626" y="80" width="62" height="134" fill="url(#win-grid-warm)"/>
+            <rect x="626" y="74" width="62" height="3" fill="#e8ac61"/>
+
+            <!-- Menara Kembar Kanan -->
+            <rect x="900" y="68" width="86" height="168" rx="4" fill="url(#tower-deep)"/>
+            <path d="M894 68L943 44L992 68Z" fill="#132238"/>
+            <line x1="943" y1="22" x2="943" y2="44" stroke="#284064" stroke-width="2.6"/>
+            <circle class="scenic-beacon-glow" cx="943" cy="21" r="4" fill="#9b2324"/>
+            <rect x="912" y="80" width="62" height="134" fill="url(#win-grid-warm)"/>
+            <rect x="912" y="74" width="62" height="3" fill="#e8ac61"/>
+
+            <!-- Skybridge Penghubung & Atrium Pusat Bermotif Berlian Emas Nusantara -->
+            <rect x="700" y="102" width="200" height="24" fill="#162842" stroke="#2f4b73" stroke-width="1.5"/>
+            <rect x="706" y="109" width="188" height="10" rx="2" fill="#e8ac61" fill-opacity="0.34"/>
+            <line x1="706" y1="114" x2="894" y2="114" stroke="#f3e6df" stroke-width="1.4" stroke-opacity="0.74"/>
+
+            <!-- Paviliun Kubah Atrium Pusat di Bawah Skybridge -->
+            <rect x="722" y="144" width="156" height="92" rx="6" fill="#0f1b2e" stroke="#274063" stroke-width="1.6"/>
+            <path d="M714 144L800 118L886 144Z" fill="#8b2b2c"/>
+            <path d="M732 144L800 124L868 144Z" fill="#14233a"/>
+            <!-- Emblem Berlian Batik Emas Menyala -->
+            <circle class="scenic-beacon-glow" cx="800" cy="176" r="24" fill="#e8ac61" fill-opacity="0.22"/>
+            <ellipse cx="800" cy="176" rx="11" ry="16" stroke="#e8ac61" stroke-width="2"/>
+            <path d="M800 165L806 176L800 187L794 176Z" fill="#f4b04f"/>
+            <rect x="740" y="160" width="32" height="54" fill="url(#win-grid-cool)"/>
+            <rect x="828" y="160" width="32" height="54" fill="url(#win-grid-cool)"/>
+          </g>
+
+          <!-- Pepohonan Taman Kota Hijau Sabuk Nusantara (#134e4a) -->
+          <g fill="#134e4a">
+            <circle cx="84" cy="226" r="14"/>
+            <circle cx="102" cy="229" r="11"/>
+            <circle cx="468" cy="226" r="15"/>
+            <circle cx="488" cy="229" r="12"/>
+            <circle cx="598" cy="227" r="13"/>
+            <circle cx="1002" cy="227" r="13"/>
+            <circle cx="1116" cy="226" r="15"/>
+            <circle cx="1136" cy="229" r="11"/>
+            <circle cx="1508" cy="226" r="14"/>
+            <circle cx="1526" cy="229" r="11"/>
+          </g>
+
+          <!-- Viaduk Layang & Kereta Metro Ekspres yang Melaju Halus Lintas Cakrawala -->
+          <g>
+            <!-- Pilar-Pilar Viaduk -->
+            <g fill="#16243a">
+              <rect x="140" y="216" width="10" height="24"/>
+              <rect x="340" y="216" width="10" height="24"/>
+              <rect x="540" y="216" width="10" height="24"/>
+              <rect x="740" y="216" width="10" height="24"/>
+              <rect x="850" y="216" width="10" height="24"/>
+              <rect x="1050" y="216" width="10" height="24"/>
+              <rect x="1250" y="216" width="10" height="24"/>
+              <rect x="1450" y="216" width="10" height="24"/>
+            </g>
+
+            <!-- Rangkaian Kereta Metro 4 Gerbong Berlivery Obsidian, Marun, & Jendela Apricot Maskot -->
+            <g class="scenic-metro-train">
+              <path d="M258 206 L296 202 L296 214 L258 211 Z" fill="#f3e6df" fill-opacity="0.36"/>
+              <rect x="24" y="201" width="54" height="12" rx="3" fill="#101827" stroke="#334b6e" stroke-width="1"/>
+              <rect x="28" y="204" width="46" height="4" rx="1" fill="#edd3c5"/>
+              <rect x="24" y="210" width="54" height="2" fill="#8b2b2c"/>
+
+              <rect x="82" y="201" width="54" height="12" rx="3" fill="#101827" stroke="#334b6e" stroke-width="1"/>
+              <rect x="86" y="204" width="46" height="4" rx="1" fill="#edd3c5"/>
+              <rect x="82" y="210" width="54" height="2" fill="#8b2b2c"/>
+
+              <rect x="140" y="201" width="54" height="12" rx="3" fill="#101827" stroke="#334b6e" stroke-width="1"/>
+              <rect x="144" y="204" width="46" height="4" rx="1" fill="#edd3c5"/>
+              <rect x="140" y="210" width="54" height="2" fill="#8b2b2c"/>
+
+              <path d="M198 201 H248 C255 201 260 205 262 213 H198 Z" fill="#101827" stroke="#334b6e" stroke-width="1"/>
+              <rect x="203" y="204" width="44" height="4" rx="1" fill="#edd3c5"/>
+              <rect x="198" y="210" width="62" height="2" fill="#8b2b2c"/>
+              <circle cx="258" cy="208" r="2" fill="#f7f5f4"/>
+            </g>
+
+            <!-- Dek Jalur Rel Layang -->
+            <rect x="0" y="213" width="1600" height="5" fill="#1e314f"/>
+            <rect x="0" y="217" width="1600" height="3" fill="#0f1a2c"/>
+          </g>
+
+          <!-- Dermaga Esplanade Depan & Lampu Taman Hangat -->
+          <rect x="0" y="234" width="1600" height="18" fill="#152338"/>
+          <line x1="0" y1="234" x2="1600" y2="234" stroke="#385275" stroke-width="2"/>
+          <g>
+            <circle cx="180" cy="226" r="3" fill="#edd3c5"/>
+            <line x1="180" y1="229" x2="180" y2="235" stroke="#385275" stroke-width="1.6"/>
+            <circle cx="430" cy="226" r="3" fill="#edd3c5"/>
+            <line x1="430" y1="229" x2="430" y2="235" stroke="#385275" stroke-width="1.6"/>
+            <circle cx="680" cy="226" r="3" fill="#edd3c5"/>
+            <line x1="680" y1="229" x2="680" y2="235" stroke="#385275" stroke-width="1.6"/>
+            <circle cx="920" cy="226" r="3" fill="#edd3c5"/>
+            <line x1="920" y1="229" x2="920" y2="235" stroke="#385275" stroke-width="1.6"/>
+            <circle cx="1170" cy="226" r="3" fill="#edd3c5"/>
+            <line x1="1170" y1="229" x2="1170" y2="235" stroke="#385275" stroke-width="1.6"/>
+            <circle cx="1420" cy="226" r="3" fill="#edd3c5"/>
+            <line x1="1420" y1="229" x2="1420" y2="235" stroke="#385275" stroke-width="1.6"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Lapisan 3 & 4: Promenade Plaza Reflektif Midnight-Obsidian & Maskot Robot Nusantara -->
+      <div class="scenic-lagoon-band studio-corridor-floor">
+        <div class="studio-floor-guide-line"></div>
+
+        <!-- Pendaran Refleksi Lampu Kota di Permukaan Granit Plaza -->
+        <span class="scenic-glint is-g1"></span>
+        <span class="scenic-glint is-g2"></span>
+        <span class="scenic-glint is-g3"></span>
+        <span class="scenic-glint is-g4"></span>
+
+        <!-- Bintang Utama: Maskot Robot Nusantara Meluncur di Atas Hover-Pod Beraksen Marun & Emas Batik -->
+        <div class="scenic-surfer-lane">
+          <div class="surfer-carriage">
+            <div class="surfer-flip">
+              <div class="surfer-bob">
+                <svg class="nara-surfer-svg" viewBox="0 0 232 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Bayangan & Pendaran Hover di Plaza -->
+                  <ellipse cx="122" cy="158" rx="64" ry="8" fill="#060a12" fill-opacity="0.48"/>
+
+                  <!-- Jejak Partikel Cahaya Emas Batik & Marun di Belakang Hover-Pod -->
+                  <g class="surf-wave-curl">
+                    <rect x="18" y="136" width="40" height="4" rx="2" fill="#e8ac61" fill-opacity="0.82"/>
+                    <rect x="32" y="144" width="46" height="3.2" rx="1.6" fill="#8b2b2c" fill-opacity="0.82"/>
+                    <circle cx="14" cy="144" r="2.8" fill="#edd3c5"/>
+                    <path d="M26 125 L29 120 L32 125 L29 130 Z" fill="#f4b04f"/>
+                  </g>
+
+                  <!-- Platform Hover-Pod Nusantara (Obsidian, Lis Marun & Pendaran Batik) -->
+                  <g>
+                    <ellipse class="surf-foam-cloud" cx="122" cy="151" rx="48" ry="6" fill="#c09d91" fill-opacity="0.24"/>
+                    <ellipse cx="122" cy="149" rx="42" ry="3.8" stroke="#e8ac61" stroke-width="1.6" stroke-opacity="0.72"/>
+
+                    <path d="M70 138 C76 128, 168 128, 176 138 L182 146 H64 Z" fill="#182438" stroke="#5b789e" stroke-width="1.8"/>
+                    <rect x="78" y="139.5" width="88" height="3.5" rx="1.7" fill="#9b2324"/>
+                    <circle cx="174" cy="141" r="3" fill="#f3e6df"/>
+                    <path class="surf-spray-drops" d="M180 137 L214 128 L214 149 L180 144 Z" fill="#edd3c5" fill-opacity="0.28"/>
+                  </g>
+
+                  <!-- Maskot Resmi Robot AI Nusantara Mengantar Tablet Strategi -->
+                  <g transform="translate(64, 16)">
+                    <rect x="40" y="109" width="14" height="8" rx="3.5" fill="#111622" stroke="#476082" stroke-width="1.2"/>
+                    <rect x="64" y="109" width="14" height="8" rx="3.5" fill="#111622" stroke="#476082" stroke-width="1.2"/>
+
+                    <g class="surf-fox-arms">
+                      <path d="M36 74 L20 84" stroke="#ffffff" stroke-width="9.5" stroke-linecap="round"/>
+                      <path d="M24 81.5 L18 85.2" stroke="#b91c1c" stroke-width="10" stroke-linecap="round"/>
+
+                      <path d="M80 73 L98 69" stroke="#ffffff" stroke-width="9.5" stroke-linecap="round"/>
+                      <path d="M93 70 L100 68.5" stroke="#b91c1c" stroke-width="10" stroke-linecap="round"/>
+
+                      <!-- Tablet Strategi Bercahaya Emas Batik & Hijau Sabuk -->
+                      <rect x="98" y="50" width="32" height="24" rx="4" fill="#101826" stroke="#e8ac61" stroke-width="1.8"/>
+                      <rect x="103" y="55" width="15" height="3.5" rx="1.5" fill="#f4b04f"/>
+                      <rect x="103" y="61" width="22" height="3" rx="1.5" fill="#cfe0f5"/>
+                      <rect x="103" y="66.5" width="17" height="3" rx="1.5" fill="#238c82"/>
+                    </g>
+
+                    <g>
+                      <path d="M36 68 C36 63, 44 61, 59 61 C74 61, 82 63, 82 68 L84 109 H34 Z" fill="#ffffff" stroke="#18181b" stroke-width="1.8"/>
+                      <path d="M54 62 V68 H57 L59 73 L61 68 H64 V62" stroke="#71717a" stroke-width="1.2" fill="none"/>
+                      <rect x="46" y="99" width="26" height="3.5" fill="#134e4a"/>
+                      <rect x="45" y="102.5" width="28" height="5.5" fill="#b91c1c"/>
+
+                      <path d="M37 64 L49 63 L53 84 L49 109 H35 Z" fill="#111318"/>
+                      <ellipse cx="43.5" cy="82" rx="4.2" ry="6.8" stroke="#f4b04f" stroke-width="1.6"/>
+                      <ellipse cx="43.5" cy="82" rx="2" ry="4" fill="#f4b04f"/>
+                      <path d="M43.5 68 L45.3 70.5 L43.5 73 L41.7 70.5 Z" fill="#f4b04f"/>
+
+                      <path d="M81 64 L69 63 L65 84 L69 109 H83 Z" fill="#111318"/>
+                      <ellipse cx="74.5" cy="82" rx="4.2" ry="6.8" stroke="#f4b04f" stroke-width="1.6"/>
+                      <ellipse cx="74.5" cy="82" rx="2" ry="4" fill="#f4b04f"/>
+                      <path d="M74.5 68 L76.3 70.5 L74.5 73 L72.7 70.5 Z" fill="#f4b04f"/>
+                    </g>
+
+                    <g>
+                      <path d="M50 14 C50 9.8, 68 9.8, 68 14 L70 17 H48 Z" fill="#b91c1c" stroke="#18181b" stroke-width="1.6"/>
+
+                      <rect x="16" y="24" width="8.5" height="29" rx="4" fill="#ffffff" stroke="#18181b" stroke-width="1.6"/>
+                      <path d="M16 17.5 C16 15, 21.5 15, 21.5 17.5 V20.5 H24.5 V30 H16 Z" fill="#b91c1c" stroke="#18181b" stroke-width="1.5"/>
+
+                      <rect x="93.5" y="24" width="8.5" height="29" rx="4" fill="#ffffff" stroke="#18181b" stroke-width="1.6"/>
+                      <path d="M102 17.5 C102 15, 96.5 15, 96.5 17.5 V20.5 H93.5 V30 H102 Z" fill="#b91c1c" stroke="#18181b" stroke-width="1.5"/>
+
+                      <rect x="23" y="15" width="72" height="45" rx="20" fill="#ffffff" stroke="#18181b" stroke-width="2"/>
+                      <rect x="29" y="21" width="60" height="33" rx="14" fill="#090b10"/>
+
+                      <g class="nara-eyes">
+                        <path d="M45 29 Q51 25 57 29" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+                        <path d="M67 29 Q73 25 79 29" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+                        <ellipse cx="51" cy="39.5" rx="5.4" ry="7.8" fill="#ffffff"/>
+                        <ellipse cx="52" cy="39.8" rx="3.4" ry="5.2" fill="#2c3e55"/>
+                        <circle cx="53.2" cy="37.2" r="1.4" fill="#ffffff"/>
+                        <ellipse cx="73" cy="39.5" rx="5.4" ry="7.8" fill="#ffffff"/>
+                        <ellipse cx="74" cy="39.8" rx="3.4" ry="5.2" fill="#2c3e55"/>
+                        <circle cx="75.2" cy="37.2" r="1.4" fill="#ffffff"/>
+                      </g>
+                    </g>
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-stage-threshold">
+          <div class="studio-fiber-pulse"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lapisan 6: Badan Navigasi Samudra Slate Gelap Berkontras Tinggi -->
+    <div class="footer-ocean-body">
+      <div class="content-wrap">
+        <div class="footer-columns-grid">
+          <div class="footer-brand-col">
+            <a class="footer-brand" href="#beranda" data-view-link="home" aria-label="NgeAI Yuk, kembali ke beranda">
+              <span>NGEAI YUK</span>
+            </a>
+            <p class="footer-tagline">Temukan langkah karier berikutnya dengan lebih tenang.</p>
+            <p class="footer-subnote">Panduan karier Indonesia untuk merencanakan skill, melihat kisaran gaji, dan belajar sesuai waktu luangmu.</p>
+          </div>
+
+          <nav class="footer-nav-columns" aria-label="Navigasi kaki halaman">
+            <div class="footer-nav-group">
+              <h3>Menu Utama</h3>
+              <ul>
+                <li><a href="#beranda" data-view-link="home">Beranda</a></li>
+                <li><a href="#rencana" data-view-link="rencana">Rencana</a></li>
+                <li><a href="#tanya-ai" data-view-link="chat">Tanya AI</a></li>
+              </ul>
+            </div>
+
+            <div class="footer-nav-group">
+              <h3>Fitur</h3>
+              <ul>
+                <li><a href="#latihan" data-view-link="latihan">Latihan</a></li>
+                <li><a href="#karier" data-view-link="karier">Karier &amp; Gaji</a></li>
+                <li><a href="/office">Ruang 3D</a></li>
+              </ul>
+            </div>
+
+            <div class="footer-nav-group">
+              <h3>Sumber Data</h3>
+              <ul>
+                <li><a href="https://www.kaggle.com/datasets/luthfimuthathohirin/indonesia-tech-salary-career-survey-2026" target="_blank" rel="noopener noreferrer">Survei Karier Indonesia (Kaggle)</a></li>
+                <li><a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">Lisensi Domain Publik (CC0)</a></li>
+                <li><a href="#karier" data-view-link="karier">Katalog 480 Profil Karier</a></li>
+              </ul>
+            </div>
+          </nav>
+        </div>
+
+        <div class="footer-bottom-meta">
+          <span>&copy; 2026 NgeAI Yuk</span>
+        </div>
+      </div>
     </div>
   </footer>
 </body>

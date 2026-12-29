@@ -1,0 +1,166 @@
+{
+  "mode": "skenario",
+  "waktu": "2026-12-20T06:39:40",
+  "ringkasan": {
+    "total_skenario": 8,
+    "cabang_tercapai": [
+      "belum_tersedia",
+      "cari_lebih_singkat",
+      "cari_level_pemula",
+      "cari_pengganti",
+      "ganti_skill",
+      "kontrol_lurus",
+      "sudah_dikuasai",
+      "waktu_kurang"
+    ],
+    "cakupan_persen": 100.0
+  },
+  "skenario": [
+    {
+      "cabang": "kontrol_lurus",
+      "lolos": true,
+      "status_rencana": "siap",
+      "langkah": 6,
+      "loop_dalam": [],
+      "jalur": [
+        "Pemetaan_Karier:cocok",
+        "Pencarian_Profil_RAG:ada",
+        "Analis_Pasar_Gaji:pasar_siap",
+        "Analis_Dampak_AI:dampak_siap",
+        "Validasi_Data:lolos",
+        "Penyusun_Strategi:muat"
+      ],
+      "durasi_ms": 37.5
+    },
+    {
+      "cabang": "cari_level_pemula",
+      "lolos": true,
+      "status_rencana": "siap",
+      "langkah": 8,
+      "loop_dalam": [
+        "cari_level_pemula"
+      ],
+      "jalur": [
+        "Pemetaan_Karier:cocok",
+        "Pencarian_Profil_RAG:ada",
+        "Analis_Pasar_Gaji:jenjang_tinggi",
+        "Pencarian_Profil_RAG:ada",
+        "Analis_Pasar_Gaji:pasar_siap",
+        "Analis_Dampak_AI:dampak_siap",
+        "Validasi_Data:lolos",
+        "Penyusun_Strategi:muat"
+      ],
+      "durasi_ms": 21.6
+    },
+    {
+      "cabang": "cari_lebih_singkat",
+      "lolos": true,
+      "status_rencana": "siap",
+      "langkah": 11,
+      "loop_dalam": [
+        "cari_lebih_singkat"
+      ],
+      "jalur": [
+        "Pemetaan_Karier:cocok",
+        "Pencarian_Profil_RAG:ada",
+        "Analis_Pasar_Gaji:pasar_siap",
+        "Analis_Dampak_AI:dampak_siap",
+        "Validasi_Data:lolos",
+        "Penyusun_Strategi:terlalu_panjang",
+        "Pencarian_Profil_RAG:ada",
+        "Analis_Pasar_Gaji:pasar_siap",
+        "Analis_Dampak_AI:dampak_siap",
+        "Validasi_Data:lolos",
+        "Penyusun_Strategi:muat"
+      ],
+      "durasi_ms": 64.2
+    },
+    {
+      "cabang": "cari_pengganti",
+      "lolos": true,
+      "status_rencana": "siap",
+      "langkah": 10,
+      "loop_dalam": [
+        "cari_pengganti"
+      ],
+      "jalur": [
+        "Pemetaan_Karier:cocok",
+        "Pencarian_Profil_RAG:ada",
+        "Analis_Pasar_Gaji:pasar_siap",
+        "Analis_Dampak_AI:dampak_siap",
+        "Validasi_Data:tidak_valid",
+        "Pencarian_Profil_RAG:ada",
+        "Analis_Pasar_Gaji:pasar_siap",
+        "Analis_Dampak_AI:dampak_siap",
+        "Validasi_Data:lolos",
+        "Penyusun_Strategi:muat"
+      ],
+      "durasi_ms": 52.0
+    },
+    {
+      "cabang": "ganti_skill",
+      "lolos": true,
+      "status_rencana": "siap",
+      "langkah": 14,
+      "loop_dalam": [
+        "ganti_skill",
+        "cari_level_pemula"
+      ],
+      "jalur": [
+        "Pemetaan_Karier:bukti_lemah",
+        "Pencarian_Profil_RAG:ada",
+        "Analis_Pasar_Gaji:pasar_siap",
+        "Analis_Dampak_AI:dampak_siap",
+        "Validasi_Data:lolos",
+        "Penyusun_Strategi:tidak_ada_yang_muat",
+        "Pemetaan_Karier:ganti_skill",
+        "Pencarian_Profil_RAG:ada",
+        "Analis_Pasar_Gaji:jenjang_tinggi",
+        "Pencarian_Profil_RAG:ada",
+        "Analis_Pasar_Gaji:pasar_siap",
+        "Analis_Dampak_AI:dampak_siap",
+        "Validasi_Data:lolos",
+        "Penyusun_Strategi:muat"
+      ],
+      "durasi_ms": 122.4
+    },
+    {
+      "cabang": "waktu_kurang",
+      "lolos": true,
+      "status_rencana": "waktu_kurang",
+      "langkah": 6,
+      "loop_dalam": [],
+      "jalur": [
+        "Pemetaan_Karier:cocok",
+        "Pencarian_Profil_RAG:ada",
+        "Analis_Pasar_Gaji:pasar_siap",
+        "Analis_Dampak_AI:dampak_siap",
+        "Validasi_Data:lolos",
+        "Penyusun_Strategi:tidak_ada_yang_muat"
+      ],
+      "durasi_ms": 41.1
+    },
+    {
+      "cabang": "belum_tersedia",
+      "lolos": true,
+      "status_rencana": "belum_tersedia",
+      "langkah": 1,
+      "loop_dalam": [],
+      "jalur": [
+        "Pemetaan_Karier:tidak_didukung"
+      ],
+      "durasi_ms": 48.3
+    },
+    {
+      "cabang": "sudah_dikuasai",
+      "lolos": true,
+      "status_rencana": "skill_sudah_dikuasai",
+      "langkah": 1,
+      "loop_dalam": [],
+      "jalur": [
+        "Pemetaan_Karier:sudah_dikuasai"
+      ],
+      "durasi_ms": 2.8
+    }
+  ]
+}

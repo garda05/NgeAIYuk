@@ -1,0 +1,363 @@
+{
+  "mode": "terus",
+  "waktu": "2026-12-20T06:39:44",
+  "ringkasan": {
+    "jumlah_persona": 3,
+    "jumlah_puas": 2,
+    "total_putaran": 10,
+    "total_langkah_koordinator": 71,
+    "loop_dalam_terpicu": {
+      "cari_level_pemula": 2,
+      "cari_lebih_singkat": 0,
+      "cari_pengganti": 0,
+      "ganti_skill": 2
+    },
+    "durasi_total_ms": 526.9
+  },
+  "persona": [
+    {
+      "id": "auto_01_aldi",
+      "nama": "Aldi #1",
+      "status_simulasi": "puas",
+      "alasan_selesai": "Seluruh sasaran persona terpenuhi.",
+      "jumlah_putaran": 3,
+      "riwayat": [
+        {
+          "putaran": 1,
+          "mutasi": "profil_awal",
+          "pesan_pengguna": "Target awal saya Machine Learning Engineer dengan waktu 1 jam/minggu selama 5 minggu.",
+          "preferensi": "karier",
+          "target": "Machine Learning Engineer",
+          "skill_dimiliki": [],
+          "jam": 1,
+          "minggu": 5,
+          "status_rencana": "waktu_kurang",
+          "skill_utama": "Python",
+          "profil_acuan": "-",
+          "gaji_idr": 0,
+          "jam_persiapan": 0,
+          "adopsi_ai_persen": 82.9,
+          "langkah_koordinator": 12,
+          "urutan_agen": [
+            "Pemetaan_Karier",
+            "Pencarian_Profil_RAG",
+            "Analis_Pasar_Gaji",
+            "Analis_Dampak_AI",
+            "Validasi_Data",
+            "Penyusun_Strategi",
+            "Pemetaan_Karier",
+            "Pencarian_Profil_RAG",
+            "Analis_Pasar_Gaji",
+            "Analis_Dampak_AI",
+            "Validasi_Data",
+            "Penyusun_Strategi"
+          ],
+          "loop_dalam": [
+            "ganti_skill"
+          ],
+          "validasi": "-",
+          "durasi_ms": 105.4,
+          "reaksi": "Kuota 1 jam x 5 minggu (5 jam) ternyata belum cukup (butuh minimal 10 jam). Saya naikkan jadi 3 jam x 5 minggu (15 jam)."
+        },
+        {
+          "putaran": 2,
+          "mutasi": "tambah_waktu:3jx5m",
+          "pesan_pengguna": "Kuota 1 jam x 5 minggu (5 jam) ternyata belum cukup (butuh minimal 10 jam). Saya naikkan jadi 3 jam x 5 minggu (15 jam).",
+          "preferensi": "karier",
+          "target": "Machine Learning Engineer",
+          "skill_dimiliki": [],
+          "jam": 3,
+          "minggu": 5,
+          "status_rencana": "siap",
+          "skill_utama": "C++",
+          "profil_acuan": "TECH_2026_01144",
+          "gaji_idr": 13000000,
+          "jam_persiapan": 10,
+          "adopsi_ai_persen": 82.9,
+          "langkah_koordinator": 6,
+          "urutan_agen": [
+            "Pemetaan_Karier",
+            "Pencarian_Profil_RAG",
+            "Analis_Pasar_Gaji",
+            "Analis_Dampak_AI",
+            "Validasi_Data",
+            "Penyusun_Strategi"
+          ],
+          "loop_dalam": [],
+          "validasi": "lolos",
+          "durasi_ms": 18.6,
+          "reaksi": "Oke rencana dasarnya masuk akal, tapi tolong pastikan lagi bagaimana ketahanan terhadap AI (adopsi tercatat 82.9%) untuk target 'Machine Learning Engineer'."
+        },
+        {
+          "putaran": 3,
+          "mutasi": "cek_dampak_ai",
+          "pesan_pengguna": "Oke rencana dasarnya masuk akal, tapi tolong pastikan lagi bagaimana ketahanan terhadap AI (adopsi tercatat 82.9%) untuk target 'Machine Learning Engineer'.",
+          "preferensi": "karier",
+          "target": "Machine Learning Engineer",
+          "skill_dimiliki": [],
+          "jam": 3,
+          "minggu": 5,
+          "status_rencana": "siap",
+          "skill_utama": "C++",
+          "profil_acuan": "TECH_2026_01144",
+          "gaji_idr": 13000000,
+          "jam_persiapan": 10,
+          "adopsi_ai_persen": 82.9,
+          "langkah_koordinator": 6,
+          "urutan_agen": [
+            "Pemetaan_Karier",
+            "Pencarian_Profil_RAG",
+            "Analis_Pasar_Gaji",
+            "Analis_Dampak_AI",
+            "Validasi_Data",
+            "Penyusun_Strategi"
+          ],
+          "loop_dalam": [],
+          "validasi": "lolos",
+          "durasi_ms": 18.4,
+          "reaksi": "Puas! Seluruh kebutuhan persona sudah terpenuhi dengan bukti CSV."
+        }
+      ]
+    },
+    {
+      "id": "auto_02_bima",
+      "nama": "Bima #2",
+      "status_simulasi": "batas_putaran",
+      "alasan_selesai": "Berhenti aman pada batas 4 putaran.",
+      "jumlah_putaran": 4,
+      "riwayat": [
+        {
+          "putaran": 1,
+          "mutasi": "profil_awal",
+          "pesan_pengguna": "Target awal saya Pilot Helikopter dengan waktu 1 jam/minggu selama 3 minggu.",
+          "preferensi": "karier",
+          "target": "Pilot Helikopter",
+          "skill_dimiliki": [],
+          "jam": 1,
+          "minggu": 3,
+          "status_rencana": "belum_tersedia",
+          "skill_utama": "-",
+          "profil_acuan": "-",
+          "gaji_idr": 0,
+          "jam_persiapan": 0,
+          "adopsi_ai_persen": 0.0,
+          "langkah_koordinator": 1,
+          "urutan_agen": [
+            "Pemetaan_Karier"
+          ],
+          "loop_dalam": [],
+          "validasi": "-",
+          "durasi_ms": 48.4,
+          "reaksi": "Ternyata 'Pilot Helikopter' belum ada di survei teknologi Indonesia. Tolong alihkan rencana saya ke karier 'Software Engineer Backend' saja."
+        },
+        {
+          "putaran": 2,
+          "mutasi": "ganti_target:Software Engineer Backend",
+          "pesan_pengguna": "Ternyata 'Pilot Helikopter' belum ada di survei teknologi Indonesia. Tolong alihkan rencana saya ke karier 'Software Engineer Backend' saja.",
+          "preferensi": "karier",
+          "target": "Software Engineer Backend",
+          "skill_dimiliki": [],
+          "jam": 1,
+          "minggu": 3,
+          "status_rencana": "waktu_kurang",
+          "skill_utama": "Python",
+          "profil_acuan": "-",
+          "gaji_idr": 0,
+          "jam_persiapan": 0,
+          "adopsi_ai_persen": 78.7,
+          "langkah_koordinator": 12,
+          "urutan_agen": [
+            "Pemetaan_Karier",
+            "Pencarian_Profil_RAG",
+            "Analis_Pasar_Gaji",
+            "Analis_Dampak_AI",
+            "Validasi_Data",
+            "Penyusun_Strategi",
+            "Pemetaan_Karier",
+            "Pencarian_Profil_RAG",
+            "Analis_Pasar_Gaji",
+            "Analis_Dampak_AI",
+            "Validasi_Data",
+            "Penyusun_Strategi"
+          ],
+          "loop_dalam": [
+            "ganti_skill"
+          ],
+          "validasi": "-",
+          "durasi_ms": 123.1,
+          "reaksi": "Kuota 1 jam x 3 minggu (3 jam) ternyata belum cukup (butuh minimal 10 jam). Saya naikkan jadi 3 jam x 4 minggu (12 jam)."
+        },
+        {
+          "putaran": 3,
+          "mutasi": "tambah_waktu:3jx4m",
+          "pesan_pengguna": "Kuota 1 jam x 3 minggu (3 jam) ternyata belum cukup (butuh minimal 10 jam). Saya naikkan jadi 3 jam x 4 minggu (12 jam).",
+          "preferensi": "karier",
+          "target": "Software Engineer Backend",
+          "skill_dimiliki": [],
+          "jam": 3,
+          "minggu": 4,
+          "status_rencana": "siap",
+          "skill_utama": "PHP/Laravel",
+          "profil_acuan": "TECH_2026_07355",
+          "gaji_idr": 16000000,
+          "jam_persiapan": 10,
+          "adopsi_ai_persen": 78.7,
+          "langkah_koordinator": 6,
+          "urutan_agen": [
+            "Pemetaan_Karier",
+            "Pencarian_Profil_RAG",
+            "Analis_Pasar_Gaji",
+            "Analis_Dampak_AI",
+            "Validasi_Data",
+            "Penyusun_Strategi"
+          ],
+          "loop_dalam": [],
+          "validasi": "lolos",
+          "durasi_ms": 19.5,
+          "reaksi": "Skill 'PHP/Laravel' sudah pernah saya pelajari dasarnya di kampus. Tolong lewati dan susun ulang rencana ke skill prioritas berikutnya."
+        },
+        {
+          "putaran": 4,
+          "mutasi": "tambah_skill:PHP/Laravel",
+          "pesan_pengguna": "Skill 'PHP/Laravel' sudah pernah saya pelajari dasarnya di kampus. Tolong lewati dan susun ulang rencana ke skill prioritas berikutnya.",
+          "preferensi": "karier",
+          "target": "Software Engineer Backend",
+          "skill_dimiliki": [
+            "PHP/Laravel"
+          ],
+          "jam": 3,
+          "minggu": 4,
+          "status_rencana": "siap",
+          "skill_utama": "Python",
+          "profil_acuan": "TECH_2026_02175",
+          "gaji_idr": 16000000,
+          "jam_persiapan": 10,
+          "adopsi_ai_persen": 78.7,
+          "langkah_koordinator": 6,
+          "urutan_agen": [
+            "Pemetaan_Karier",
+            "Pencarian_Profil_RAG",
+            "Analis_Pasar_Gaji",
+            "Analis_Dampak_AI",
+            "Validasi_Data",
+            "Penyusun_Strategi"
+          ],
+          "loop_dalam": [],
+          "validasi": "lolos",
+          "durasi_ms": 21.2,
+          "reaksi": "Batas putaran tercapai, simulasi berhenti aman."
+        }
+      ]
+    },
+    {
+      "id": "auto_03_citra",
+      "nama": "Citra #3",
+      "status_simulasi": "puas",
+      "alasan_selesai": "Seluruh sasaran persona terpenuhi.",
+      "jumlah_putaran": 3,
+      "riwayat": [
+        {
+          "putaran": 1,
+          "mutasi": "profil_awal",
+          "pesan_pengguna": "Target awal saya Rust dengan waktu 3 jam/minggu selama 3 minggu.",
+          "preferensi": "skill",
+          "target": "Rust",
+          "skill_dimiliki": [
+            "C++"
+          ],
+          "jam": 3,
+          "minggu": 3,
+          "status_rencana": "waktu_kurang",
+          "skill_utama": "Rust",
+          "profil_acuan": "-",
+          "gaji_idr": 0,
+          "jam_persiapan": 0,
+          "adopsi_ai_persen": 91.3,
+          "langkah_koordinator": 6,
+          "urutan_agen": [
+            "Pemetaan_Karier",
+            "Pencarian_Profil_RAG",
+            "Analis_Pasar_Gaji",
+            "Analis_Dampak_AI",
+            "Validasi_Data",
+            "Penyusun_Strategi"
+          ],
+          "loop_dalam": [],
+          "validasi": "-",
+          "durasi_ms": 43.6,
+          "reaksi": "Kuota 3 jam x 3 minggu (9 jam) ternyata belum cukup (butuh minimal 10 jam). Saya naikkan jadi 4 jam x 5 minggu (20 jam)."
+        },
+        {
+          "putaran": 2,
+          "mutasi": "tambah_waktu:4jx5m",
+          "pesan_pengguna": "Kuota 3 jam x 3 minggu (9 jam) ternyata belum cukup (butuh minimal 10 jam). Saya naikkan jadi 4 jam x 5 minggu (20 jam).",
+          "preferensi": "skill",
+          "target": "Rust",
+          "skill_dimiliki": [
+            "C++"
+          ],
+          "jam": 4,
+          "minggu": 5,
+          "status_rencana": "siap",
+          "skill_utama": "Rust",
+          "profil_acuan": "TECH_2026_05605",
+          "gaji_idr": 9000000,
+          "jam_persiapan": 16,
+          "adopsi_ai_persen": 91.3,
+          "langkah_koordinator": 8,
+          "urutan_agen": [
+            "Pemetaan_Karier",
+            "Pencarian_Profil_RAG",
+            "Analis_Pasar_Gaji",
+            "Pencarian_Profil_RAG",
+            "Analis_Pasar_Gaji",
+            "Analis_Dampak_AI",
+            "Validasi_Data",
+            "Penyusun_Strategi"
+          ],
+          "loop_dalam": [
+            "cari_level_pemula"
+          ],
+          "validasi": "lolos",
+          "durasi_ms": 28.1,
+          "reaksi": "Oke rencana dasarnya masuk akal, tapi tolong pastikan lagi bagaimana ketahanan terhadap AI (adopsi tercatat 91.3%) untuk target 'Rust'."
+        },
+        {
+          "putaran": 3,
+          "mutasi": "cek_dampak_ai",
+          "pesan_pengguna": "Oke rencana dasarnya masuk akal, tapi tolong pastikan lagi bagaimana ketahanan terhadap AI (adopsi tercatat 91.3%) untuk target 'Rust'.",
+          "preferensi": "skill",
+          "target": "Rust",
+          "skill_dimiliki": [
+            "C++"
+          ],
+          "jam": 4,
+          "minggu": 5,
+          "status_rencana": "siap",
+          "skill_utama": "Rust",
+          "profil_acuan": "TECH_2026_05605",
+          "gaji_idr": 9000000,
+          "jam_persiapan": 16,
+          "adopsi_ai_persen": 91.3,
+          "langkah_koordinator": 8,
+          "urutan_agen": [
+            "Pemetaan_Karier",
+            "Pencarian_Profil_RAG",
+            "Analis_Pasar_Gaji",
+            "Pencarian_Profil_RAG",
+            "Analis_Pasar_Gaji",
+            "Analis_Dampak_AI",
+            "Validasi_Data",
+            "Penyusun_Strategi"
+          ],
+          "loop_dalam": [
+            "cari_level_pemula"
+          ],
+          "validasi": "lolos",
+          "durasi_ms": 20.6,
+          "reaksi": "Puas! Seluruh kebutuhan persona sudah terpenuhi dengan bukti CSV."
+        }
+      ]
+    }
+  ]
+}

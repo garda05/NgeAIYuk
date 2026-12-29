@@ -1,58 +1,72 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 680" width="920" height="680" font-family="Segoe UI, sans-serif" font-size="13">
-<defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c27a1c"/></marker></defs>
-<rect width="920" height="680" fill="#fbfaf6"/>
-<path d="M254.3,305.0 L141.5,215.0" fill="none" stroke="#c27a1c" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#o)"/>
-<text x="156" y="250" fill="#9a5f12" font-size="12" text-anchor="end"><tspan x="156" dy="0">petakan</tspan><tspan x="156" dy="15">ganti skill</tspan></text>
-<path d="M334.5,291.0 L447.3,201.0" fill="none" stroke="#c27a1c" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#o)"/>
-<text x="384" y="226" fill="#9a5f12" font-size="12" text-anchor="end"><tspan x="384" dy="0">cari</tspan><tspan x="384" dy="15">cari ulang</tspan></text>
-<path d="M265.5,369.0 L152.7,459.0" fill="none" stroke="#c27a1c" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#o)"/>
-<text x="226" y="438" fill="#9a5f12" font-size="12" text-anchor="start"><tspan x="226" dy="0">susun jadwal</tspan></text>
-<path d="M345.7,355.0 L458.5,445.0" fill="none" stroke="#c27a1c" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#o)"/>
-<text x="418" y="394" fill="#9a5f12" font-size="12" text-anchor="start"><tspan x="418" dy="0">periksa mutu</tspan></text>
-<path d="M309.0,362.0 L309.0,600.0" fill="none" stroke="#c27a1c" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#o)"/>
-<text x="318" y="488" fill="#9a5f12" font-size="12" text-anchor="start"><tspan x="318" dy="0">selesai</tspan></text>
-<path d="M152.7,201.0 L265.5,291.0" fill="none" stroke="#555" stroke-width="1.6" marker-end="url(#p)"/>
-<path d="M458.5,215.0 L345.7,305.0" fill="none" stroke="#555" stroke-width="1.6" marker-end="url(#p)"/>
-<path d="M141.5,445.0 L254.3,355.0" fill="none" stroke="#555" stroke-width="1.6" marker-end="url(#p)"/>
-<path d="M447.3,459.0 L334.5,369.0" fill="none" stroke="#555" stroke-width="1.6" marker-end="url(#p)"/>
-<path d="M300.0,70.0 L300.0,298.0" fill="none" stroke="#555" stroke-width="1.6" marker-end="url(#p)"/>
-<ellipse cx="300" cy="52" rx="46.0" ry="18.0" fill="#e7e3f8" stroke="#7a6fc0"/>
-<text x="300" y="57" text-anchor="middle" font-weight="600" fill="#1d2b24"><tspan x="300" dy="0">Mulai</tspan></text>
-<rect x="225.0" y="298.0" width="150" height="64" rx="14" fill="#153e30" stroke="#4cc380" stroke-width="2"/>
-<text x="300" y="327" text-anchor="middle" font-weight="600" fill="#eef3ed"><tspan x="300" dy="0">Koordinator</tspan><tspan x="300" dy="15">(supervisor)</tspan></text>
-<rect x="28.0" y="152.0" width="168" height="56" rx="10" fill="#e9f5ee" stroke="#2f7d55" stroke-width="1.5"/>
-<text x="112" y="185" text-anchor="middle" font-weight="600" fill="#1d2b24"><tspan x="112" dy="0">Pemetaan Skill</tspan></text>
-<rect x="404.0" y="152.0" width="168" height="56" rx="10" fill="#e9f5ee" stroke="#2f7d55" stroke-width="1.5"/>
-<text x="488" y="177" text-anchor="middle" font-weight="600" fill="#1d2b24"><tspan x="488" dy="0">Pencarian Kursus</tspan><tspan x="488" dy="15">RAG + LLM</tspan></text>
-<rect x="404.0" y="452.0" width="168" height="56" rx="10" fill="#e9f5ee" stroke="#2f7d55" stroke-width="1.5"/>
-<text x="488" y="477" text-anchor="middle" font-weight="600" fill="#1d2b24"><tspan x="488" dy="0">Validasi Kursus</tspan><tspan x="488" dy="15">mutu &amp; bahasa</tspan></text>
-<rect x="28.0" y="452.0" width="168" height="56" rx="10" fill="#e9f5ee" stroke="#2f7d55" stroke-width="1.5"/>
-<text x="112" y="485" text-anchor="middle" font-weight="600" fill="#1d2b24"><tspan x="112" dy="0">Penyusun Roadmap</tspan></text>
-<ellipse cx="300" cy="618" rx="46.0" ry="18.0" fill="#e7e3f8" stroke="#7a6fc0"/>
-<text x="300" y="623" text-anchor="middle" font-weight="600" fill="#1d2b24"><tspan x="300" dy="0">Selesai</tspan></text>
-<rect x="614" y="36" width="290" height="368" rx="10" fill="#ffffff" stroke="#d9d4c7"/>
-<text x="628" y="60" font-weight="700" fill="#153e30">Kebijakan Koordinator</text>
-<text x="628" y="80" font-size="11" fill="#666">laporan pekerja → tugas berikutnya</text>
-<text x="628" y="106" font-size="12" fill="#333">Profil baru</text>
-<text x="890" y="106" font-size="12" font-weight="600" fill="#9a5f12" text-anchor="end">Pemetaan</text>
-<text x="628" y="132" font-size="12" fill="#333">Pemetaan: cocok / bukti lemah</text>
-<text x="890" y="132" font-size="12" font-weight="600" fill="#9a5f12" text-anchor="end">Pencarian</text>
-<text x="628" y="158" font-size="12" fill="#333">Pemetaan: tidak didukung</text>
-<text x="890" y="158" font-size="12" font-weight="600" fill="#9a5f12" text-anchor="end">Selesai</text>
-<text x="628" y="184" font-size="12" fill="#333">Pencarian: ada usulan</text>
-<text x="890" y="184" font-size="12" font-weight="600" fill="#9a5f12" text-anchor="end">Validasi</text>
-<text x="628" y="210" font-size="12" fill="#333">Pencarian: kosong</text>
-<text x="890" y="210" font-size="12" font-weight="600" fill="#9a5f12" text-anchor="end">Roadmap</text>
-<text x="628" y="236" font-size="12" fill="#333">Validasi: lolos</text>
-<text x="890" y="236" font-size="12" font-weight="600" fill="#9a5f12" text-anchor="end">Roadmap</text>
-<text x="628" y="262" font-size="12" fill="#333">Validasi: bahasa lain*</text>
-<text x="890" y="262" font-size="12" font-weight="600" fill="#9a5f12" text-anchor="end">Pencarian</text>
-<text x="628" y="288" font-size="12" fill="#333">Roadmap: muat</text>
-<text x="890" y="288" font-size="12" font-weight="600" fill="#9a5f12" text-anchor="end">Selesai</text>
-<text x="628" y="314" font-size="12" fill="#333">Roadmap: terlalu panjang*</text>
-<text x="890" y="314" font-size="12" font-weight="600" fill="#9a5f12" text-anchor="end">Pencarian</text>
-<text x="628" y="340" font-size="12" fill="#333">Roadmap: tidak ada yang muat</text>
-<text x="890" y="340" font-size="12" font-weight="600" fill="#9a5f12" text-anchor="end">Pemetaan**</text>
-<text x="628" y="366" font-size="11" fill="#666"><tspan x="628" dy="0">* bila anggaran masih ada (1 kali)</tspan><tspan x="628" dy="15">** mode peran: skill berikutnya, selain itu Selesai</tspan></text>
-<text x="16" y="650" fill="#666" font-size="11"><tspan x="16" dy="0">Hijau tua: supervisor. Putus-putus oranye: conditional edge dari Koordinator; abu-abu: laporan pekerja kembali ke Koordinator.</tspan><tspan x="16" dy="15">Dihasilkan dari graf LangGraph yang dikompilasi (graf_svg.py).</tspan></text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 700" width="960" height="700" font-family="DM Sans, Segoe UI, sans-serif" font-size="13">
+<defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f172a"/></marker></defs>
+<rect width="960" height="700" fill="#f8fafc"/>
+<path d="M492.1,498.1 L352.1,378.1" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#p)"/>
+<path d="M503.5,189.0 L361.6,314.0" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#p)"/>
+<path d="M362.5,365.9 L502.5,485.9" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#o)"/>
+<text x="468" y="444" fill="#1e293b" font-size="11.5" text-anchor="start"><tspan x="468" dy="0">ukur premi AI</tspan></text>
+<path d="M351.0,302.0 L492.9,177.0" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#o)"/>
+<text x="468" y="232" fill="#1e293b" font-size="11.5" text-anchor="start"><tspan x="468" dy="0">hitung gaji</tspan></text>
+<path d="M278.4,314.0 L136.5,189.0" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#o)"/>
+<text x="172" y="232" fill="#1e293b" font-size="11.5" text-anchor="end"><tspan x="172" dy="0">petakan</tspan><tspan x="172" dy="15">ganti skill</tspan></text>
+<path d="M312.0,308.0 L312.0,166.0" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#o)"/>
+<text x="306" y="236" fill="#1e293b" font-size="11.5" text-anchor="end"><tspan x="306" dy="0">cari</tspan><tspan x="306" dy="15">revisi RAG</tspan></text>
+<path d="M287.9,378.1 L147.9,498.1" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#o)"/>
+<text x="172" y="444" fill="#1e293b" font-size="11.5" text-anchor="end"><tspan x="172" dy="0">susun strategi</tspan></text>
+<path d="M328.0,372.0 L328.0,510.0" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#o)"/>
+<text x="336" y="446" fill="#1e293b" font-size="11.5" text-anchor="start"><tspan x="336" dy="0">cek CSV</tspan></text>
+<path d="M328.0,372.0 L328.0,629.0" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#o)"/>
+<text x="335" y="598" fill="#1e293b" font-size="11.5" text-anchor="start"><tspan x="335" dy="0">tutup</tspan></text>
+<path d="M147.1,177.0 L289.0,302.0" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#p)"/>
+<path d="M328.0,166.0 L328.0,308.0" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#p)"/>
+<path d="M137.5,485.9 L277.5,365.9" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#p)"/>
+<path d="M312.0,510.0 L312.0,372.0" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#p)"/>
+<path d="M320.0,61.0 L320.0,308.0" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#p)"/>
+<ellipse cx="320" cy="44" rx="46.0" ry="17.0" fill="#e2e8f0" stroke="#475569"/>
+<text x="320" y="49" text-anchor="middle" font-weight="600" fill="#0f172a"><tspan x="320" dy="0">Mulai</tspan></text>
+<rect x="239.0" y="308.0" width="162" height="64" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+<text x="320" y="337" text-anchor="middle" font-weight="600" fill="#f8fafc"><tspan x="320" dy="0">Koordinator</tspan><tspan x="320" dy="15">(Supervisor 7 Agen)</tspan></text>
+<rect x="27.0" y="127.0" width="166" height="56" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<text x="110" y="152" text-anchor="middle" font-weight="600" fill="#0f172a"><tspan x="110" dy="0">Pemetaan Karier</tspan><tspan x="110" dy="15">&amp; skill gap</tspan></text>
+<rect x="237.0" y="110.0" width="166" height="56" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<text x="320" y="135" text-anchor="middle" font-weight="600" fill="#0f172a"><tspan x="320" dy="0">Pencarian Profil</tspan><tspan x="320" dy="15">FAISS + LLM</tspan></text>
+<rect x="447.0" y="127.0" width="166" height="56" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<text x="530" y="152" text-anchor="middle" font-weight="600" fill="#0f172a"><tspan x="530" dy="0">Analis Pasar</tspan><tspan x="530" dy="15">&amp; kuartil gaji IDR</tspan></text>
+<rect x="447.0" y="492.0" width="166" height="56" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<text x="530" y="517" text-anchor="middle" font-weight="600" fill="#0f172a"><tspan x="530" dy="0">Analis Dampak AI</tspan><tspan x="530" dy="15">&amp; premi skill</tspan></text>
+<rect x="237.0" y="510.0" width="166" height="56" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<text x="320" y="535" text-anchor="middle" font-weight="600" fill="#0f172a"><tspan x="320" dy="0">Validasi Data</tspan><tspan x="320" dy="15">fakta baris CSV</tspan></text>
+<rect x="27.0" y="492.0" width="166" height="56" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<text x="110" y="517" text-anchor="middle" font-weight="600" fill="#0f172a"><tspan x="110" dy="0">Penyusun Strategi</tspan><tspan x="110" dy="15">&amp; roadmap mingguan</tspan></text>
+<ellipse cx="320" cy="646" rx="46.0" ry="17.0" fill="#e2e8f0" stroke="#475569"/>
+<text x="320" y="651" text-anchor="middle" font-weight="600" fill="#0f172a"><tspan x="320" dy="0">Selesai</tspan></text>
+<rect x="636" y="32" width="302" height="404" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="650" y="54" font-weight="700" fill="#0f172a">Kebijakan Koordinator (7 Agen)</text>
+<text x="650" y="74" font-size="11" fill="#475569">laporan pekerja -> penugasan berikutnya</text>
+<text x="650" y="99" font-size="11.5" fill="#1e293b">Profil baru</text>
+<text x="924" y="99" font-size="11.5" font-weight="600" fill="#0f172a" text-anchor="end">Pemetaan Karier</text>
+<text x="650" y="124" font-size="11.5" fill="#1e293b">Pemetaan: cocok / bukti lemah</text>
+<text x="924" y="124" font-size="11.5" font-weight="600" fill="#0f172a" text-anchor="end">Pencarian RAG</text>
+<text x="650" y="149" font-size="11.5" fill="#1e293b">Pemetaan: tidak didukung</text>
+<text x="924" y="149" font-size="11.5" font-weight="600" fill="#0f172a" text-anchor="end">Selesai</text>
+<text x="650" y="174" font-size="11.5" fill="#1e293b">Pencarian: ada profil</text>
+<text x="924" y="174" font-size="11.5" font-weight="600" fill="#0f172a" text-anchor="end">Analis Pasar &amp; Gaji</text>
+<text x="650" y="199" font-size="11.5" fill="#1e293b">Analis Gaji: jenjang tinggi*</text>
+<text x="924" y="199" font-size="11.5" font-weight="600" fill="#0f172a" text-anchor="end">Pencarian RAG</text>
+<text x="650" y="224" font-size="11.5" fill="#1e293b">Analis Gaji: pasar siap</text>
+<text x="924" y="224" font-size="11.5" font-weight="600" fill="#0f172a" text-anchor="end">Analis Dampak AI</text>
+<text x="650" y="249" font-size="11.5" fill="#1e293b">Analis AI: dampak siap</text>
+<text x="924" y="249" font-size="11.5" font-weight="600" fill="#0f172a" text-anchor="end">Validasi Data CSV</text>
+<text x="650" y="274" font-size="11.5" fill="#1e293b">Validasi: tidak valid*</text>
+<text x="924" y="274" font-size="11.5" font-weight="600" fill="#0f172a" text-anchor="end">Pencarian RAG</text>
+<text x="650" y="299" font-size="11.5" fill="#1e293b">Validasi: lolos</text>
+<text x="924" y="299" font-size="11.5" font-weight="600" fill="#0f172a" text-anchor="end">Penyusun Strategi</text>
+<text x="650" y="324" font-size="11.5" fill="#1e293b">Strategi: terlalu panjang*</text>
+<text x="924" y="324" font-size="11.5" font-weight="600" fill="#0f172a" text-anchor="end">Pencarian RAG</text>
+<text x="650" y="349" font-size="11.5" fill="#1e293b">Strategi: tidak muat</text>
+<text x="924" y="349" font-size="11.5" font-weight="600" fill="#0f172a" text-anchor="end">Pemetaan Karier**</text>
+<text x="650" y="374" font-size="11.5" fill="#1e293b">Strategi: muat</text>
+<text x="924" y="374" font-size="11.5" font-weight="600" fill="#0f172a" text-anchor="end">Selesai</text>
+<text x="650" y="399" font-size="10.5" fill="#475569"><tspan x="650" dy="0">* bila anggaran revisi tersedia (1 kali)</tspan><tspan x="650" dy="15">** mode karier: pindah ke skill berikutnya</tspan></text>
+<text x="18" y="672" fill="#475569" font-size="11"><tspan x="18" dy="0">Hitam arang: Koordinator (supervisor). Putus-putus gelap: conditional edge dari Koordinator; abu-abu: laporan 6 agen pekerja.</tspan><tspan x="18" dy="15">Dihasilkan otomatis dari graf LangGraph terkompilasi (graf_svg.py).</tspan></text>
 </svg>

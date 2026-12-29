@@ -1,9 +1,13 @@
-﻿peran,acuan_5,teratas_5,acuan_8,teratas_8,acuan_12,teratas_12,stabil
-Data Analyst,5,data analysis (6) > spreadsheet (4),8,data analysis (6) > data science (4),12,data analysis (11) > data visualization (8),ya
-Data Scientist,5,data science (5) > data analysis (4),8,data science (8) > data analysis (5),12,data science (11) > data analysis (10),ya
-Data Engineer,5,information engineering (4) > python (3),5,information engineering (4) > python (3),5,information engineering (4) > python (3),ya
-Business Analyst,0,,0,,0,,-
-Software Engineer,0,,0,,0,,-
-Project Manager,3,scrum master (4) > agile pm (2),3,scrum master (4) > agile pm (2),3,scrum master (4) > agile pm (2),ya
-Web Developer,2,authentication (2) > cascading style sheets css (2),2,authentication (2) > cascading style sheets css (2),2,authentication (2) > cascading style sheets css (2),ya
-Machine Learning Engineer,0,,0,,0,,-
+﻿peran,acuan_8,teratas_8,acuan_12,teratas_12,acuan_16,teratas_16,stabil
+UI/UX Designer,8,Design Tokens (6) > Figma System (6),12,Design Tokens (9) > CSS3 (6),16,Design Tokens (11) > CSS3 (7),ya
+Data Scientist,8,R (8) > Python (4),12,R (9) > SQL (6),16,R (10) > SQL (8),ya
+Data Engineer,8,Scala (10) > SQL (4),12,Scala (14) > SQL (5),16,Scala (14) > SQL (7),ya
+Machine Learning Engineer,8,C++ (8) > Python (6),12,C++ (9) > Python (9),16,C++ (12) > Python (10),ya
+Product Manager,8,SQL (12) > Notion / JIRA Framework (4),12,SQL (14) > Notion / JIRA Framework (6),16,SQL (15) > Notion / JIRA Framework (7),ya
+Software Engineer Frontend,8,Dart (6) > Typescript (6),12,Typescript (8) > Dart (7),16,Dart (10) > Typescript (8),tidak
+Software Engineer Backend,8,Java (4) > Python (4),12,C# (4) > Go (4),16,PHP/Laravel (6) > Python (6),tidak
+Fullstack Engineer,8,Python (6) > Typescript (6),12,Python (8) > Go (7),16,Go (9) > Python (9),tidak
+Cybersecurity Specialist,8,Bash (6) > C (4),12,Bash (8) > Python (6),16,Bash (8) > Go (7),ya
+DevOps / SRE,8,Python (6) > Bash / Terraform (4),12,Python (10) > Bash / Terraform (7),16,Python (10) > Bash / Terraform (8),ya
+QA Automation Engineer,8,Java (10) > Typescript (4),12,Java (13) > Typescript (6),16,Java (16) > Typescript (6),ya
+Technical Writer,8,API OpenAPI Specs (8) > Python (8),12,API OpenAPI Specs (11) > Python (10),16,Python (14) > API OpenAPI Specs (11),tidak

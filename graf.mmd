@@ -6,22 +6,27 @@ config:
 graph TD;
 	__start__([<p>__start__</p>]):::first
 	Koordinator(Koordinator)
-	Pemetaan_Skill(Pemetaan_Skill)
-	Pencarian_Kursus_RAG(Pencarian_Kursus_RAG)
-	Validasi_Kursus(Validasi_Kursus)
-	Penyusun_Roadmap(Penyusun_Roadmap)
+	Pemetaan_Karier(Pemetaan_Karier)
+	Pencarian_Profil_RAG(Pencarian_Profil_RAG)
+	Analis_Pasar_Gaji(Analis_Pasar_Gaji)
+	Analis_Dampak_AI(Analis_Dampak_AI)
+	Validasi_Data(Validasi_Data)
+	Penyusun_Strategi(Penyusun_Strategi)
 	__end__([<p>__end__</p>]):::last
-	Koordinator -.-> Pemetaan_Skill;
-	Koordinator -.-> Pencarian_Kursus_RAG;
-	Koordinator -.-> Penyusun_Roadmap;
-	Koordinator -.-> Validasi_Kursus;
+	Analis_Dampak_AI --> Koordinator;
+	Analis_Pasar_Gaji --> Koordinator;
+	Koordinator -.-> Analis_Dampak_AI;
+	Koordinator -.-> Analis_Pasar_Gaji;
+	Koordinator -.-> Pemetaan_Karier;
+	Koordinator -.-> Pencarian_Profil_RAG;
+	Koordinator -.-> Penyusun_Strategi;
+	Koordinator -.-> Validasi_Data;
 	Koordinator -. &nbsp;selesai&nbsp; .-> __end__;
-	Pemetaan_Skill --> Koordinator;
-	Pencarian_Kursus_RAG --> Koordinator;
-	Penyusun_Roadmap --> Koordinator;
-	Validasi_Kursus --> Koordinator;
+	Pemetaan_Karier --> Koordinator;
+	Pencarian_Profil_RAG --> Koordinator;
+	Penyusun_Strategi --> Koordinator;
+	Validasi_Data --> Koordinator;
 	__start__ --> Koordinator;
 	classDef default fill:#f2f0ff,line-height:1.2
 	classDef first fill-opacity:0
 	classDef last fill:#bfb6fc
-

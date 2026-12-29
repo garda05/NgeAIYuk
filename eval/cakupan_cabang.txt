@@ -1,0 +1,11 @@
+=== MATRIKS CAKUPAN CABANG ORKESTRASI 7 AGEN (8 SKENARIO) ===
+  [LOLOS] kontrol_lurus      | karier UI/UX Designer     (7jx4m) -> siap                 | langkah= 6 | loop=[] | 37.5 ms
+  [LOLOS] cari_level_pemula  | karier UI/UX Designer     (4jx4m) -> siap                 | langkah= 8 | loop=['cari_level_pemula'] | 21.6 ms
+  [LOLOS] cari_lebih_singkat | skill  API OpenAPI Specs  (3jx5m) -> siap                 | langkah=11 | loop=['cari_lebih_singkat'] | 64.2 ms
+  [LOLOS] cari_pengganti     | skill  SQL                (6jx4m) -> siap                 | langkah=10 | loop=['cari_pengganti'] | 52.0 ms
+  [LOLOS] ganti_skill        | karier Fullstack Engineer (3jx4m) -> siap                 | langkah=14 | loop=['ganti_skill', 'cari_level_pemula'] | 122.4 ms
+  [LOLOS] waktu_kurang       | skill  SQL                (2jx4m) -> waktu_kurang         | langkah= 6 | loop=[] | 41.1 ms
+  [LOLOS] belum_tersedia     | karier Pilot Helikopter   (4jx4m) -> belum_tersedia       | langkah= 1 | loop=[] | 48.3 ms
+  [LOLOS] sudah_dikuasai     | karier UI/UX Designer     (4jx4m) -> skill_sudah_dikuasai | langkah= 1 | loop=[] | 2.8 ms
+
+Cakupan cabang wajib: 8/8 (100.0%)

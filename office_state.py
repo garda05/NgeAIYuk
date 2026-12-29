@@ -16,7 +16,7 @@ MAX_TASKS = 40
 
 
 def sekarang_iso() -> str:
-    """Return current UTC timestamp in ISO-8601 format."""
+    """Kembalikan waktu UTC saat ini dalam format ISO-8601."""
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
@@ -24,78 +24,140 @@ CREW_METADATA = [
     {
         "id": "Koordinator",
         "name": "Koordinator",
-        "role": "Supervisor LangGraph: kirim tugas & pegang anggaran",
-        "station": "Konsol Tengah",
+        "role": "Pengarah utama yang membagi tugas ke 6 spesialis",
+        "station": "Meja Tengah",
         "gateways": [],
         "description": (
-            "Menerima profil, mengirim tugas ke satu agen, lalu membaca laporannya untuk memutuskan langkah "
-            "berikutnya. Memegang batas revisi durasi, pemeriksaan ulang mutu, pindah skill, dan jumlah langkah."
+            "Menerima target belajarmu, membagi tugas ke enam asisten spesialis secara berurutan, "
+            "serta mengatur penyesuaian ulang saat jenjang, durasi, atau kesesuaian data belum pas."
         ),
     },
     {
-        "id": "Pemetaan_Skill",
-        "name": "Pemetaan Skill",
-        "role": "Analisis skill gap & bukti katalog",
-        "station": "Meja Barat-Utara",
+        "id": "Pemetaan_Karier",
+        "name": "Pemetaan Karier",
+        "role": "Mencocokkan target karier dan prioritas skill",
+        "station": "Meja Kiri Atas",
         "gateways": ["gw-catalog-csv"],
         "description": (
-            "Mencocokkan satu skill langsung ke katalog atau menyaring hingga delapan kursus acuan "
-            "berdasarkan judul dan capaian belajar untuk memilih satu skill prioritas."
+            "Memetakan target karier atau skill yang kamu pilih ke profil praktisi teknologi Indonesia, "
+            "lalu mengurutkan skill utama yang paling perlu dipelajari."
         ),
     },
     {
-        "id": "Pencarian_Kursus_RAG",
-        "name": "Pencarian Kursus RAG",
-        "role": "Retrieval FAISS + BGE & LLM (Groq, cadangan Qwen lokal)",
-        "station": "Meja Timur-Utara",
+        "id": "Pencarian_Profil_RAG",
+        "name": "Pencari Profil",
+        "role": "Mencari profil praktisi yang paling relevan",
+        "station": "Meja Tengah Atas",
         "gateways": ["gw-faiss-bge", "gw-qwen-llama"],
         "description": (
-            "Mengurutkan kandidat kursus Beginner/Intermediate dengan BGE Small English v1.5 dan FAISS, "
-            "lalu meminta LLM (Groq gpt-oss-20b, atau Qwen2.5-0.5B lokal sebagai cadangan) memilih satu kursus."
+            "Menyaring daftar praktisi yang paling sesuai dengan target dan skill yang kamu butuhkan, "
+            "lengkap dengan kutipan pengalaman kerja sebagai gambaran nyata."
         ),
     },
     {
-        "id": "Validasi_Kursus",
-        "name": "Validasi Kursus",
-        "role": "Pemeriksaan mutu: data, skill, level, bukti, bahasa",
-        "station": "Meja Timur-Selatan",
+        "id": "Analis_Pasar_Gaji",
+        "name": "Analis Pasar & Gaji",
+        "role": "Menghitung kisaran gaji dan jenjang karier",
+        "station": "Meja Kanan Atas",
         "gateways": ["gw-catalog-csv"],
         "description": (
-            "Mencocokkan usulan dengan baris CSV, memeriksa tag skill, level, bukti capaian belajar, dan bahasa. "
-            "Kursus berbahasa selain Inggris dilaporkan agar Koordinator meminta pengganti bila ada yang muat."
+            "Menghitung gaji tengah, kisaran gaji umum per bulan, perkiraan pendapatan tahunan, "
+            "serta mengecek apakah profil acuan cocok untuk jenjang pemula."
         ),
     },
     {
-        "id": "Penyusun_Roadmap",
-        "name": "Penyusun Roadmap",
-        "role": "Cek waktu belajar & jadwal mingguan",
-        "station": "Meja Barat-Selatan",
+        "id": "Analis_Dampak_AI",
+        "name": "Analis Alat AI",
+        "role": "Melihat penggunaan alat bantu AI dan kenyamanan kerja",
+        "station": "Meja Kanan Bawah",
+        "gateways": ["gw-catalog-csv"],
+        "description": (
+            "Mengukur seberapa sering praktisi di bidang tersebut memakai alat bantu AI, "
+            "perbedaan gaji bagi penggunanya, kepuasan karier, dan tingkat beban kerja."
+        ),
+    },
+    {
+        "id": "Validasi_Data",
+        "name": "Pemeriksa Data",
+        "role": "Memastikan seluruh detail profil sudah akurat",
+        "station": "Meja Tengah Bawah",
+        "gateways": ["gw-catalog-csv"],
+        "description": (
+            "Mencocokkan posisi, kisaran gaji, tool utama, jenjang, dan kutipan pengalaman kerja "
+            "agar rekomendasi yang tampil sesuai dengan data asli."
+        ),
+    },
+    {
+        "id": "Penyusun_Strategi",
+        "name": "Penyusun Rencana",
+        "role": "Membagi waktu belajar menjadi jadwal mingguan",
+        "station": "Meja Kiri Bawah",
         "gateways": [],
         "description": (
-            "Membandingkan total jam kursus dengan waktu belajar, lalu membagi jam ke jadwal mingguan. "
-            "Bila tidak muat, agen melapor ke Koordinator yang memutuskan cari ulang, pindah skill, atau berhenti."
+            "Menyesuaikan waktu luang mingguanmu dengan perkiraan lama persiapan, lalu menyusun "
+            "tahapan belajar, latihan, dan persiapan melamar kerja."
         ),
     },
 ]
 
 CREW_EDGES = [
-    {"from": "__start__", "to": "Koordinator", "kind": "flow", "label": "Profil masuk"},
-    {"from": "Koordinator", "to": "Pemetaan_Skill", "kind": "dispatch", "label": "petakan skill / ganti skill"},
-    {"from": "Koordinator", "to": "Pencarian_Kursus_RAG", "kind": "dispatch",
-     "label": "cari kursus / cari lebih singkat / cari pengganti bahasa"},
-    {"from": "Koordinator", "to": "Validasi_Kursus", "kind": "dispatch", "label": "periksa mutu"},
-    {"from": "Koordinator", "to": "Penyusun_Roadmap", "kind": "dispatch", "label": "susun jadwal / nilai waktu"},
-    {"from": "Koordinator", "to": "__end__", "kind": "end", "label": "tutup alur"},
-    {"from": "Pemetaan_Skill", "to": "Koordinator", "kind": "report", "label": "cocok / bukti lemah / tidak didukung"},
-    {"from": "Pencarian_Kursus_RAG", "to": "Koordinator", "kind": "report", "label": "ada / kosong"},
-    {"from": "Validasi_Kursus", "to": "Koordinator", "kind": "report", "label": "lolos / bahasa lain / tidak valid"},
-    {"from": "Penyusun_Roadmap", "to": "Koordinator", "kind": "report",
-     "label": "muat / terlalu panjang / tidak ada yang muat"},
+    {"from": "__start__", "to": "Koordinator", "kind": "flow", "label": "Target masuk"},
+    {"from": "Koordinator", "to": "Pemetaan_Karier", "kind": "dispatch", "label": "petakan karier / ganti skill"},
+    {
+        "from": "Koordinator",
+        "to": "Pencarian_Profil_RAG",
+        "kind": "dispatch",
+        "label": "cari profil / jenjang pemula / lebih singkat",
+    },
+    {"from": "Koordinator", "to": "Analis_Pasar_Gaji", "kind": "dispatch", "label": "cek kisaran gaji & jenjang"},
+    {"from": "Koordinator", "to": "Analis_Dampak_AI", "kind": "dispatch", "label": "cek pemakaian alat AI"},
+    {"from": "Koordinator", "to": "Validasi_Data", "kind": "dispatch", "label": "cek kesesuaian data"},
+    {"from": "Koordinator", "to": "Penyusun_Strategi", "kind": "dispatch", "label": "susun jadwal / cek waktu"},
+    {"from": "Koordinator", "to": "__end__", "kind": "end", "label": "rencana selesai"},
+    {
+        "from": "Pemetaan_Karier",
+        "to": "Koordinator",
+        "kind": "report",
+        "label": "cocok / bukti tipis / belum tersedia",
+    },
+    {"from": "Pencarian_Profil_RAG", "to": "Koordinator", "kind": "report", "label": "ada / kosong"},
+    {"from": "Analis_Pasar_Gaji", "to": "Koordinator", "kind": "report", "label": "gaji siap / jenjang terlalu tinggi"},
+    {"from": "Analis_Dampak_AI", "to": "Koordinator", "kind": "report", "label": "ringkasan siap"},
+    {"from": "Validasi_Data", "to": "Koordinator", "kind": "report", "label": "sesuai / perlu ganti"},
+    {
+        "from": "Penyusun_Strategi",
+        "to": "Koordinator",
+        "kind": "report",
+        "label": "muat / terlalu lama / perlu waktu tambahan",
+    },
 ]
+
+LEGACY_AGENTS = {"Pemetaan_Skill", "Pencarian_Kursus_RAG", "Validasi_Kursus", "Penyusun_Roadmap"}
+
+
+def _is_legacy_task(task: dict) -> bool:
+    if not isinstance(task, dict):
+        return True
+    res = task.get("result")
+    if isinstance(res, dict):
+        for item in res.get("kursus") or []:
+            if isinstance(item, dict) and str(item.get("url", "")).startswith("http"):
+                return True
+        for step in res.get("jalur") or []:
+            if isinstance(step, str) and step.split(":", 1)[0] in LEGACY_AGENTS:
+                return True
+    for ev in task.get("trace") or []:
+        if isinstance(ev, dict) and (
+            ev.get("agent") in LEGACY_AGENTS
+            or ev.get("from") in LEGACY_AGENTS
+            or ev.get("to") in LEGACY_AGENTS
+        ):
+            return True
+    return False
 
 
 class OfficeStore:
-    """Thread-safe persistent store for 3D Office tasks, token telemetry, gateways, and crew config."""
+    """Penyimpanan persisten thread-safe untuk task 3D Office, telemetri token, gateway, dan konfigurasi kru 7 agen."""
 
     def __init__(self, cache: Path):
         self.cache = cache
@@ -126,9 +188,21 @@ class OfficeStore:
                 base["config"]["maks_revisi"] = revisi
             if isinstance(cfg.get("llm_enabled"), bool):
                 base["config"]["llm_enabled"] = cfg["llm_enabled"]
-        for key in ("tasks", "tokens", "gateway_logs"):
-            if isinstance(raw.get(key), list):
-                base[key] = raw[key]
+        if isinstance(raw.get("tasks"), list):
+            base["tasks"] = [t for t in raw["tasks"] if not _is_legacy_task(t)]
+        valid_task_ids = {t["id"] for t in base["tasks"] if isinstance(t, dict) and "id" in t}
+        if isinstance(raw.get("tokens"), list):
+            base["tokens"] = [
+                tk for tk in raw["tokens"]
+                if isinstance(tk, dict) and (not valid_task_ids or tk.get("task_id") in valid_task_ids)
+            ]
+        if isinstance(raw.get("gateway_logs"), list):
+            base["gateway_logs"] = [
+                lg for lg in raw["gateway_logs"]
+                if isinstance(lg, dict)
+                and lg.get("agent") not in LEGACY_AGENTS
+                and "http" not in str(lg.get("detail", "")).casefold()
+            ]
         for task in base["tasks"]:
             if isinstance(task, dict) and task.get("status") == "running":
                 task["status"] = "error"
@@ -154,64 +228,59 @@ class OfficeStore:
         groq = pengaturan_groq()
         if not llm_enabled:
             qwen_status = "bypassed"
-            qwen_status_label = "Dilewati"
+            qwen_status_label = "Mode cepat"
         elif groq["aktif"]:
             qwen_status = "ready"
-            qwen_status_label = "Groq siap, cadangan lokal " + ("siap" if model["ready"] else "belum ada")
+            qwen_status_label = "Siap"
         elif model["ready"]:
             qwen_status = "standby"
-            qwen_status_label = "Siap (on-demand)"
+            qwen_status_label = "Siaga"
         else:
             qwen_status = "missing"
-            qwen_status_label = "Aset belum lengkap"
+            qwen_status_label = "Perlu dicek"
 
         gateways = [
             {
                 "id": "gw-catalog-csv",
-                "name": "Katalog CSV Coursera",
-                "kind": "Dataset Lokal",
+                "name": "Data Karier Indonesia",
+                "kind": "Arsip profil lokal",
                 "status": "ready" if catalog["dataset_exists"] else "missing",
-                "status_label": "Aktif" if catalog["dataset_exists"] else "Dataset hilang",
-                "agents": ["Pemetaan_Skill", "Validasi_Kursus"],
+                "status_label": "Aktif" if catalog["dataset_exists"] else "Belum tersedia",
+                "agents": ["Pemetaan_Karier", "Analis_Pasar_Gaji", "Analis_Dampak_AI", "Validasi_Data"],
                 "latency_ms": probe_ms,
                 "detail": (
-                    f"{catalog['total_courses']} kursus, {catalog['total_skills']} skill, "
-                    f"{catalog['total_roles']} peran ({round(catalog['dataset_bytes'] / 1024, 1)} KB)"
+                    f"{catalog['total_courses']} profil praktisi, {catalog['total_skills']} skill, "
+                    f"{catalog['total_roles']} pilihan karier"
                 ),
                 "bytes": catalog["dataset_bytes"],
             },
             {
                 "id": "gw-faiss-bge",
-                "name": "Indeks FAISS & BGE-Small",
-                "kind": "Retrieval Vektor",
+                "name": "Pencari Cepat",
+                "kind": "Pencocokan profil",
                 "status": "ready" if catalog["vector_cache_exists"] else "standby",
-                "status_label": "Cache siap" if catalog["vector_cache_exists"] else "Bangun saat jalan",
-                "agents": ["Pencarian_Kursus_RAG"],
+                "status_label": "Siap" if catalog["vector_cache_exists"] else "Menyiapkan",
+                "agents": ["Pencarian_Profil_RAG"],
                 "latency_ms": probe_ms,
                 "detail": (
-                    f"{catalog['embedding_model']} · vektor "
-                    f"{round(catalog['vector_cache_bytes'] / 1024, 1)} KB"
+                    "Siap mencocokkan skill dan profil praktisi secara cepat."
                     if catalog["vector_cache_exists"]
-                    else f"{catalog['embedding_model']} · indeks akan dibuat saat run pertama"
+                    else "Akan disiapkan otomatis saat pertama kali dipakai."
                 ),
                 "bytes": catalog["vector_cache_bytes"],
             },
             {
                 "id": "gw-qwen-llama",
-                "name": f"Groq {groq['model'].split('/')[-1]}" if groq["aktif"] else "Qwen2.5-0.5B llama-server",
-                "kind": "Inferensi LLM via API, cadangan lokal" if groq["aktif"] else "Inferensi LLM Lokal",
+                "name": "Asisten AI",
+                "kind": "Pemilih rekomendasi otomatis",
                 "status": qwen_status,
                 "status_label": qwen_status_label,
-                "agents": ["Pencarian_Kursus_RAG"],
+                "agents": ["Pencarian_Profil_RAG"],
                 "latency_ms": probe_ms,
                 "detail": (
-                    (f"{groq['model']} via api.groq.com · cadangan " if groq["aktif"] else "")
-                    + (
-                        f"{model['model']} · {round(model['weights_bytes'] / (1024 * 1024), 1)} MB · "
-                        f"ctx 2048 ({model['runtime']})"
-                        if model["ready"]
-                        else "Jalankan setup.ps1 untuk mengunduh llama-server & Qwen GGUF"
-                    )
+                    "Membantu memilih profil acuan dan ringkasan pengalaman yang paling sesuai."
+                    if groq["aktif"] or model["ready"]
+                    else "Pencocokan otomatis cadangan aktif."
                 ),
                 "bytes": model["weights_bytes"],
                 "llm_enabled": llm_enabled,
@@ -279,7 +348,7 @@ class OfficeStore:
                 self._state["config"]["maks_revisi"] = maks_revisi
             if llm_enabled is not None:
                 if type(llm_enabled) is not bool:
-                    raise ValueError("Status LLM harus berupa boolean.")
+                    raise ValueError("Pengaturan mode AI harus berupa aktif atau nonaktif.")
                 self._state["config"]["llm_enabled"] = llm_enabled
             config = dict(self._state["config"])
             self._append_log_locked(
@@ -431,7 +500,37 @@ class OfficeStore:
             self._save_locked()
             return updated
 
-    def record_external_run(self, profil: dict, hasil: dict, telemetry: dict | None) -> None:
-        """Record runs triggered from the primary / Navigator UI so Office views stay synchronized."""
+    def record_external_run(
+        self,
+        profil: dict,
+        hasil: dict,
+        telemetry: dict | None,
+        trace: list[dict] | None = None,
+        gateway_events: list[dict] | None = None,
+        rag_ms: float = 0.0,
+    ) -> tuple[dict, dict | None]:
+        """Catat eksekusi dari halaman utama Navigator agar status 3D Office tetap sinkron."""
         task = self.create_task(profil)
-        self.complete_task(task["id"], hasil, [], [], telemetry, rag_ms=0.0)
+        return self.complete_task(
+            task["id"],
+            hasil,
+            list(trace or []),
+            list(gateway_events or []),
+            telemetry,
+            rag_ms=rag_ms,
+        )
+
+    def record_gateway_call(self, gateway_id: str, agent: str, action: str, status: str, duration_ms: float, detail: str) -> None:
+        with self._lock:
+            self._append_log_locked(
+                {
+                    "timestamp": sekarang_iso(),
+                    "gateway_id": gateway_id,
+                    "agent": agent,
+                    "action": action,
+                    "status": status,
+                    "duration_ms": round(float(duration_ms), 1),
+                    "detail": detail,
+                }
+            )
+            self._save_locked()

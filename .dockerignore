@@ -1,0 +1,12 @@
+.git
+.venv
+.cache
+__pycache__
+*.pyc
+.env
+eval
+tests
+*.docx
+*.pdf
+hasil_demo.txt
+setup.ps1

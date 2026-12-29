@@ -1,0 +1,118 @@
+=== SIMULASI OTONOM NGEAI YUK (5 PERSONA) ===
+Waktu mulai: 2026-12-20 06:39:35 | Batas langkah Koordinator: 24
+
+[1/5] Persona Raka (p1_pivot_karier)
+  Latar: Mahasiswa Sistem Informasi yang awalnya salah memilih karier di luar katalog.
+  [Putaran 1] (profil_awal) karier 'Pilot Helikopter' | 4j x 4m (16 jam)
+    Keluhan/Input : Saya ingin menjadi Pilot Helikopter dengan waktu 4 jam/minggu selama 4 minggu.
+    Hasil Tim     : belum_tersedia | skill=- | acuan=- | gaji=Rp 0/bln | AI=0.0% | 0j | validasi=-
+    Orkestrasi    : 1 langkah Koordinator | loop dalam: lurus (tanpa loop) (65.1 ms)
+    Agen jalan    : Pemetaan_Karier
+    Reaksi lanjut : Ternyata 'Pilot Helikopter' belum ada di survei teknologi Indonesia. Tolong alihkan rencana saya ke karier 'UI/UX Designer' saja.
+  [Putaran 2] (ganti_target:UI/UX Designer) karier 'UI/UX Designer' | 4j x 4m (16 jam)
+    Keluhan/Input : Ternyata 'Pilot Helikopter' belum ada di survei teknologi Indonesia. Tolong alihkan rencana saya ke karier 'UI/UX Designer' saja.
+    Hasil Tim     : siap | skill=Design Tokens | acuan=TECH_2026_00492 | gaji=Rp 7.500.000/bln | AI=80.0% | 10j | validasi=lolos
+    Orkestrasi    : 8 langkah Koordinator | loop dalam: cari_level_pemula (119.5 ms)
+    Agen jalan    : Pemetaan_Karier -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Penyusun_Strategi
+    Reaksi lanjut : Skill 'Design Tokens' sudah pernah saya pelajari dasarnya di kampus. Tolong lewati dan susun ulang rencana ke skill prioritas berikutnya.
+  [Putaran 3] (tambah_skill:Design Tokens) karier 'UI/UX Designer' | 4j x 4m (16 jam)
+    Keluhan/Input : Skill 'Design Tokens' sudah pernah saya pelajari dasarnya di kampus. Tolong lewati dan susun ulang rencana ke skill prioritas berikutnya.
+    Hasil Tim     : siap | skill=Figma System | acuan=TECH_2026_03498 | gaji=Rp 9.000.000/bln | AI=80.0% | 10j | validasi=lolos
+    Orkestrasi    : 8 langkah Koordinator | loop dalam: cari_level_pemula (53.2 ms)
+    Agen jalan    : Pemetaan_Karier -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Penyusun_Strategi
+    Reaksi lanjut : Gambaran karier 'UI/UX Designer' sudah jelas. Sekarang saya mau fokus mendalami 1 skill intinya saja: 'Figma System'.
+  [Putaran 4] (fokus_skill:Figma System) skill 'Figma System' | 4j x 4m (16 jam)
+    Keluhan/Input : Gambaran karier 'UI/UX Designer' sudah jelas. Sekarang saya mau fokus mendalami 1 skill intinya saja: 'Figma System'.
+    Hasil Tim     : siap | skill=Figma System | acuan=TECH_2026_03498 | gaji=Rp 9.000.000/bln | AI=66.7% | 10j | validasi=lolos
+    Orkestrasi    : 8 langkah Koordinator | loop dalam: cari_level_pemula (95.8 ms)
+    Agen jalan    : Pemetaan_Karier -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Penyusun_Strategi
+    Reaksi lanjut : Puas! Seluruh kebutuhan persona sudah terpenuhi dengan bukti CSV.
+  => Status akhir: PUAS (4 putaran) | Seluruh sasaran persona terpenuhi.
+
+[2/5] Persona Nadia (p2_sibuk_praktikum)
+  Latar: Mahasiswa Teknik Informatika sibuk praktikum dengan waktu sangat sempit.
+  [Putaran 1] (profil_awal) karier 'Fullstack Engineer' | 1j x 3m (3 jam)
+    Keluhan/Input : Waktu saya cuma 1 jam/minggu selama 3 minggu untuk kejar Fullstack Engineer.
+    Hasil Tim     : waktu_kurang | skill=Python | acuan=- | gaji=Rp 0/bln | AI=92.7% | 0j | validasi=-
+    Orkestrasi    : 12 langkah Koordinator | loop dalam: ganti_skill (127.0 ms)
+    Agen jalan    : Pemetaan_Karier -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Penyusun_Strategi -> Pemetaan_Karier -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Penyusun_Strategi
+    Reaksi lanjut : Kuota 1 jam x 3 minggu (3 jam) ternyata belum cukup (butuh minimal 10 jam). Saya naikkan jadi 3 jam x 4 minggu (12 jam).
+  [Putaran 2] (tambah_waktu:3jx4m) karier 'Fullstack Engineer' | 3j x 4m (12 jam)
+    Keluhan/Input : Kuota 1 jam x 3 minggu (3 jam) ternyata belum cukup (butuh minimal 10 jam). Saya naikkan jadi 3 jam x 4 minggu (12 jam).
+    Hasil Tim     : siap | skill=Python | acuan=TECH_2026_00361 | gaji=Rp 10.000.000/bln | AI=92.7% | 10j | validasi=lolos
+    Orkestrasi    : 14 langkah Koordinator | loop dalam: ganti_skill, cari_level_pemula (48.6 ms)
+    Agen jalan    : Pemetaan_Karier -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Penyusun_Strategi -> Pemetaan_Karier -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Penyusun_Strategi
+    Reaksi lanjut : Gambaran karier 'Fullstack Engineer' sudah jelas. Sekarang saya mau fokus mendalami 1 skill intinya saja: 'Python'.
+  [Putaran 3] (fokus_skill:Python) skill 'Python' | 3j x 4m (12 jam)
+    Keluhan/Input : Gambaran karier 'Fullstack Engineer' sudah jelas. Sekarang saya mau fokus mendalami 1 skill intinya saja: 'Python'.
+    Hasil Tim     : siap | skill=Python | acuan=TECH_2026_02275 | gaji=Rp 10.500.000/bln | AI=84.3% | 10j | validasi=lolos
+    Orkestrasi    : 8 langkah Koordinator | loop dalam: cari_level_pemula (102.8 ms)
+    Agen jalan    : Pemetaan_Karier -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Penyusun_Strategi
+    Reaksi lanjut : Puas! Seluruh kebutuhan persona sudah terpenuhi dengan bukti CSV.
+  => Status akhir: PUAS (3 putaran) | Seluruh sasaran persona terpenuhi.
+
+[3/5] Persona Bagas (p3_revisi_durasi)
+  Latar: Fresh graduate yang menargetkan satu skill spesifik namun kuota waktunya kurang.
+  [Putaran 1] (profil_awal) skill 'API OpenAPI Specs' | 2j x 3m (6 jam)
+    Keluhan/Input : Saya mau cepat menguasai API OpenAPI Specs, tapi cuma punya 2 jam x 3 minggu.
+    Hasil Tim     : waktu_kurang | skill=API OpenAPI Specs | acuan=- | gaji=Rp 0/bln | AI=80.0% | 0j | validasi=-
+    Orkestrasi    : 6 langkah Koordinator | loop dalam: lurus (tanpa loop) (59.8 ms)
+    Agen jalan    : Pemetaan_Karier -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Penyusun_Strategi
+    Reaksi lanjut : Kuota 2 jam x 3 minggu (6 jam) ternyata belum cukup (butuh minimal 13 jam). Saya naikkan jadi 3 jam x 5 minggu (15 jam).
+  [Putaran 2] (tambah_waktu:3jx5m) skill 'API OpenAPI Specs' | 3j x 5m (15 jam)
+    Keluhan/Input : Kuota 2 jam x 3 minggu (6 jam) ternyata belum cukup (butuh minimal 13 jam). Saya naikkan jadi 3 jam x 5 minggu (15 jam).
+    Hasil Tim     : siap | skill=API OpenAPI Specs | acuan=TECH_2026_05048 | gaji=Rp 14.500.000/bln | AI=80.0% | 13j | validasi=lolos
+    Orkestrasi    : 11 langkah Koordinator | loop dalam: cari_lebih_singkat (38.6 ms)
+    Agen jalan    : Pemetaan_Karier -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Penyusun_Strategi -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Penyusun_Strategi
+    Reaksi lanjut : Oke rencana dasarnya masuk akal, tapi tolong pastikan lagi bagaimana ketahanan terhadap AI (adopsi tercatat 80.0%) untuk target 'API OpenAPI Specs'.
+  [Putaran 3] (cek_dampak_ai) skill 'API OpenAPI Specs' | 3j x 5m (15 jam)
+    Keluhan/Input : Oke rencana dasarnya masuk akal, tapi tolong pastikan lagi bagaimana ketahanan terhadap AI (adopsi tercatat 80.0%) untuk target 'API OpenAPI Specs'.
+    Hasil Tim     : siap | skill=API OpenAPI Specs | acuan=TECH_2026_05048 | gaji=Rp 14.500.000/bln | AI=80.0% | 13j | validasi=lolos
+    Orkestrasi    : 11 langkah Koordinator | loop dalam: cari_lebih_singkat (31.5 ms)
+    Agen jalan    : Pemetaan_Karier -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Penyusun_Strategi -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Penyusun_Strategi
+    Reaksi lanjut : Puas! Seluruh kebutuhan persona sudah terpenuhi dengan bukti CSV.
+  => Status akhir: PUAS (3 putaran) | Seluruh sasaran persona terpenuhi.
+
+[4/5] Persona Sinta (p4_sudah_paham_sql)
+  Latar: Mahasiswa Statistika yang sudah menguasai SQL dan mencari jalur Data Scientist.
+  [Putaran 1] (profil_awal) karier 'Data Scientist' | 3j x 4m (12 jam)
+    Keluhan/Input : Saya sudah biasa pakai SQL, tolong petakan langkah lanjut menuju Data Scientist.
+    Hasil Tim     : siap | skill=R | acuan=TECH_2026_05161 | gaji=Rp 7.500.000/bln | AI=85.7% | 10j | validasi=lolos
+    Orkestrasi    : 11 langkah Koordinator | loop dalam: cari_lebih_singkat (113.2 ms)
+    Agen jalan    : Pemetaan_Karier -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Penyusun_Strategi -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Penyusun_Strategi
+    Reaksi lanjut : Skill 'R' sudah pernah saya pelajari dasarnya di kampus. Tolong lewati dan susun ulang rencana ke skill prioritas berikutnya.
+  [Putaran 2] (tambah_skill:R) karier 'Data Scientist' | 3j x 4m (12 jam)
+    Keluhan/Input : Skill 'R' sudah pernah saya pelajari dasarnya di kampus. Tolong lewati dan susun ulang rencana ke skill prioritas berikutnya.
+    Hasil Tim     : siap | skill=Python | acuan=TECH_2026_05004 | gaji=Rp 11.000.000/bln | AI=85.7% | 10j | validasi=lolos
+    Orkestrasi    : 8 langkah Koordinator | loop dalam: cari_level_pemula (49.1 ms)
+    Agen jalan    : Pemetaan_Karier -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Penyusun_Strategi
+    Reaksi lanjut : Oke rencana dasarnya masuk akal, tapi tolong pastikan lagi bagaimana ketahanan terhadap AI (adopsi tercatat 85.7%) untuk target 'Data Scientist'.
+  [Putaran 3] (cek_dampak_ai) karier 'Data Scientist' | 3j x 4m (12 jam)
+    Keluhan/Input : Oke rencana dasarnya masuk akal, tapi tolong pastikan lagi bagaimana ketahanan terhadap AI (adopsi tercatat 85.7%) untuk target 'Data Scientist'.
+    Hasil Tim     : siap | skill=Python | acuan=TECH_2026_05004 | gaji=Rp 11.000.000/bln | AI=85.7% | 10j | validasi=lolos
+    Orkestrasi    : 8 langkah Koordinator | loop dalam: cari_level_pemula (32.6 ms)
+    Agen jalan    : Pemetaan_Karier -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Penyusun_Strategi
+    Reaksi lanjut : Puas! Seluruh kebutuhan persona sudah terpenuhi dengan bukti CSV.
+  => Status akhir: PUAS (3 putaran) | Seluruh sasaran persona terpenuhi.
+
+[5/5] Persona Damar (p5_uji_validasi_csv)
+  Latar: Uji ketahanan otomatis: menyuntik gaji palsu Rp 999.999.999 untuk memicu Validasi_Data.
+  [Putaran 1] (profil_awal) skill 'SQL' | 6j x 4m (24 jam)
+    Keluhan/Input : Saya butuh acuan gaji SQL yang lolos verifikasi CSV tanpa angka karangan.
+    Hasil Tim     : siap | skill=SQL | acuan=TECH_2026_08183 | gaji=Rp 12.500.000/bln | AI=82.9% | 22j | validasi=lolos
+    Orkestrasi    : 10 langkah Koordinator | loop dalam: cari_pengganti (69.1 ms)
+    Agen jalan    : Pemetaan_Karier -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Penyusun_Strategi
+    Reaksi lanjut : Oke rencana dasarnya masuk akal, tapi tolong pastikan lagi bagaimana ketahanan terhadap AI (adopsi tercatat 82.9%) untuk target 'SQL'.
+  [Putaran 2] (cek_dampak_ai) skill 'SQL' | 6j x 4m (24 jam)
+    Keluhan/Input : Oke rencana dasarnya masuk akal, tapi tolong pastikan lagi bagaimana ketahanan terhadap AI (adopsi tercatat 82.9%) untuk target 'SQL'.
+    Hasil Tim     : siap | skill=SQL | acuan=TECH_2026_08183 | gaji=Rp 12.500.000/bln | AI=82.9% | 22j | validasi=lolos
+    Orkestrasi    : 10 langkah Koordinator | loop dalam: cari_pengganti (52.2 ms)
+    Agen jalan    : Pemetaan_Karier -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Pencarian_Profil_RAG -> Analis_Pasar_Gaji -> Analis_Dampak_AI -> Validasi_Data -> Penyusun_Strategi
+    Reaksi lanjut : Puas! Seluruh kebutuhan persona sudah terpenuhi dengan bukti CSV.
+  => Status akhir: PUAS (2 putaran) | Seluruh sasaran persona terpenuhi.
+
+=== RINGKASAN SIMULASI ===
+Persona selesai   : 5 (5 puas, 0 batas putaran)
+Total putaran     : 15 | Total langkah Koordinator: 134
+Loop dalam terpicu: cari_level_pemula=7x, cari_lebih_singkat=3x, cari_pengganti=2x, ganti_skill=2x
+Durasi eksekusi   : 1263.7 ms

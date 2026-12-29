@@ -1,105 +1,82 @@
-# NgeAIYuk
+# NgeAI Yuk
 
-**Navigator Skill & Karier di Era AI** membantu mahasiswa menemukan satu kursus Coursera untuk satu skill prioritas. Pengguna bisa mulai dari satu skill, seperti SQL, atau dari peran yang ingin dituju, seperti Data Analyst. Rekomendasi dilengkapi tautan sumber dan pembagian jam belajar.
+**Navigator Karier, Gaji & Strategi Skill Teknologi Indonesia di Era AI** memetakan standar gaji Rupiah, keterampilan teknis utama, dampak adopsi AI, bukti profil praktisi nyata, dan tahapan persiapan mingguan 100% murni dari dataset CSV Indonesia tanpa mengalihkan pengguna ke tautan kursus berbayar eksternal.
 
-## Dataset
+## Dataset Kaggle Indonesia
 
-Versi ini memakai satu-satunya dataset [Coursera Dataset oleh Elvin Rustamov](https://www.kaggle.com/datasets/elvinrustam/coursera-dataset), berlisensi CC0. Dari 9.595 baris pada `CourseraDataset-Unclean.csv`, kami memilih kursus individual pada empat bidang dengan judul, skill, capaian belajar, level, dan estimasi total jam. Setelah duplikat URL dihapus, tersisa 838 kursus. Dari situ diambil 400 kursus secara acak berstrata menurut bidang dan level dengan seed `42` (270 Beginner, 113 Intermediate, 17 Advanced). [CSV yang dipakai aplikasi](dataset/coursera_sample_400.csv)
+Proyek ini memakai satu sumber data murni berbahasa Indonesia dari Kaggle: [Indonesian Tech Salary & Career Survey 2026 oleh Luthfi Muthathohirin](https://www.kaggle.com/datasets/luthfimuthathohirin/indonesia-tech-salary-career-survey-2026) berlisensi **CC0: Public Domain** (`indonesia_gaji_profesi_digital_tech_career_enriched_2026.csv`, `10.000` baris survei, `0` URL eksternal).
 
-Kuota tiap kombinasi bidang dan level sebanding dengan jumlahnya di 838 kursus; sisa pembulatan diberikan ke pecahan terbesar. Penyaringan dan pengundian bisa diulang dari CSV mentah Kaggle (atau file .zip unduhannya), dan hasilnya identik dengan CSV di repo:
+Dari `10.000` baris mentah, skrip [siapkan_dataset.py](dataset/siapkan_dataset.py) menyaring baris lengkap yang memiliki ulasan pengalaman kerja dan penalaran karier dalam Bahasa Indonesia, lalu menghapus profil duplikat komposit sehingga tersisa **2.603 profil unik** di [karier_indonesia_filtered.csv](dataset/karier_indonesia_filtered.csv). Dari populasi tersebut ditarik **480 profil berstrata proporsional** menurut kombinasi `posisi_pekerjaan` (12 karier digital) dan `level_senioritas` (4 jenjang: `122` Junior / Entry-Level, `138` Mid-Level, `129` Senior, `91` Lead / Principal) menggunakan seed deterministik `42` ke dalam [karier_indonesia_sample_480.csv](dataset/karier_indonesia_sample_480.csv).
+
+Penyaringan dan penarikan sampel berstrata dapat diulang dari berkas CSV atau `.zip` Kaggle:
 
 ```powershell
-.\.venv\Scripts\python.exe -X utf8 dataset\siapkan_dataset.py CourseraDataset-Unclean.csv
+.\.venv\Scripts\python.exe -X utf8 dataset\siapkan_dataset.py indonesia-tech-salary-career-survey-2026.zip
 ```
 
-[838 kursus sebelum sampling](dataset/coursera_filtered_838.csv) juga tersedia. Aplikasi bisa memakainya, atau CSV lain berkolom sama, lewat variabel `NGEAI_DATASET`.
-
-Kolom skill dan capaian belajar mendukung pencarian kursus. Level Beginner dan Intermediate dipakai untuk rencana awal, sedangkan estimasi total jam menentukan apakah kursus muat dalam waktu yang tersedia. Untuk target karier, judul dan capaian belajar kursus memberi dasar untuk mengusulkan satu skill. Dataset tidak punya data prasyarat atau kebutuhan kerja, jadi usulan itu berasal dari frekuensi di katalog, bukan urutan belajar baku dan bukan panduan karier.
+Cakupan 480 profil mencakup:
+- **12 karier digital Indonesia**: `UI/UX Designer`, `Data Scientist`, `Data Engineer`, `Machine Learning Engineer`, `Product Manager`, `Software Engineer Frontend`, `Software Engineer Backend`, `Fullstack Engineer`, `Cybersecurity Specialist`, `DevOps / SRE`, `QA Automation Engineer`, dan `Technical Writer`.
+- **23 keterampilan & tool teknis**: `Figma System`, `Design Tokens`, `CSS3`, `SQL`, `Python`, `Data Analytics`, `Typescript`, `Javascript`, `PHP/Laravel`, `Go`, `Java`, `Rust`, `R`, `Dart`, `Bash / Terraform`, `Bash`, `Notion / JIRA Framework`, `API OpenAPI Specs`, `Markdown`, `Scala`, `C++`, `C#`, dan `C`.
+- **Atribut lengkap hingga hasil akhir**: `gaji_pokok_bulanan_idr`, `total_kompensasi_tahunan_idr`, `skala_perusahaan`, `lokasi_kantor`, `model_kerja` (WFH Remote, Hybrid, WFO), `adopsi_alat_bantu_ai`, `premi_keahlian_ai`, `durasi_pencarian_kerja_bulan`, `skor_kepuasan_karir` (`1-5`), `skor_stres_dan_burnout` (`1-5`), `teks_ulasan_pengalaman_kerja`, dan `penalaran_karir_cot`.
 
 ## Jalankan di Windows x64
 
-Buka PowerShell di folder `NgeAI Yuk`. Setup memakai [uv](https://docs.astral.sh/uv/getting-started/installation/) untuk menyiapkan Python 3.12 dan dependensi. Setup pertama memerlukan internet dan mengunduh model Qwen berukuran sekitar 491 MB serta model embedding dan runtime lokal.
+Buka PowerShell di folder `NgeAI Yuk`:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
 .\.venv\Scripts\python.exe -X utf8 app.py
 ```
 
-Buka [UI Navigator Karier](http://127.0.0.1:8765). Pada **Pilih skill** atau **Bantu pilihkan skill**, pilih contoh yang ditampilkan atau ketik untuk mencari. Jika tujuan belum tercakup, aplikasi menjelaskan batas katalog dan menawarkan pilihan yang didukung. Jika waktunya kurang, aplikasi menunjukkan durasi minimum kursus yang cocok. Menu **Alur agen** menampilkan graf LangGraph, dan tab **Jejak agen** menampilkan hasil Validasi dan setiap keputusan Koordinator. Halaman [Office](http://127.0.0.1:8765/office) memperlihatkan Koordinator berjalan ke meja tiap agen untuk menyerahkan tugas, beserta papan keputusan dan sisa batasnya. Tekan `Ctrl+C` di terminal untuk menghentikan server.
+- **Halaman Pengguna** (`http://127.0.0.1:8765/`): Menyusun rencana persiapan karier atau fokus 1 skill lengkap dengan kuartil gaji Rupiah, adopsi & premi AI, kutipan pengalaman praktisi terverifikasi (`record_id` CSV), tahapan mingguan fleksibel + lembar panduan praktik per tahap, tangga gaji 4 jenjang senioritas, penjelajah 480 profil CSV Indonesia, serta **Chat Asisten Karier Multi-Turn berbasis RAG** (`/api/chat`, `chatbot.py`) yang langsung terhubung ke orkestrasi 7 agen LangGraph.
+- **3D & 2D Virtual AI Office** (`http://127.0.0.1:8765/office`): Memvisualisasikan `Koordinator` beserta 6 meja agen spesialis secara waktu nyata melalui streaming SSE (`run_started`, `dispatch`, `node_start`, `gateway_call`, `node_end`, `run_done`), lengkap dengan mode 3D/2D, kontrol kebijakan revisi, monitor gateway & token, serta inspeksi rincian tugas.
 
-Agen Pencarian memakai Groq jika API key tersedia. Buat file `.env` di folder `NgeAI Yuk` berisi satu baris `GROQ_API_KEY=...`; file ini tidak ikut commit. Tanpa key, atau jika Groq gagal karena tidak ada internet, batas pemakaian habis, atau key salah, aplikasi otomatis memakai Qwen lokal dan menuliskan alasannya di hasil.
+Untuk mengaktifkan inferensi cloud Groq (`openai/gpt-oss-20b`), tambahkan baris `GROQ_API_KEY=...` pada file `.env` di folder `NgeAI Yuk`. Tanpa API key atau saat kuota habis, sistem otomatis beralih ke `Qwen2.5-0.5B-Instruct` lokal melalui `llama-server` di `%LOCALAPPDATA%\NgeAI Yuk`.
 
-Setup menyimpan model dan indeks di `%LOCALAPPDATA%\NgeAI Yuk`. Saat Groq tidak dipakai, `llama-server` memproses jawaban secara lokal tanpa API key, dan prosesnya ditutup setelah setiap jawaban selesai.
-
-## Demo terminal
+## Demo Terminal, Simulasi Otonom & CLI
 
 ```powershell
+# 1. Simulasi otonom multi-putaran (Loop Luar Pengguna_Simulasi <-> Loop Dalam 7 Agen)
+.\.venv\Scripts\python.exe -X utf8 simulasi.py
+.\.venv\Scripts\python.exe -X utf8 simulasi.py --mode skenario
+.\.venv\Scripts\python.exe -X utf8 simulasi.py --mode terus --jumlah 6 --jeda 0.3
+.\.venv\Scripts\python.exe -X utf8 simulasi.py --pakai-llm
+.\.venv\Scripts\python.exe -X utf8 simulasi.py --graf
+
+# 2. Contoh eksekusi langsung satu profil
 .\.venv\Scripts\python.exe -X utf8 main.py --demo
-```
-
-Demo menjalankan contoh belajar SQL dan rencana awal menuju Data Analyst. [Hasil demo terminal](hasil_demo.txt)
-
-## Coba profil sendiri
-
-```powershell
 .\.venv\Scripts\python.exe -X utf8 main.py --target-skill SQL --jam 4 --minggu 5
-.\.venv\Scripts\python.exe -X utf8 main.py --peran 'Data Analyst' --skill 'Excel, Python' --jam 4 --minggu 8
+.\.venv\Scripts\python.exe -X utf8 main.py --peran "UI/UX Designer" --skill "CSS3" --jam 4 --minggu 6
 ```
 
-`--jam` dan `--minggu` menerima bilangan bulat positif. Skill yang sudah dikuasai dipisah dengan koma. `--json` menampilkan hasil yang dapat dibaca program lain. `--graf` mengekspor Mermaid dari graf LangGraph yang dikompilasi.
+- [simulasi.py](simulasi.py) menjalankan graf LangGraph bertingkat tanpa input manual lewat web: `Pengguna_Simulasi` membaca hasil dari 7 agen, membuat keluhan atau penyesuaian otomatis (pindah target di luar katalog, tambah waktu, lewati skill, fokus 1 skill, atau cek dampak AI), lalu memutar ulang alur hingga puas atau mencapai batas putaran.
+- Mode `persona` menghasilkan laporan di [eval/hasil_simulasi.json](eval/hasil_simulasi.json) dan [eval/hasil_simulasi.txt](eval/hasil_simulasi.txt), sedangkan mode `skenario` memverifikasi matriks cakupan **8/8 (100%)** cabang orkestrasi di [eval/cakupan_cabang.json](eval/cakupan_cabang.json) dan [eval/cakupan_cabang.txt](eval/cakupan_cabang.txt).
+- Keluaran contoh `main.py --demo` tersimpan di [hasil_demo.txt](hasil_demo.txt). Gunakan `--json` untuk keluaran terstruktur JSON atau `--graf` untuk mengekspor diagram Mermaid dari graf LangGraph yang dikompilasi.
 
-## Cara kerja
+## Arsitektur Multi-Agen (7 Agen Supervisor Hub-and-Spoke)
 
-Keputusan utamanya: di antara kursus yang punya tag skill S, berlevel Beginner atau Intermediate, dan total jamnya ≤ jam per minggu × jumlah minggu, pilih yang urutan relevansinya tertinggi: capaian belajar menyebut skill, lalu level Beginner, lalu skor kemiripan BGE. Pada mode peran, kandidat dibatasi ke kursus acuan peran itu. Relevansi adalah satu-satunya kriteria pemeringkat; tag, level, dan waktu adalah syarat kelayakan. Jika tidak ada kursus yang memenuhi, aplikasi tidak memberi rekomendasi dan menjelaskan alasannya.
+Graf LangGraph memakai pola supervisor terpusat: `START -> Koordinator`, `Koordinator` menugaskan salah satu dari **6 agen spesialis** atau menutup ke `END`, dan setiap agen spesialis selalu kembali melapor ke `Koordinator`.
 
-Graf LangGraph memakai pola supervisor: `START → Koordinator`, Koordinator mengirim tugas ke salah satu dari empat agen pekerja atau ke `END`, dan setiap pekerja selalu kembali ke Koordinator. Pekerja hanya melaporkan fakta (`alasan`); Koordinator yang memutuskan langkah berikutnya, memberi perintah, dan memegang semua batas.
-
-| Agen | Tugas | Laporan ke Koordinator |
+| Agen | Tanggung Jawab Utama | Laporan ke Koordinator |
 | --- | --- | --- |
-| Koordinator (supervisor) | Membaca laporan terakhir, memilih agen dan perintah berikutnya, dan mencatat keputusannya di `keputusan`. Memegang batas: 1 revisi durasi (bisa 0 sampai 2 lewat Office), 1 pemeriksaan ulang mutu, 1 pindah skill, dan maksimal 20 langkah. | Tidak melapor; keputusannya dibaca router `berikutnya`. |
-| Pemetaan Skill | Skill apa. Mode skill: cocokkan input ke tag katalog. Mode peran: ambil hingga delapan kursus acuan dari judul atau capaian belajar, sisihkan skill yang sudah dikuasai, lalu urutkan skill menurut frekuensi (kursus Beginner berbobot ganda). Atas perintah `ganti_skill`, ambil skill berikutnya dari peringkat. | `cocok`, `bukti_lemah` (selisih skor dua teratas ≤ 1, pembanding ditampilkan), `ganti_skill`, `tidak_didukung` (kurang dari 3 kursus acuan atau skill tidak ada di katalog), `sudah_dikuasai`. |
-| Pencarian Kursus RAG | Kursus mana. Kandidat wajib bertag skill, lalu diurutkan: capaian belajar menyebut skill, level Beginner, skor kemiripan BGE + FAISS. LLM (Groq `openai/gpt-oss-20b`, atau Qwen lokal sebagai cadangan) memilih satu dari hingga tiga kandidat teratas yang muat dan sama relevannya (sama-sama menyebut, atau sama-sama tidak menyebut, skill di capaian belajar), lalu menunjuk nomor capaian belajar sebagai bukti. Perintah `cari_lebih_singkat` dan `cari_pengganti_bahasa` mengecualikan kursus yang ditolak. | `ada`, `kosong`. |
-| Validasi Kursus | Periksa usulan sebelum dijadwalkan: judul, jam, dan level sama dengan baris CSV; tag skill; level; bukti capaian belajar; dan bahasa (heuristik dari judul dan capaian, karena dataset tidak punya kolom bahasa). Hasilnya daftar cek dan tingkat kepercayaan. | `lolos`, `bahasa_lain` (bukan bahasa Inggris dan ada alternatif berbahasa Inggris yang muat), `tidak_valid`. |
-| Penyusun Roadmap | Muat atau tidak, lalu bagi jam per minggu. | `muat`, `terlalu_panjang`, `tidak_ada_yang_muat`, `kosong`. |
+| `Koordinator` | Membaca laporan fakta terakhir, menentukan agen dan perintah berikutnya, mencatat log `keputusan`, serta memegang anggaran revisi (`maks_revisi`), verifikasi ulang mutu, pindah skill, dan batas `24` langkah. | Router kondisional `berikutnya` |
+| `Pemetaan_Karier` | Memetakan input pengguna (termasuk sinonim Bahasa Indonesia) ke 12 karier atau 23 skill CSV, menyisihkan skill yang sudah dikuasai, dan mengurutkan prioritas skill karier berdasarkan frekuensi bobot Junior di CSV. | `cocok`, `bukti_lemah`, `ganti_skill`, `tidak_didukung`, `sudah_dikuasai` |
+| `Pencarian_Profil_RAG` | Mengambil kandidat profil praktisi nyata dari indeks vektor FAISS + `BAAI/bge-small-en-v1.5`, lalu meminta LLM memilih satu profil terbaik dari maksimal 3 kandidat teratas yang setara beserta nomor kalimat bukti dari CSV. | `ada`, `kosong` |
+| `Analis_Pasar_Gaji` | Menghitung median dan kuartil gaji Rupiah (`P25`, `Median`, `P75`), gaji awal Junior, tangga gaji 4 jenjang senioritas, sebaran skala perusahaan, kota, dan pola kerja, serta mendeteksi bila kandidat awal berjenjang Mid-Level melebihi anggaran waktu saat opsi Junior tersedia. | `pasar_siap`, `jenjang_tinggi` |
+| `Analis_Dampak_AI` | Menghitung persentase praktisi yang aktif memakai AI harian, rata-rata indeks premi keahlian AI terhadap kompensasi, skor kepuasan karier (`/5`), tingkat stres (`/5`), dan ketahanan karier dari CSV. | `dampak_siap` |
+| `Validasi_Data` | Memverifikasi 5 fakta langsung terhadap baris CSV asli: kecocokan `record_id`/posisi/gaji IDR/jam, kesesuaian tool utama, jenjang persiapan, nomor kutipan kalimat pengalaman, dan kelengkapan lokasi/model kerja Indonesia. | `lolos`, `tidak_valid` |
+| `Penyusun_Strategi` | Mengevaluasi kecukupan jam persiapan terhadap kuota mingguan pengguna, membagi alokasi mingguan fleksibel, dan menyusun 4 tahapan strategi aksi berbasis standar perusahaan Indonesia di CSV. | `muat`, `terlalu_panjang`, `tidak_ada_yang_muat`, `kosong` |
 
-Kebijakan Koordinator:
+![Graf supervisor 7 agen: Koordinator dan enam agen spesialis](graf.svg)
 
-| Laporan | Langkah berikutnya |
-| --- | --- |
-| Profil baru | Pemetaan Skill |
-| Pemetaan: `cocok`, `bukti_lemah`, `ganti_skill` | Pencarian (`cari_kursus`) |
-| Pemetaan: `tidak_didukung`, `sudah_dikuasai` | Selesai tanpa rekomendasi |
-| Pencarian: `ada` | Validasi |
-| Pencarian: `kosong` | Penyusun Roadmap (menilai waktu) |
-| Validasi: `lolos` | Penyusun Roadmap |
-| Validasi: `bahasa_lain` atau `tidak_valid` | Pencarian (`cari_pengganti_bahasa`) jika batas pemeriksaan ulang masih ada; jika habis, Roadmap dengan catatan |
-| Roadmap: `muat` | Selesai |
-| Roadmap: `terlalu_panjang` | Pencarian (`cari_lebih_singkat`) jika batas revisi masih ada |
-| Roadmap: `tidak_ada_yang_muat`, `kosong`, atau revisi habis | Mode peran: Pemetaan (`ganti_skill`) jika masih bisa; selain itu selesai dengan jam minimum |
+Diagram [graf.svg](graf.svg) dan [graf.mmd](graf.mmd) dihasilkan langsung dari graf LangGraph yang dikompilasi melalui `.\.venv\Scripts\python.exe -X utf8 graf_svg.py`.
 
-Model hanya boleh mengembalikan ID kandidat dan nomor capaian. Groq membatasinya dengan skema JSON ketat, dan aplikasi tetap memeriksa keduanya, lalu membaca judul, jam, level, dan URL langsung dari CSV. Jika capaian belajar kursus terpilih tidak menyebut skill, hasil menyatakannya. Setiap hasil menyimpan `keputusan` (log Koordinator), `jalur` (laporan pekerja), `validasi` (daftar cek), dan `upaya` (kandidat beserta skor dan bahasa) untuk ditelusuri.
-
-Contoh SQL, 4 jam × 5 minggu: Pencarian mengusulkan *Herramientas del oficio: Linux y SQL*, Validasi melaporkan kursus berbahasa Spanyol, Koordinator meminta pengganti berbahasa Inggris, dan hasilnya *Data Wrangling, Analysis and AB Testing with SQL* (15/20 jam). [Hasil demo terminal](hasil_demo.txt)
-
-![Graf supervisor: Koordinator dan empat agen pekerja](graf.svg)
-
-Gambar ini dihasilkan dari graf yang dikompilasi dengan `python graf_svg.py`; `main.py --graf` mengekspor versi Mermaid.
-
-Katalog memuat beberapa bahasa (29 dari 400 kursus terdeteksi bukan bahasa Inggris). Buka tautan kursus untuk memeriksa bahasa, prasyarat, dan perkiraan durasi terbaru.
-
-## Uji dan analisis katalog
+## Pengujian & Evaluasi Katalog
 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 -m unittest -v
 .\.venv\Scripts\python.exe -X utf8 eval_katalog.py
 ```
 
-Uji menjalankan rekomendasi SQL, percabangan karena anggaran (termasuk pembanding tanpa revisi), input yang tidak didukung katalog, pola supervisor Koordinator (setiap pekerja diapit Koordinator, batas revisi, batas langkah), dan Validasi (deteksi bahasa, penggantian kursus berbahasa lain). LLM diganti stub agar hasil bisa diulang, dan panggilan Groq diuji dengan respons server tiruan, jadi uji tidak memerlukan jaringan. `main.py --demo` menjalankan model asli.
-
-`eval_katalog.py` menulis ke folder `eval/`: cakupan kandidat per skill dan peran pada anggaran 8, 16, dan 20 jam, serta kestabilan skill teratas mode peran dengan batas 5, 8, dan 12 kursus acuan.
-
-`eval/838/` berisi cakupan dan kestabilan yang sama untuk 838 kursus sebelum sampling. Skill teratas Data Analyst, Data Scientist, dan Data Engineer tidak berubah, dan jumlah kandidat per skill kira-kira dua kali lipat. Tableau, Java, dan Machine Learning Engineer tetap tanpa kursus, jadi kekosongan itu berasal dari dataset, bukan dari sampling.
-
-## Model
-
-Model embedding adalah BGE Small English v1.5 yang berjalan lokal. Model bahasa utama adalah `openai/gpt-oss-20b` di Groq dengan keluaran terstruktur ketat; ganti lewat baris `GROQ_MODEL=...` di `.env`. Yang dikirim ke Groq hanya pertanyaan pengguna dan paling banyak tiga kandidat kursus (judul, skill, jam, level, capaian belajar). Cadangannya Qwen2.5-0.5B-Instruct Q4_K_M dengan runtime llama.cpp b12753. [BGE](https://huggingface.co/BAAI/bge-small-en-v1.5) · [Model Groq](https://console.groq.com/docs/models) · [Qwen](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) · [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b12753)
+- Suite `unittest` menjalankan **38 pengujian otomatis** mencakup rekomendasi fakta CSV, seluruh rute revisi multi-agen (`cari_level_pemula`, `cari_lebih_singkat`, `cari_pengganti`, `ganti_skill`), penolakan input luar katalog, invarian hub-and-spoke 7 agen, simulasi otonom multi-putaran (`test_simulasi.py`), endpoint HTTP `/api/katalog`, `/api/tanya`, `/api/rencana`, `/api/belajar_bab`, `/api/office/state`, dan streaming SSE `/api/office/run`.
+- `eval_katalog.py` menghasilkan matriks cakupan kandidat dan kestabilan peringkat skill karier pada [eval/cakupan.csv](eval/cakupan.csv) dan [eval/kestabilan.csv](eval/kestabilan.csv).

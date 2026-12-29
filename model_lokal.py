@@ -15,12 +15,12 @@ MODEL_FILE = "qwen2.5-0.5b-instruct-q4_k_m.gguf"
 RUNTIME = "llama-b12753"
 NAMA_MODEL_LOKAL = "Qwen2.5-0.5B lokal"
 PROMPT = ChatPromptTemplate.from_messages([
-    ("system", "You are a Coursera catalog assistant. Choose the option whose numbered learning outcomes most clearly "
-     "teach the listed skill to a beginner, and return its ID plus the number of the learning outcome that proves it. "
-     "Use only the provided title, skills, and learning outcomes. Questions about which option to take or start with "
-     "are always answerable: choose one. Return 'tidak_tersedia' only when the question asks for something the "
-     "options do not contain, such as prices, certificates, or unrelated topics. Use bukti 0 if no outcome mentions "
-     "the skill."),
+    ("system", "You are an Indonesian digital career and skill catalog assistant. Choose the option whose numbered "
+     "career insights most clearly match the user's question and target skill, and return its ID plus the number of "
+     "the insight sentence that proves it. Use only the provided title, skills, and career insights. Questions about "
+     "which profile or path to start with are always answerable: choose one. Return 'tidak_tersedia' only when the "
+     "question asks for something outside the dataset (such as paid course discount codes or paid certificates). "
+     "Use bukti 0 if no numbered sentence directly mentions the skill."),
     ("human", "Question: {question}\nCatalog options: {options}"),
 ])
 
