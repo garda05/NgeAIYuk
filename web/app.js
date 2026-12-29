@@ -2067,7 +2067,16 @@ function renderModeContextSection(data) {
     const satNote = dampak.rata_kepuasan_karir
       ? `Rata-rata kepuasan kerja ${String(dampak.rata_kepuasan_karir).replace(".", ",")}/5`
       : "Integrasi AI di alur kerja harian";
-    const searchAvg = String(pasar.rata_pencarian_kerja_bulan ?? course.durasi_cari_kerja_bulan).replace(".", ",");
+    const topModelObj = (pasar.distribusi_model_kerja || [])[0] || null;
+    const topModelLabel = topModelObj
+      ? `${topModelObj.model_kerja}`
+      : (course.model_kerja || "Hybrid");
+    const topModelPct = topModelObj && pasar.jumlah_sampel
+      ? Math.round((topModelObj.jumlah / pasar.jumlah_sampel) * 100)
+      : 0;
+    const fourthSub = topModelPct
+      ? `${topModelPct}% pekerja · Pusat: ${topCities}`
+      : `Pusat peluang: ${topCities}`;
 
     const kpiItems = [
       [
@@ -2086,9 +2095,9 @@ function renderModeContextSection(data) {
         satNote,
       ],
       [
-        "Rata-rata Dapat Kerja",
-        `${searchAvg} bulan`,
-        `Pusat peluang: ${topCities}`,
+        "Pola Kerja Terbanyak",
+        topModelLabel,
+        fourthSub,
       ],
     ];
 
